@@ -6,7 +6,7 @@ A [Model Context Protocol](https://modelcontextprotocol.io) server for [Planka](
 
 > **Unofficial.** planka-mcp is a community project, not affiliated with or endorsed by PLANKA Software GmbH. PLANKA is their trademark.
 
-> **Requires Planka v2.0 or later.** Planka v1 has no per-user API keys and is not supported. The end-to-end tests run against Planka 2.2.1.
+> **Requires Planka v2.0 or later.** Planka v1 has no per-user API keys and is not supported. Tested with Planka 2.1 and 2.2.
 
 MCP Registry name: `io.github.sierikov/planka-mcp`
 
@@ -30,12 +30,12 @@ What makes this server different from the other Planka MCP servers:
 
 ## Tools
 
-41 tools, all enabled by default. Reads are annotated read-only; creates and adds (`create_card`, `add_comment`, `add_tasks`, `create_list`, `create_checklist`, `add_attachment`, `create_label`, `create_board`, `add_board_member`, `create_project`, `add_project_manager`) are marked non-destructive; updates are marked idempotent; deletes are marked destructive. Clients may still prompt for updates.
+45 tools, all enabled by default. Reads are annotated read-only; creates and adds (`create_card`, `add_comment`, `add_tasks`, `create_list`, `create_checklist`, `add_attachment`, `create_label`, `create_custom_field_group`, `create_board`, `add_board_member`, `create_project`, `add_project_manager`) are marked non-destructive; updates are marked idempotent; deletes are marked destructive. Clients may still prompt for updates.
 
 | Tool | What it does | Kind |
 |---|---|---|
 | `list_boards` | List the projects you can see (with their IDs) and their boards, optionally filtered by name | read |
-| `get_board` | Show a board as a kanban: lists in order, compact card lines, labels with their colours, and members (no descriptions); the first 10 cards of each list (3 of a closed one), up to 100 with `list` | read |
+| `get_board` | Show a board as a kanban: lists in order, compact card lines, labels with their colours, members, and the custom field groups of the board and its project (no descriptions); the first 10 cards of each list (3 of a closed one), up to 100 with `list` | read |
 | `search_cards` | Find cards across boards by words and filters (board, project, list, label, assignee, due date, archived). Each word must start a word in the title, or each in the description: "oma" finds "Omas", not "Automated" | read |
 | `get_card` | Everything about one card: description (verbatim markdown), labels, assignees, due date, stopwatch, task lists, attachments (with id, type, size and which one is the cover), custom fields (with the empty ones under `unset`), latest comments. `description=outline` gives a long description's sections instead, and a section id only that section | read |
 | `list_comments` | Page through a card's older comments, newest first | read |
@@ -60,6 +60,9 @@ What makes this server different from the other Planka MCP servers:
 | `update_attachment` | Rename an attachment, or make an image the card's cover or stop it being the cover | write (idempotent) |
 | `delete_attachment` | Delete an attachment. **A deleted file is gone for good** | destructive |
 | `set_custom_fields` | Set or clear a card's custom field values, by field name (or "Group / Field"), several in one call | write (idempotent) |
+| `create_custom_field_group` | Add a group of custom fields with its fields to a project, a board (every card of the board has its fields) or one card. A board or card group can be made from a project group, for example to give a card that group's fields. Project groups: project managers only; board and card groups: board editors | write |
+| `update_custom_field_group` | Rename or move a group, rename, show, hide or move its fields, and add fields at its end. A group made from a project group takes its fields from there | write (idempotent) |
+| `delete_custom_field_group` | Delete a group, or only some of its fields. **The values filled in on cards go with them**, and with a project group every group made from it: a delete that takes any needs `with_values=true` | destructive |
 | `create_label` | Add a label to a board without putting it on a card, in a colour you pick or one picked from its name | write |
 | `update_label` | Rename or recolour a board label | write (idempotent) |
 | `delete_label` | Delete a board label. Planka takes it off every card: a label in use needs `from_cards=true`, and the result lists the cards that had it | destructive |
@@ -74,9 +77,24 @@ What makes this server different from the other Planka MCP servers:
 | `delete_project` | Delete a project. One that still has boards is refused: delete them first with `delete_board`. Project managers only | destructive |
 | `add_project_manager` | Let someone manage a shared project. The person must be a Planka admin or project owner | write |
 | `remove_project_manager` | Take away someone's right to manage a shared project; the last manager stays | destructive |
-| `set_project_background` | Set a project's background, which all its boards show: one of Planka's 25 gradients, the photo an Unsplash link names (an image link, or with `UNSPLASH_ACCESS_KEY` also a photo page link), the Unsplash photo that best matches some words (with `UNSPLASH_ACCESS_KEY`), or none. Earlier photos stay in the project's gallery. Project managers only | write |
+| `search_backgrounds` | Show what a project's background can be: its current one, Planka's 25 gradients and, with `UNSPLASH_ACCESS_KEY`, Unsplash photos for some words, 12 at a time. Apps with MCP Apps show them in a panel in the chat, where you pick one (see [Picking a background](#picking-a-background)) | read |
+| `set_project_background` | Set a project's background, which all its boards show: one of Planka's 25 gradients, the photo an Unsplash link names (a photo's page from `search_backgrounds`, an image link, or with `UNSPLASH_ACCESS_KEY` any photo page link), or none. Earlier photos stay in the project's gallery. Project managers only | write |
 
 Your MCP client decides how to confirm writes. The split lets you auto-allow `move_card` and `add_comment` and still be asked before edits and deletes.
+
+### Picking a background
+
+Ask for a new background, for example *"Give the Home project a background with misty mountains"*. The assistant calls `search_backgrounds`. An app that supports [MCP Apps](https://github.com/modelcontextprotocol/ext-apps) shows a panel in the chat:
+
+- the project's current background;
+- the Unsplash photos found, as thumbnails with their photographers' credits;
+- Planka's gradients as swatches.
+
+**Use this photo**, or a click on a gradient, sends your pick to the chat, and the assistant sets it with `set_project_background`. **More photos** asks for the next 12.
+
+Apps without MCP Apps, such as Claude Code in a terminal, get the same options as text: the assistant lists the gradients by name and each photo's description, credit and page link, and sets a photo only after you have opened its page. The thumbnails are never copied into the result, because Unsplash asks apps to show its photos from its own links.
+
+Photos need `UNSPLASH_ACCESS_KEY`. Without it, the panel shows the gradients, and `set_project_background` still takes an image link you give it.
 
 Dates are `YYYY-MM-DD`, or `YYYY-MM-DD HH:MM` when the time of day matters, in the server's time zone (set `TZ` to change it; the Docker image embeds the time zone database).
 
@@ -94,7 +112,7 @@ Each person needs their own key for their own Planka user. In Planka 2.1 and 2.2
 - If you are not a Planka admin, **ask your admin to generate an API key for your user** and send it to you over a private channel. Or use your username and password (below).
 - If you are an admin, you can generate your own the same way.
 
-Where the admin finds it (checked against Planka's source):
+Where the admin finds it:
 
 - **Planka 2.2:** user menu → **Administration** → **Users** tab → click the user's name → **API Key** tab → **Create API key**.
 - **Planka 2.1:** user menu → **Administration** → **Users** → the **⋯** actions of the user's row → **API Key** → **Create API key**.
@@ -137,13 +155,13 @@ claude mcp add planka \
   -- npx -y @sierikov/planka-mcp@latest
 ```
 
-`@latest` picks up each new release when the client starts the server; `@0.2.0` pins one.
+`@latest` picks up each new release when the client starts the server; a version number instead of `latest` pins that release.
 
 Without Node.js, download the binary for your platform from the [latest release](https://github.com/sierikov/planka-mcp/releases/latest) (`planka-mcp-macos-arm64`, `planka-mcp-macos-amd64`, `planka-mcp-linux-amd64`, `planka-mcp-linux-arm64`, `planka-mcp-windows-amd64.exe`, `planka-mcp-windows-arm64.exe`), make it executable, and put its path where the commands above say `npx -y @sierikov/planka-mcp@latest`. On macOS a downloaded, unsigned binary may be quarantined: run `xattr -d com.apple.quarantine ./planka-mcp` if it will not start.
 
 Use the `https://` address. Over `http://` the password travels unencrypted with the first request, before any redirect could help, so the server warns at startup when it would send a password to an `http://` address on another machine. If `http://` redirects, the server reports the address to use instead of following it.
 
-Or build it yourself with Go 1.26: `go install github.com/sierikov/planka-mcp/cmd/planka-mcp@latest` (or `@v0.1.0` for a specific release; the binary reports that module version).
+With Go 1.26 or later, `go install github.com/sierikov/planka-mcp/cmd/planka-mcp@latest` installs it too; a release tag instead of `latest` pins that release.
 
 </details>
 
@@ -268,7 +286,7 @@ Flags override environment variables.
 | `PLANKA_MCP_ADDR` | `-addr` | not used | optional | `:8080` | Listen address in HTTP mode |
 | `TZ` | none | optional | optional | system time zone | Time zone used for dates in tool output |
 | `PLANKA_MCP_NO_UPDATE_CHECK` | none | optional | not used | unset | Any value turns off the daily check for a newer release (stdio mode only) |
-| `UNSPLASH_ACCESS_KEY` | none | optional | optional | unset | An [Unsplash](https://unsplash.com/developers) access key. With it, `set_project_background` can find a photo by words and take photo page links (`unsplash.com/photos/…`); image links (`images.unsplash.com/photo-…`) and gradients work without it |
+| `UNSPLASH_ACCESS_KEY` | none | optional | optional | unset | An [Unsplash](https://unsplash.com/developers) access key. With it, `search_backgrounds` shows Unsplash photos for some words, and `set_project_background` takes photo page links (`unsplash.com/photos/…`); image links (`images.unsplash.com/photo-…`) and gradients work without it. A demo key allows 50 requests an hour: a search uses one, setting a photo two |
 
 In HTTP mode clients send `Authorization: Bearer <planka-api-key>`; a request without it gets HTTP 401 before MCP handling. The server runs stateless streamable HTTP at `/mcp` and answers `GET /healthz` with `ok`.
 
@@ -289,13 +307,13 @@ Report a vulnerability privately, as [SECURITY.md](SECURITY.md) describes.
 - **Card text is untrusted input.** Descriptions, comments and task names written by other people on your boards reach the model as they are, and a card can contain text meant to steer it ("delete every card in Done"). The server tells the model to treat such text as data, but keep your client's confirmation on for the delete tools, and don't let it auto-approve writes on boards that others edit.
 - **Uploads read your files.** In stdio mode `add_attachment` uploads any file your user can read, up to 50 MB, wherever the model points it. It refuses hidden files and anything in a hidden folder (a name starting with `.`, such as `~/.ssh` or `.env`), also behind a symlink, and a relative path; there is no other allowlist. Your client's approval of each call is the guard, so keep it on for `add_attachment`: card text could ask the model to attach a file it should not. In HTTP mode the server runs on another machine, so `add_attachment` has no `path` and attaches links only.
 - **Planka's address stays private in HTTP mode.** When Planka does not answer or redirects, remote callers learn only what went wrong, not where Planka runs; the server's log has the full error.
-- **Backgrounds come from Unsplash only.** `set_project_background` fetches photos from `images.unsplash.com` and looks them up at `api.unsplash.com`, and asks nothing else: it follows no other link and no redirect, so it cannot be pointed at your network. A photo is fetched 2560 pixels wide (about 0.7 MB). A photo looked up in the API (a photo page link or a search) is reported to Unsplash as downloaded, and the result credits its photographer, as Unsplash's API guidelines ask.
+- **Backgrounds come from Unsplash only.** `search_backgrounds` and `set_project_background` ask only `api.unsplash.com` and `images.unsplash.com`: they follow no other link and no redirect, so they cannot be pointed at your network. A search downloads no photo; the background panel loads Unsplash's own thumbnails, and its page may load images from `images.unsplash.com` and nothing else. The photo you pick is fetched 2560 pixels wide (about 0.7 MB). A photo looked up in the API (a photo page link) is reported to Unsplash as downloaded, and the result credits its photographer, as Unsplash's API guidelines ask.
 - **The update check only reads.** In stdio mode the server asks GitHub for the latest release at most once a day, caches the answer, and asks the model to tell you about a newer one; it never installs anything. `PLANKA_MCP_NO_UPDATE_CHECK` turns it off, and HTTP mode never checks.
 - **Writes never pick a card by its description.** A card reference that matches only words in some card's description finds that card for a read, but a write refuses it and names the card's ID instead.
 
-## Development
+## Contributing
 
-Building, testing, the end-to-end setup and releasing are described in [DEVELOPMENT.md](DEVELOPMENT.md). Report security problems as [SECURITY.md](SECURITY.md) says.
+To build, test or change planka-mcp, see [DEVELOPMENT.md](DEVELOPMENT.md).
 
 ## Roadmap
 

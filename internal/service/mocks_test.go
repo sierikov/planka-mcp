@@ -18,10 +18,19 @@ func NewMockProjectsAPI(t interface {
 	mock.TestingT
 	Cleanup(func())
 }) *MockProjectsAPI {
+	if helper, ok := t.(interface{ Helper() }); ok {
+		helper.Helper()
+	}
+
 	mock := &MockProjectsAPI{}
 	mock.Mock.Test(t)
 
-	t.Cleanup(func() { mock.AssertExpectations(t) })
+	t.Cleanup(func() {
+		if helper, ok := t.(interface{ Helper() }); ok {
+			helper.Helper()
+		}
+		mock.AssertExpectations(t)
+	})
 
 	return mock
 }
@@ -74,7 +83,7 @@ type MockProjectsAPI_Projects_Call struct {
 
 // Projects is a helper method to define mock.On call
 //   - ctx context.Context
-func (_e *MockProjectsAPI_Expecter) Projects(ctx interface{}) *MockProjectsAPI_Projects_Call {
+func (_e *MockProjectsAPI_Expecter) Projects(ctx any) *MockProjectsAPI_Projects_Call {
 	return &MockProjectsAPI_Projects_Call{Call: _e.mock.On("Projects", ctx)}
 }
 
@@ -107,10 +116,19 @@ func NewMockBoardsAPI(t interface {
 	mock.TestingT
 	Cleanup(func())
 }) *MockBoardsAPI {
+	if helper, ok := t.(interface{ Helper() }); ok {
+		helper.Helper()
+	}
+
 	mock := &MockBoardsAPI{}
 	mock.Mock.Test(t)
 
-	t.Cleanup(func() { mock.AssertExpectations(t) })
+	t.Cleanup(func() {
+		if helper, ok := t.(interface{ Helper() }); ok {
+			helper.Helper()
+		}
+		mock.AssertExpectations(t)
+	})
 
 	return mock
 }
@@ -164,7 +182,7 @@ type MockBoardsAPI_Board_Call struct {
 // Board is a helper method to define mock.On call
 //   - ctx context.Context
 //   - id string
-func (_e *MockBoardsAPI_Expecter) Board(ctx interface{}, id interface{}) *MockBoardsAPI_Board_Call {
+func (_e *MockBoardsAPI_Expecter) Board(ctx any, id any) *MockBoardsAPI_Board_Call {
 	return &MockBoardsAPI_Board_Call{Call: _e.mock.On("Board", ctx, id)}
 }
 
@@ -202,10 +220,19 @@ func NewMockUsersAPI(t interface {
 	mock.TestingT
 	Cleanup(func())
 }) *MockUsersAPI {
+	if helper, ok := t.(interface{ Helper() }); ok {
+		helper.Helper()
+	}
+
 	mock := &MockUsersAPI{}
 	mock.Mock.Test(t)
 
-	t.Cleanup(func() { mock.AssertExpectations(t) })
+	t.Cleanup(func() {
+		if helper, ok := t.(interface{ Helper() }); ok {
+			helper.Helper()
+		}
+		mock.AssertExpectations(t)
+	})
 
 	return mock
 }
@@ -258,7 +285,7 @@ type MockUsersAPI_Me_Call struct {
 
 // Me is a helper method to define mock.On call
 //   - ctx context.Context
-func (_e *MockUsersAPI_Expecter) Me(ctx interface{}) *MockUsersAPI_Me_Call {
+func (_e *MockUsersAPI_Expecter) Me(ctx any) *MockUsersAPI_Me_Call {
 	return &MockUsersAPI_Me_Call{Call: _e.mock.On("Me", ctx)}
 }
 
@@ -291,10 +318,19 @@ func NewMockCardsReadAPI(t interface {
 	mock.TestingT
 	Cleanup(func())
 }) *MockCardsReadAPI {
+	if helper, ok := t.(interface{ Helper() }); ok {
+		helper.Helper()
+	}
+
 	mock := &MockCardsReadAPI{}
 	mock.Mock.Test(t)
 
-	t.Cleanup(func() { mock.AssertExpectations(t) })
+	t.Cleanup(func() {
+		if helper, ok := t.(interface{ Helper() }); ok {
+			helper.Helper()
+		}
+		mock.AssertExpectations(t)
+	})
 
 	return mock
 }
@@ -348,7 +384,7 @@ type MockCardsReadAPI_Card_Call struct {
 // Card is a helper method to define mock.On call
 //   - ctx context.Context
 //   - id string
-func (_e *MockCardsReadAPI_Expecter) Card(ctx interface{}, id interface{}) *MockCardsReadAPI_Card_Call {
+func (_e *MockCardsReadAPI_Expecter) Card(ctx any, id any) *MockCardsReadAPI_Card_Call {
 	return &MockCardsReadAPI_Card_Call{Call: _e.mock.On("Card", ctx, id)}
 }
 
@@ -417,7 +453,7 @@ type MockCardsReadAPI_ListCards_Call struct {
 //   - ctx context.Context
 //   - listID string
 //   - q planka.CardQuery
-func (_e *MockCardsReadAPI_Expecter) ListCards(ctx interface{}, listID interface{}, q interface{}) *MockCardsReadAPI_ListCards_Call {
+func (_e *MockCardsReadAPI_Expecter) ListCards(ctx any, listID any, q any) *MockCardsReadAPI_ListCards_Call {
 	return &MockCardsReadAPI_ListCards_Call{Call: _e.mock.On("ListCards", ctx, listID, q)}
 }
 
@@ -460,10 +496,19 @@ func NewMockCommentsReadAPI(t interface {
 	mock.TestingT
 	Cleanup(func())
 }) *MockCommentsReadAPI {
+	if helper, ok := t.(interface{ Helper() }); ok {
+		helper.Helper()
+	}
+
 	mock := &MockCommentsReadAPI{}
 	mock.Mock.Test(t)
 
-	t.Cleanup(func() { mock.AssertExpectations(t) })
+	t.Cleanup(func() {
+		if helper, ok := t.(interface{ Helper() }); ok {
+			helper.Helper()
+		}
+		mock.AssertExpectations(t)
+	})
 
 	return mock
 }
@@ -518,7 +563,7 @@ type MockCommentsReadAPI_Comments_Call struct {
 //   - ctx context.Context
 //   - cardID string
 //   - beforeID string
-func (_e *MockCommentsReadAPI_Expecter) Comments(ctx interface{}, cardID interface{}, beforeID interface{}) *MockCommentsReadAPI_Comments_Call {
+func (_e *MockCommentsReadAPI_Expecter) Comments(ctx any, cardID any, beforeID any) *MockCommentsReadAPI_Comments_Call {
 	return &MockCommentsReadAPI_Comments_Call{Call: _e.mock.On("Comments", ctx, cardID, beforeID)}
 }
 
@@ -561,10 +606,19 @@ func NewMockCardsWriteAPI(t interface {
 	mock.TestingT
 	Cleanup(func())
 }) *MockCardsWriteAPI {
+	if helper, ok := t.(interface{ Helper() }); ok {
+		helper.Helper()
+	}
+
 	mock := &MockCardsWriteAPI{}
 	mock.Mock.Test(t)
 
-	t.Cleanup(func() { mock.AssertExpectations(t) })
+	t.Cleanup(func() {
+		if helper, ok := t.(interface{ Helper() }); ok {
+			helper.Helper()
+		}
+		mock.AssertExpectations(t)
+	})
 
 	return mock
 }
@@ -619,7 +673,7 @@ type MockCardsWriteAPI_CreateCard_Call struct {
 //   - ctx context.Context
 //   - listID string
 //   - r planka.CreateCardRequest
-func (_e *MockCardsWriteAPI_Expecter) CreateCard(ctx interface{}, listID interface{}, r interface{}) *MockCardsWriteAPI_CreateCard_Call {
+func (_e *MockCardsWriteAPI_Expecter) CreateCard(ctx any, listID any, r any) *MockCardsWriteAPI_CreateCard_Call {
 	return &MockCardsWriteAPI_CreateCard_Call{Call: _e.mock.On("CreateCard", ctx, listID, r)}
 }
 
@@ -681,7 +735,7 @@ type MockCardsWriteAPI_DeleteCard_Call struct {
 // DeleteCard is a helper method to define mock.On call
 //   - ctx context.Context
 //   - id string
-func (_e *MockCardsWriteAPI_Expecter) DeleteCard(ctx interface{}, id interface{}) *MockCardsWriteAPI_DeleteCard_Call {
+func (_e *MockCardsWriteAPI_Expecter) DeleteCard(ctx any, id any) *MockCardsWriteAPI_DeleteCard_Call {
 	return &MockCardsWriteAPI_DeleteCard_Call{Call: _e.mock.On("DeleteCard", ctx, id)}
 }
 
@@ -750,7 +804,7 @@ type MockCardsWriteAPI_UpdateCard_Call struct {
 //   - ctx context.Context
 //   - id string
 //   - r planka.UpdateCardRequest
-func (_e *MockCardsWriteAPI_Expecter) UpdateCard(ctx interface{}, id interface{}, r interface{}) *MockCardsWriteAPI_UpdateCard_Call {
+func (_e *MockCardsWriteAPI_Expecter) UpdateCard(ctx any, id any, r any) *MockCardsWriteAPI_UpdateCard_Call {
 	return &MockCardsWriteAPI_UpdateCard_Call{Call: _e.mock.On("UpdateCard", ctx, id, r)}
 }
 
@@ -793,10 +847,19 @@ func NewMockLabelsAPI(t interface {
 	mock.TestingT
 	Cleanup(func())
 }) *MockLabelsAPI {
+	if helper, ok := t.(interface{ Helper() }); ok {
+		helper.Helper()
+	}
+
 	mock := &MockLabelsAPI{}
 	mock.Mock.Test(t)
 
-	t.Cleanup(func() { mock.AssertExpectations(t) })
+	t.Cleanup(func() {
+		if helper, ok := t.(interface{ Helper() }); ok {
+			helper.Helper()
+		}
+		mock.AssertExpectations(t)
+	})
 
 	return mock
 }
@@ -840,7 +903,7 @@ type MockLabelsAPI_AddCardLabel_Call struct {
 //   - ctx context.Context
 //   - cardID string
 //   - labelID string
-func (_e *MockLabelsAPI_Expecter) AddCardLabel(ctx interface{}, cardID interface{}, labelID interface{}) *MockLabelsAPI_AddCardLabel_Call {
+func (_e *MockLabelsAPI_Expecter) AddCardLabel(ctx any, cardID any, labelID any) *MockLabelsAPI_AddCardLabel_Call {
 	return &MockLabelsAPI_AddCardLabel_Call{Call: _e.mock.On("AddCardLabel", ctx, cardID, labelID)}
 }
 
@@ -916,7 +979,7 @@ type MockLabelsAPI_CreateLabel_Call struct {
 //   - name string
 //   - color string
 //   - position float64
-func (_e *MockLabelsAPI_Expecter) CreateLabel(ctx interface{}, boardID interface{}, name interface{}, color interface{}, position interface{}) *MockLabelsAPI_CreateLabel_Call {
+func (_e *MockLabelsAPI_Expecter) CreateLabel(ctx any, boardID any, name any, color any, position any) *MockLabelsAPI_CreateLabel_Call {
 	return &MockLabelsAPI_CreateLabel_Call{Call: _e.mock.On("CreateLabel", ctx, boardID, name, color, position)}
 }
 
@@ -989,7 +1052,7 @@ type MockLabelsAPI_RemoveCardLabel_Call struct {
 //   - ctx context.Context
 //   - cardID string
 //   - labelID string
-func (_e *MockLabelsAPI_Expecter) RemoveCardLabel(ctx interface{}, cardID interface{}, labelID interface{}) *MockLabelsAPI_RemoveCardLabel_Call {
+func (_e *MockLabelsAPI_Expecter) RemoveCardLabel(ctx any, cardID any, labelID any) *MockLabelsAPI_RemoveCardLabel_Call {
 	return &MockLabelsAPI_RemoveCardLabel_Call{Call: _e.mock.On("RemoveCardLabel", ctx, cardID, labelID)}
 }
 
@@ -1032,10 +1095,19 @@ func NewMockMembersAPI(t interface {
 	mock.TestingT
 	Cleanup(func())
 }) *MockMembersAPI {
+	if helper, ok := t.(interface{ Helper() }); ok {
+		helper.Helper()
+	}
+
 	mock := &MockMembersAPI{}
 	mock.Mock.Test(t)
 
-	t.Cleanup(func() { mock.AssertExpectations(t) })
+	t.Cleanup(func() {
+		if helper, ok := t.(interface{ Helper() }); ok {
+			helper.Helper()
+		}
+		mock.AssertExpectations(t)
+	})
 
 	return mock
 }
@@ -1079,7 +1151,7 @@ type MockMembersAPI_AddCardMember_Call struct {
 //   - ctx context.Context
 //   - cardID string
 //   - userID string
-func (_e *MockMembersAPI_Expecter) AddCardMember(ctx interface{}, cardID interface{}, userID interface{}) *MockMembersAPI_AddCardMember_Call {
+func (_e *MockMembersAPI_Expecter) AddCardMember(ctx any, cardID any, userID any) *MockMembersAPI_AddCardMember_Call {
 	return &MockMembersAPI_AddCardMember_Call{Call: _e.mock.On("AddCardMember", ctx, cardID, userID)}
 }
 
@@ -1142,7 +1214,7 @@ type MockMembersAPI_RemoveCardMember_Call struct {
 //   - ctx context.Context
 //   - cardID string
 //   - userID string
-func (_e *MockMembersAPI_Expecter) RemoveCardMember(ctx interface{}, cardID interface{}, userID interface{}) *MockMembersAPI_RemoveCardMember_Call {
+func (_e *MockMembersAPI_Expecter) RemoveCardMember(ctx any, cardID any, userID any) *MockMembersAPI_RemoveCardMember_Call {
 	return &MockMembersAPI_RemoveCardMember_Call{Call: _e.mock.On("RemoveCardMember", ctx, cardID, userID)}
 }
 
@@ -1185,10 +1257,19 @@ func NewMockCommentsWriteAPI(t interface {
 	mock.TestingT
 	Cleanup(func())
 }) *MockCommentsWriteAPI {
+	if helper, ok := t.(interface{ Helper() }); ok {
+		helper.Helper()
+	}
+
 	mock := &MockCommentsWriteAPI{}
 	mock.Mock.Test(t)
 
-	t.Cleanup(func() { mock.AssertExpectations(t) })
+	t.Cleanup(func() {
+		if helper, ok := t.(interface{ Helper() }); ok {
+			helper.Helper()
+		}
+		mock.AssertExpectations(t)
+	})
 
 	return mock
 }
@@ -1243,7 +1324,7 @@ type MockCommentsWriteAPI_CreateComment_Call struct {
 //   - ctx context.Context
 //   - cardID string
 //   - text string
-func (_e *MockCommentsWriteAPI_Expecter) CreateComment(ctx interface{}, cardID interface{}, text interface{}) *MockCommentsWriteAPI_CreateComment_Call {
+func (_e *MockCommentsWriteAPI_Expecter) CreateComment(ctx any, cardID any, text any) *MockCommentsWriteAPI_CreateComment_Call {
 	return &MockCommentsWriteAPI_CreateComment_Call{Call: _e.mock.On("CreateComment", ctx, cardID, text)}
 }
 
@@ -1305,7 +1386,7 @@ type MockCommentsWriteAPI_DeleteComment_Call struct {
 // DeleteComment is a helper method to define mock.On call
 //   - ctx context.Context
 //   - id string
-func (_e *MockCommentsWriteAPI_Expecter) DeleteComment(ctx interface{}, id interface{}) *MockCommentsWriteAPI_DeleteComment_Call {
+func (_e *MockCommentsWriteAPI_Expecter) DeleteComment(ctx any, id any) *MockCommentsWriteAPI_DeleteComment_Call {
 	return &MockCommentsWriteAPI_DeleteComment_Call{Call: _e.mock.On("DeleteComment", ctx, id)}
 }
 
@@ -1374,7 +1455,7 @@ type MockCommentsWriteAPI_UpdateComment_Call struct {
 //   - ctx context.Context
 //   - id string
 //   - text string
-func (_e *MockCommentsWriteAPI_Expecter) UpdateComment(ctx interface{}, id interface{}, text interface{}) *MockCommentsWriteAPI_UpdateComment_Call {
+func (_e *MockCommentsWriteAPI_Expecter) UpdateComment(ctx any, id any, text any) *MockCommentsWriteAPI_UpdateComment_Call {
 	return &MockCommentsWriteAPI_UpdateComment_Call{Call: _e.mock.On("UpdateComment", ctx, id, text)}
 }
 
@@ -1417,10 +1498,19 @@ func NewMockListsAPI(t interface {
 	mock.TestingT
 	Cleanup(func())
 }) *MockListsAPI {
+	if helper, ok := t.(interface{ Helper() }); ok {
+		helper.Helper()
+	}
+
 	mock := &MockListsAPI{}
 	mock.Mock.Test(t)
 
-	t.Cleanup(func() { mock.AssertExpectations(t) })
+	t.Cleanup(func() {
+		if helper, ok := t.(interface{ Helper() }); ok {
+			helper.Helper()
+		}
+		mock.AssertExpectations(t)
+	})
 
 	return mock
 }
@@ -1475,7 +1565,7 @@ type MockListsAPI_CreateList_Call struct {
 //   - ctx context.Context
 //   - boardID string
 //   - r planka.CreateListRequest
-func (_e *MockListsAPI_Expecter) CreateList(ctx interface{}, boardID interface{}, r interface{}) *MockListsAPI_CreateList_Call {
+func (_e *MockListsAPI_Expecter) CreateList(ctx any, boardID any, r any) *MockListsAPI_CreateList_Call {
 	return &MockListsAPI_CreateList_Call{Call: _e.mock.On("CreateList", ctx, boardID, r)}
 }
 
@@ -1548,7 +1638,7 @@ type MockListsAPI_DeleteList_Call struct {
 // DeleteList is a helper method to define mock.On call
 //   - ctx context.Context
 //   - id string
-func (_e *MockListsAPI_Expecter) DeleteList(ctx interface{}, id interface{}) *MockListsAPI_DeleteList_Call {
+func (_e *MockListsAPI_Expecter) DeleteList(ctx any, id any) *MockListsAPI_DeleteList_Call {
 	return &MockListsAPI_DeleteList_Call{Call: _e.mock.On("DeleteList", ctx, id)}
 }
 
@@ -1617,7 +1707,7 @@ type MockListsAPI_MoveListCards_Call struct {
 //   - ctx context.Context
 //   - id string
 //   - toListID string
-func (_e *MockListsAPI_Expecter) MoveListCards(ctx interface{}, id interface{}, toListID interface{}) *MockListsAPI_MoveListCards_Call {
+func (_e *MockListsAPI_Expecter) MoveListCards(ctx any, id any, toListID any) *MockListsAPI_MoveListCards_Call {
 	return &MockListsAPI_MoveListCards_Call{Call: _e.mock.On("MoveListCards", ctx, id, toListID)}
 }
 
@@ -1681,7 +1771,7 @@ type MockListsAPI_SortList_Call struct {
 //   - id string
 //   - field string
 //   - order string
-func (_e *MockListsAPI_Expecter) SortList(ctx interface{}, id interface{}, field interface{}, order interface{}) *MockListsAPI_SortList_Call {
+func (_e *MockListsAPI_Expecter) SortList(ctx any, id any, field any, order any) *MockListsAPI_SortList_Call {
 	return &MockListsAPI_SortList_Call{Call: _e.mock.On("SortList", ctx, id, field, order)}
 }
 
@@ -1760,7 +1850,7 @@ type MockListsAPI_UpdateList_Call struct {
 //   - ctx context.Context
 //   - id string
 //   - r planka.UpdateListRequest
-func (_e *MockListsAPI_Expecter) UpdateList(ctx interface{}, id interface{}, r interface{}) *MockListsAPI_UpdateList_Call {
+func (_e *MockListsAPI_Expecter) UpdateList(ctx any, id any, r any) *MockListsAPI_UpdateList_Call {
 	return &MockListsAPI_UpdateList_Call{Call: _e.mock.On("UpdateList", ctx, id, r)}
 }
 
@@ -1803,10 +1893,19 @@ func NewMockTasksAPI(t interface {
 	mock.TestingT
 	Cleanup(func())
 }) *MockTasksAPI {
+	if helper, ok := t.(interface{ Helper() }); ok {
+		helper.Helper()
+	}
+
 	mock := &MockTasksAPI{}
 	mock.Mock.Test(t)
 
-	t.Cleanup(func() { mock.AssertExpectations(t) })
+	t.Cleanup(func() {
+		if helper, ok := t.(interface{ Helper() }); ok {
+			helper.Helper()
+		}
+		mock.AssertExpectations(t)
+	})
 
 	return mock
 }
@@ -1861,7 +1960,7 @@ type MockTasksAPI_CreateTask_Call struct {
 //   - ctx context.Context
 //   - taskListID string
 //   - r planka.CreateTaskRequest
-func (_e *MockTasksAPI_Expecter) CreateTask(ctx interface{}, taskListID interface{}, r interface{}) *MockTasksAPI_CreateTask_Call {
+func (_e *MockTasksAPI_Expecter) CreateTask(ctx any, taskListID any, r any) *MockTasksAPI_CreateTask_Call {
 	return &MockTasksAPI_CreateTask_Call{Call: _e.mock.On("CreateTask", ctx, taskListID, r)}
 }
 
@@ -1935,7 +2034,7 @@ type MockTasksAPI_CreateTaskList_Call struct {
 //   - ctx context.Context
 //   - cardID string
 //   - r planka.CreateTaskListRequest
-func (_e *MockTasksAPI_Expecter) CreateTaskList(ctx interface{}, cardID interface{}, r interface{}) *MockTasksAPI_CreateTaskList_Call {
+func (_e *MockTasksAPI_Expecter) CreateTaskList(ctx any, cardID any, r any) *MockTasksAPI_CreateTaskList_Call {
 	return &MockTasksAPI_CreateTaskList_Call{Call: _e.mock.On("CreateTaskList", ctx, cardID, r)}
 }
 
@@ -1997,7 +2096,7 @@ type MockTasksAPI_DeleteTask_Call struct {
 // DeleteTask is a helper method to define mock.On call
 //   - ctx context.Context
 //   - id string
-func (_e *MockTasksAPI_Expecter) DeleteTask(ctx interface{}, id interface{}) *MockTasksAPI_DeleteTask_Call {
+func (_e *MockTasksAPI_Expecter) DeleteTask(ctx any, id any) *MockTasksAPI_DeleteTask_Call {
 	return &MockTasksAPI_DeleteTask_Call{Call: _e.mock.On("DeleteTask", ctx, id)}
 }
 
@@ -2054,7 +2153,7 @@ type MockTasksAPI_DeleteTaskList_Call struct {
 // DeleteTaskList is a helper method to define mock.On call
 //   - ctx context.Context
 //   - id string
-func (_e *MockTasksAPI_Expecter) DeleteTaskList(ctx interface{}, id interface{}) *MockTasksAPI_DeleteTaskList_Call {
+func (_e *MockTasksAPI_Expecter) DeleteTaskList(ctx any, id any) *MockTasksAPI_DeleteTaskList_Call {
 	return &MockTasksAPI_DeleteTaskList_Call{Call: _e.mock.On("DeleteTaskList", ctx, id)}
 }
 
@@ -2123,7 +2222,7 @@ type MockTasksAPI_UpdateTask_Call struct {
 //   - ctx context.Context
 //   - id string
 //   - r planka.UpdateTaskRequest
-func (_e *MockTasksAPI_Expecter) UpdateTask(ctx interface{}, id interface{}, r interface{}) *MockTasksAPI_UpdateTask_Call {
+func (_e *MockTasksAPI_Expecter) UpdateTask(ctx any, id any, r any) *MockTasksAPI_UpdateTask_Call {
 	return &MockTasksAPI_UpdateTask_Call{Call: _e.mock.On("UpdateTask", ctx, id, r)}
 }
 
@@ -2197,7 +2296,7 @@ type MockTasksAPI_UpdateTaskList_Call struct {
 //   - ctx context.Context
 //   - id string
 //   - r planka.UpdateTaskListRequest
-func (_e *MockTasksAPI_Expecter) UpdateTaskList(ctx interface{}, id interface{}, r interface{}) *MockTasksAPI_UpdateTaskList_Call {
+func (_e *MockTasksAPI_Expecter) UpdateTaskList(ctx any, id any, r any) *MockTasksAPI_UpdateTaskList_Call {
 	return &MockTasksAPI_UpdateTaskList_Call{Call: _e.mock.On("UpdateTaskList", ctx, id, r)}
 }
 
@@ -2240,10 +2339,19 @@ func NewMockAttachmentsAPI(t interface {
 	mock.TestingT
 	Cleanup(func())
 }) *MockAttachmentsAPI {
+	if helper, ok := t.(interface{ Helper() }); ok {
+		helper.Helper()
+	}
+
 	mock := &MockAttachmentsAPI{}
 	mock.Mock.Test(t)
 
-	t.Cleanup(func() { mock.AssertExpectations(t) })
+	t.Cleanup(func() {
+		if helper, ok := t.(interface{ Helper() }); ok {
+			helper.Helper()
+		}
+		mock.AssertExpectations(t)
+	})
 
 	return mock
 }
@@ -2298,7 +2406,7 @@ type MockAttachmentsAPI_CreateFileAttachment_Call struct {
 //   - ctx context.Context
 //   - cardID string
 //   - f planka.FileUpload
-func (_e *MockAttachmentsAPI_Expecter) CreateFileAttachment(ctx interface{}, cardID interface{}, f interface{}) *MockAttachmentsAPI_CreateFileAttachment_Call {
+func (_e *MockAttachmentsAPI_Expecter) CreateFileAttachment(ctx any, cardID any, f any) *MockAttachmentsAPI_CreateFileAttachment_Call {
 	return &MockAttachmentsAPI_CreateFileAttachment_Call{Call: _e.mock.On("CreateFileAttachment", ctx, cardID, f)}
 }
 
@@ -2373,7 +2481,7 @@ type MockAttachmentsAPI_CreateLinkAttachment_Call struct {
 //   - cardID string
 //   - name string
 //   - url string
-func (_e *MockAttachmentsAPI_Expecter) CreateLinkAttachment(ctx interface{}, cardID interface{}, name interface{}, url interface{}) *MockAttachmentsAPI_CreateLinkAttachment_Call {
+func (_e *MockAttachmentsAPI_Expecter) CreateLinkAttachment(ctx any, cardID any, name any, url any) *MockAttachmentsAPI_CreateLinkAttachment_Call {
 	return &MockAttachmentsAPI_CreateLinkAttachment_Call{Call: _e.mock.On("CreateLinkAttachment", ctx, cardID, name, url)}
 }
 
@@ -2440,7 +2548,7 @@ type MockAttachmentsAPI_DeleteAttachment_Call struct {
 // DeleteAttachment is a helper method to define mock.On call
 //   - ctx context.Context
 //   - id string
-func (_e *MockAttachmentsAPI_Expecter) DeleteAttachment(ctx interface{}, id interface{}) *MockAttachmentsAPI_DeleteAttachment_Call {
+func (_e *MockAttachmentsAPI_Expecter) DeleteAttachment(ctx any, id any) *MockAttachmentsAPI_DeleteAttachment_Call {
 	return &MockAttachmentsAPI_DeleteAttachment_Call{Call: _e.mock.On("DeleteAttachment", ctx, id)}
 }
 
@@ -2509,7 +2617,7 @@ type MockAttachmentsAPI_UpdateAttachment_Call struct {
 //   - ctx context.Context
 //   - id string
 //   - name string
-func (_e *MockAttachmentsAPI_Expecter) UpdateAttachment(ctx interface{}, id interface{}, name interface{}) *MockAttachmentsAPI_UpdateAttachment_Call {
+func (_e *MockAttachmentsAPI_Expecter) UpdateAttachment(ctx any, id any, name any) *MockAttachmentsAPI_UpdateAttachment_Call {
 	return &MockAttachmentsAPI_UpdateAttachment_Call{Call: _e.mock.On("UpdateAttachment", ctx, id, name)}
 }
 
@@ -2552,10 +2660,19 @@ func NewMockBoardLabelsAPI(t interface {
 	mock.TestingT
 	Cleanup(func())
 }) *MockBoardLabelsAPI {
+	if helper, ok := t.(interface{ Helper() }); ok {
+		helper.Helper()
+	}
+
 	mock := &MockBoardLabelsAPI{}
 	mock.Mock.Test(t)
 
-	t.Cleanup(func() { mock.AssertExpectations(t) })
+	t.Cleanup(func() {
+		if helper, ok := t.(interface{ Helper() }); ok {
+			helper.Helper()
+		}
+		mock.AssertExpectations(t)
+	})
 
 	return mock
 }
@@ -2612,7 +2729,7 @@ type MockBoardLabelsAPI_CreateLabel_Call struct {
 //   - name string
 //   - color string
 //   - position float64
-func (_e *MockBoardLabelsAPI_Expecter) CreateLabel(ctx interface{}, boardID interface{}, name interface{}, color interface{}, position interface{}) *MockBoardLabelsAPI_CreateLabel_Call {
+func (_e *MockBoardLabelsAPI_Expecter) CreateLabel(ctx any, boardID any, name any, color any, position any) *MockBoardLabelsAPI_CreateLabel_Call {
 	return &MockBoardLabelsAPI_CreateLabel_Call{Call: _e.mock.On("CreateLabel", ctx, boardID, name, color, position)}
 }
 
@@ -2684,7 +2801,7 @@ type MockBoardLabelsAPI_DeleteLabel_Call struct {
 // DeleteLabel is a helper method to define mock.On call
 //   - ctx context.Context
 //   - id string
-func (_e *MockBoardLabelsAPI_Expecter) DeleteLabel(ctx interface{}, id interface{}) *MockBoardLabelsAPI_DeleteLabel_Call {
+func (_e *MockBoardLabelsAPI_Expecter) DeleteLabel(ctx any, id any) *MockBoardLabelsAPI_DeleteLabel_Call {
 	return &MockBoardLabelsAPI_DeleteLabel_Call{Call: _e.mock.On("DeleteLabel", ctx, id)}
 }
 
@@ -2753,7 +2870,7 @@ type MockBoardLabelsAPI_UpdateLabel_Call struct {
 //   - ctx context.Context
 //   - id string
 //   - r planka.UpdateLabelRequest
-func (_e *MockBoardLabelsAPI_Expecter) UpdateLabel(ctx interface{}, id interface{}, r interface{}) *MockBoardLabelsAPI_UpdateLabel_Call {
+func (_e *MockBoardLabelsAPI_Expecter) UpdateLabel(ctx any, id any, r any) *MockBoardLabelsAPI_UpdateLabel_Call {
 	return &MockBoardLabelsAPI_UpdateLabel_Call{Call: _e.mock.On("UpdateLabel", ctx, id, r)}
 }
 
@@ -2796,10 +2913,19 @@ func NewMockCustomFieldsAPI(t interface {
 	mock.TestingT
 	Cleanup(func())
 }) *MockCustomFieldsAPI {
+	if helper, ok := t.(interface{ Helper() }); ok {
+		helper.Helper()
+	}
+
 	mock := &MockCustomFieldsAPI{}
 	mock.Mock.Test(t)
 
-	t.Cleanup(func() { mock.AssertExpectations(t) })
+	t.Cleanup(func() {
+		if helper, ok := t.(interface{ Helper() }); ok {
+			helper.Helper()
+		}
+		mock.AssertExpectations(t)
+	})
 
 	return mock
 }
@@ -2844,7 +2970,7 @@ type MockCustomFieldsAPI_ClearCustomFieldValue_Call struct {
 //   - cardID string
 //   - groupID string
 //   - fieldID string
-func (_e *MockCustomFieldsAPI_Expecter) ClearCustomFieldValue(ctx interface{}, cardID interface{}, groupID interface{}, fieldID interface{}) *MockCustomFieldsAPI_ClearCustomFieldValue_Call {
+func (_e *MockCustomFieldsAPI_Expecter) ClearCustomFieldValue(ctx any, cardID any, groupID any, fieldID any) *MockCustomFieldsAPI_ClearCustomFieldValue_Call {
 	return &MockCustomFieldsAPI_ClearCustomFieldValue_Call{Call: _e.mock.On("ClearCustomFieldValue", ctx, cardID, groupID, fieldID)}
 }
 
@@ -2925,7 +3051,7 @@ type MockCustomFieldsAPI_SetCustomFieldValue_Call struct {
 //   - groupID string
 //   - fieldID string
 //   - content string
-func (_e *MockCustomFieldsAPI_Expecter) SetCustomFieldValue(ctx interface{}, cardID interface{}, groupID interface{}, fieldID interface{}, content interface{}) *MockCustomFieldsAPI_SetCustomFieldValue_Call {
+func (_e *MockCustomFieldsAPI_Expecter) SetCustomFieldValue(ctx any, cardID any, groupID any, fieldID any, content any) *MockCustomFieldsAPI_SetCustomFieldValue_Call {
 	return &MockCustomFieldsAPI_SetCustomFieldValue_Call{Call: _e.mock.On("SetCustomFieldValue", ctx, cardID, groupID, fieldID, content)}
 }
 
@@ -2972,16 +3098,824 @@ func (_c *MockCustomFieldsAPI_SetCustomFieldValue_Call) RunAndReturn(run func(ct
 	return _c
 }
 
+// NewMockFieldGroupsAPI creates a new instance of MockFieldGroupsAPI. It also registers a testing interface on the mock and a cleanup function to assert the mocks expectations.
+// The first argument is typically a *testing.T value.
+func NewMockFieldGroupsAPI(t interface {
+	mock.TestingT
+	Cleanup(func())
+}) *MockFieldGroupsAPI {
+	if helper, ok := t.(interface{ Helper() }); ok {
+		helper.Helper()
+	}
+
+	mock := &MockFieldGroupsAPI{}
+	mock.Mock.Test(t)
+
+	t.Cleanup(func() {
+		if helper, ok := t.(interface{ Helper() }); ok {
+			helper.Helper()
+		}
+		mock.AssertExpectations(t)
+	})
+
+	return mock
+}
+
+// MockFieldGroupsAPI is an autogenerated mock type for the FieldGroupsAPI type
+type MockFieldGroupsAPI struct {
+	mock.Mock
+}
+
+type MockFieldGroupsAPI_Expecter struct {
+	mock *mock.Mock
+}
+
+func (_m *MockFieldGroupsAPI) EXPECT() *MockFieldGroupsAPI_Expecter {
+	return &MockFieldGroupsAPI_Expecter{mock: &_m.Mock}
+}
+
+// CreateBaseCustomField provides a mock function for the type MockFieldGroupsAPI
+func (_mock *MockFieldGroupsAPI) CreateBaseCustomField(ctx context.Context, baseGroupID string, r planka.CreateCustomFieldRequest) (*planka.CustomField, error) {
+	ret := _mock.Called(ctx, baseGroupID, r)
+
+	if len(ret) == 0 {
+		panic("no return value specified for CreateBaseCustomField")
+	}
+
+	var r0 *planka.CustomField
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, string, planka.CreateCustomFieldRequest) (*planka.CustomField, error)); ok {
+		return returnFunc(ctx, baseGroupID, r)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, string, planka.CreateCustomFieldRequest) *planka.CustomField); ok {
+		r0 = returnFunc(ctx, baseGroupID, r)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).(*planka.CustomField)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, string, planka.CreateCustomFieldRequest) error); ok {
+		r1 = returnFunc(ctx, baseGroupID, r)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockFieldGroupsAPI_CreateBaseCustomField_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'CreateBaseCustomField'
+type MockFieldGroupsAPI_CreateBaseCustomField_Call struct {
+	*mock.Call
+}
+
+// CreateBaseCustomField is a helper method to define mock.On call
+//   - ctx context.Context
+//   - baseGroupID string
+//   - r planka.CreateCustomFieldRequest
+func (_e *MockFieldGroupsAPI_Expecter) CreateBaseCustomField(ctx any, baseGroupID any, r any) *MockFieldGroupsAPI_CreateBaseCustomField_Call {
+	return &MockFieldGroupsAPI_CreateBaseCustomField_Call{Call: _e.mock.On("CreateBaseCustomField", ctx, baseGroupID, r)}
+}
+
+func (_c *MockFieldGroupsAPI_CreateBaseCustomField_Call) Run(run func(ctx context.Context, baseGroupID string, r planka.CreateCustomFieldRequest)) *MockFieldGroupsAPI_CreateBaseCustomField_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 string
+		if args[1] != nil {
+			arg1 = args[1].(string)
+		}
+		var arg2 planka.CreateCustomFieldRequest
+		if args[2] != nil {
+			arg2 = args[2].(planka.CreateCustomFieldRequest)
+		}
+		run(
+			arg0,
+			arg1,
+			arg2,
+		)
+	})
+	return _c
+}
+
+func (_c *MockFieldGroupsAPI_CreateBaseCustomField_Call) Return(customField *planka.CustomField, err error) *MockFieldGroupsAPI_CreateBaseCustomField_Call {
+	_c.Call.Return(customField, err)
+	return _c
+}
+
+func (_c *MockFieldGroupsAPI_CreateBaseCustomField_Call) RunAndReturn(run func(ctx context.Context, baseGroupID string, r planka.CreateCustomFieldRequest) (*planka.CustomField, error)) *MockFieldGroupsAPI_CreateBaseCustomField_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// CreateBaseCustomFieldGroup provides a mock function for the type MockFieldGroupsAPI
+func (_mock *MockFieldGroupsAPI) CreateBaseCustomFieldGroup(ctx context.Context, projectID string, name string) (*planka.BaseCustomFieldGroup, error) {
+	ret := _mock.Called(ctx, projectID, name)
+
+	if len(ret) == 0 {
+		panic("no return value specified for CreateBaseCustomFieldGroup")
+	}
+
+	var r0 *planka.BaseCustomFieldGroup
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, string, string) (*planka.BaseCustomFieldGroup, error)); ok {
+		return returnFunc(ctx, projectID, name)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, string, string) *planka.BaseCustomFieldGroup); ok {
+		r0 = returnFunc(ctx, projectID, name)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).(*planka.BaseCustomFieldGroup)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, string, string) error); ok {
+		r1 = returnFunc(ctx, projectID, name)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockFieldGroupsAPI_CreateBaseCustomFieldGroup_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'CreateBaseCustomFieldGroup'
+type MockFieldGroupsAPI_CreateBaseCustomFieldGroup_Call struct {
+	*mock.Call
+}
+
+// CreateBaseCustomFieldGroup is a helper method to define mock.On call
+//   - ctx context.Context
+//   - projectID string
+//   - name string
+func (_e *MockFieldGroupsAPI_Expecter) CreateBaseCustomFieldGroup(ctx any, projectID any, name any) *MockFieldGroupsAPI_CreateBaseCustomFieldGroup_Call {
+	return &MockFieldGroupsAPI_CreateBaseCustomFieldGroup_Call{Call: _e.mock.On("CreateBaseCustomFieldGroup", ctx, projectID, name)}
+}
+
+func (_c *MockFieldGroupsAPI_CreateBaseCustomFieldGroup_Call) Run(run func(ctx context.Context, projectID string, name string)) *MockFieldGroupsAPI_CreateBaseCustomFieldGroup_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 string
+		if args[1] != nil {
+			arg1 = args[1].(string)
+		}
+		var arg2 string
+		if args[2] != nil {
+			arg2 = args[2].(string)
+		}
+		run(
+			arg0,
+			arg1,
+			arg2,
+		)
+	})
+	return _c
+}
+
+func (_c *MockFieldGroupsAPI_CreateBaseCustomFieldGroup_Call) Return(baseCustomFieldGroup *planka.BaseCustomFieldGroup, err error) *MockFieldGroupsAPI_CreateBaseCustomFieldGroup_Call {
+	_c.Call.Return(baseCustomFieldGroup, err)
+	return _c
+}
+
+func (_c *MockFieldGroupsAPI_CreateBaseCustomFieldGroup_Call) RunAndReturn(run func(ctx context.Context, projectID string, name string) (*planka.BaseCustomFieldGroup, error)) *MockFieldGroupsAPI_CreateBaseCustomFieldGroup_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// CreateBoardCustomFieldGroup provides a mock function for the type MockFieldGroupsAPI
+func (_mock *MockFieldGroupsAPI) CreateBoardCustomFieldGroup(ctx context.Context, boardID string, r planka.CreateCustomFieldGroupRequest) (*planka.CustomFieldGroup, error) {
+	ret := _mock.Called(ctx, boardID, r)
+
+	if len(ret) == 0 {
+		panic("no return value specified for CreateBoardCustomFieldGroup")
+	}
+
+	var r0 *planka.CustomFieldGroup
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, string, planka.CreateCustomFieldGroupRequest) (*planka.CustomFieldGroup, error)); ok {
+		return returnFunc(ctx, boardID, r)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, string, planka.CreateCustomFieldGroupRequest) *planka.CustomFieldGroup); ok {
+		r0 = returnFunc(ctx, boardID, r)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).(*planka.CustomFieldGroup)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, string, planka.CreateCustomFieldGroupRequest) error); ok {
+		r1 = returnFunc(ctx, boardID, r)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockFieldGroupsAPI_CreateBoardCustomFieldGroup_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'CreateBoardCustomFieldGroup'
+type MockFieldGroupsAPI_CreateBoardCustomFieldGroup_Call struct {
+	*mock.Call
+}
+
+// CreateBoardCustomFieldGroup is a helper method to define mock.On call
+//   - ctx context.Context
+//   - boardID string
+//   - r planka.CreateCustomFieldGroupRequest
+func (_e *MockFieldGroupsAPI_Expecter) CreateBoardCustomFieldGroup(ctx any, boardID any, r any) *MockFieldGroupsAPI_CreateBoardCustomFieldGroup_Call {
+	return &MockFieldGroupsAPI_CreateBoardCustomFieldGroup_Call{Call: _e.mock.On("CreateBoardCustomFieldGroup", ctx, boardID, r)}
+}
+
+func (_c *MockFieldGroupsAPI_CreateBoardCustomFieldGroup_Call) Run(run func(ctx context.Context, boardID string, r planka.CreateCustomFieldGroupRequest)) *MockFieldGroupsAPI_CreateBoardCustomFieldGroup_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 string
+		if args[1] != nil {
+			arg1 = args[1].(string)
+		}
+		var arg2 planka.CreateCustomFieldGroupRequest
+		if args[2] != nil {
+			arg2 = args[2].(planka.CreateCustomFieldGroupRequest)
+		}
+		run(
+			arg0,
+			arg1,
+			arg2,
+		)
+	})
+	return _c
+}
+
+func (_c *MockFieldGroupsAPI_CreateBoardCustomFieldGroup_Call) Return(customFieldGroup *planka.CustomFieldGroup, err error) *MockFieldGroupsAPI_CreateBoardCustomFieldGroup_Call {
+	_c.Call.Return(customFieldGroup, err)
+	return _c
+}
+
+func (_c *MockFieldGroupsAPI_CreateBoardCustomFieldGroup_Call) RunAndReturn(run func(ctx context.Context, boardID string, r planka.CreateCustomFieldGroupRequest) (*planka.CustomFieldGroup, error)) *MockFieldGroupsAPI_CreateBoardCustomFieldGroup_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// CreateCardCustomFieldGroup provides a mock function for the type MockFieldGroupsAPI
+func (_mock *MockFieldGroupsAPI) CreateCardCustomFieldGroup(ctx context.Context, cardID string, r planka.CreateCustomFieldGroupRequest) (*planka.CustomFieldGroup, error) {
+	ret := _mock.Called(ctx, cardID, r)
+
+	if len(ret) == 0 {
+		panic("no return value specified for CreateCardCustomFieldGroup")
+	}
+
+	var r0 *planka.CustomFieldGroup
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, string, planka.CreateCustomFieldGroupRequest) (*planka.CustomFieldGroup, error)); ok {
+		return returnFunc(ctx, cardID, r)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, string, planka.CreateCustomFieldGroupRequest) *planka.CustomFieldGroup); ok {
+		r0 = returnFunc(ctx, cardID, r)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).(*planka.CustomFieldGroup)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, string, planka.CreateCustomFieldGroupRequest) error); ok {
+		r1 = returnFunc(ctx, cardID, r)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockFieldGroupsAPI_CreateCardCustomFieldGroup_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'CreateCardCustomFieldGroup'
+type MockFieldGroupsAPI_CreateCardCustomFieldGroup_Call struct {
+	*mock.Call
+}
+
+// CreateCardCustomFieldGroup is a helper method to define mock.On call
+//   - ctx context.Context
+//   - cardID string
+//   - r planka.CreateCustomFieldGroupRequest
+func (_e *MockFieldGroupsAPI_Expecter) CreateCardCustomFieldGroup(ctx any, cardID any, r any) *MockFieldGroupsAPI_CreateCardCustomFieldGroup_Call {
+	return &MockFieldGroupsAPI_CreateCardCustomFieldGroup_Call{Call: _e.mock.On("CreateCardCustomFieldGroup", ctx, cardID, r)}
+}
+
+func (_c *MockFieldGroupsAPI_CreateCardCustomFieldGroup_Call) Run(run func(ctx context.Context, cardID string, r planka.CreateCustomFieldGroupRequest)) *MockFieldGroupsAPI_CreateCardCustomFieldGroup_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 string
+		if args[1] != nil {
+			arg1 = args[1].(string)
+		}
+		var arg2 planka.CreateCustomFieldGroupRequest
+		if args[2] != nil {
+			arg2 = args[2].(planka.CreateCustomFieldGroupRequest)
+		}
+		run(
+			arg0,
+			arg1,
+			arg2,
+		)
+	})
+	return _c
+}
+
+func (_c *MockFieldGroupsAPI_CreateCardCustomFieldGroup_Call) Return(customFieldGroup *planka.CustomFieldGroup, err error) *MockFieldGroupsAPI_CreateCardCustomFieldGroup_Call {
+	_c.Call.Return(customFieldGroup, err)
+	return _c
+}
+
+func (_c *MockFieldGroupsAPI_CreateCardCustomFieldGroup_Call) RunAndReturn(run func(ctx context.Context, cardID string, r planka.CreateCustomFieldGroupRequest) (*planka.CustomFieldGroup, error)) *MockFieldGroupsAPI_CreateCardCustomFieldGroup_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// CreateCustomField provides a mock function for the type MockFieldGroupsAPI
+func (_mock *MockFieldGroupsAPI) CreateCustomField(ctx context.Context, groupID string, r planka.CreateCustomFieldRequest) (*planka.CustomField, error) {
+	ret := _mock.Called(ctx, groupID, r)
+
+	if len(ret) == 0 {
+		panic("no return value specified for CreateCustomField")
+	}
+
+	var r0 *planka.CustomField
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, string, planka.CreateCustomFieldRequest) (*planka.CustomField, error)); ok {
+		return returnFunc(ctx, groupID, r)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, string, planka.CreateCustomFieldRequest) *planka.CustomField); ok {
+		r0 = returnFunc(ctx, groupID, r)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).(*planka.CustomField)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, string, planka.CreateCustomFieldRequest) error); ok {
+		r1 = returnFunc(ctx, groupID, r)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockFieldGroupsAPI_CreateCustomField_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'CreateCustomField'
+type MockFieldGroupsAPI_CreateCustomField_Call struct {
+	*mock.Call
+}
+
+// CreateCustomField is a helper method to define mock.On call
+//   - ctx context.Context
+//   - groupID string
+//   - r planka.CreateCustomFieldRequest
+func (_e *MockFieldGroupsAPI_Expecter) CreateCustomField(ctx any, groupID any, r any) *MockFieldGroupsAPI_CreateCustomField_Call {
+	return &MockFieldGroupsAPI_CreateCustomField_Call{Call: _e.mock.On("CreateCustomField", ctx, groupID, r)}
+}
+
+func (_c *MockFieldGroupsAPI_CreateCustomField_Call) Run(run func(ctx context.Context, groupID string, r planka.CreateCustomFieldRequest)) *MockFieldGroupsAPI_CreateCustomField_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 string
+		if args[1] != nil {
+			arg1 = args[1].(string)
+		}
+		var arg2 planka.CreateCustomFieldRequest
+		if args[2] != nil {
+			arg2 = args[2].(planka.CreateCustomFieldRequest)
+		}
+		run(
+			arg0,
+			arg1,
+			arg2,
+		)
+	})
+	return _c
+}
+
+func (_c *MockFieldGroupsAPI_CreateCustomField_Call) Return(customField *planka.CustomField, err error) *MockFieldGroupsAPI_CreateCustomField_Call {
+	_c.Call.Return(customField, err)
+	return _c
+}
+
+func (_c *MockFieldGroupsAPI_CreateCustomField_Call) RunAndReturn(run func(ctx context.Context, groupID string, r planka.CreateCustomFieldRequest) (*planka.CustomField, error)) *MockFieldGroupsAPI_CreateCustomField_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// DeleteBaseCustomFieldGroup provides a mock function for the type MockFieldGroupsAPI
+func (_mock *MockFieldGroupsAPI) DeleteBaseCustomFieldGroup(ctx context.Context, id string) error {
+	ret := _mock.Called(ctx, id)
+
+	if len(ret) == 0 {
+		panic("no return value specified for DeleteBaseCustomFieldGroup")
+	}
+
+	var r0 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, string) error); ok {
+		r0 = returnFunc(ctx, id)
+	} else {
+		r0 = ret.Error(0)
+	}
+	return r0
+}
+
+// MockFieldGroupsAPI_DeleteBaseCustomFieldGroup_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'DeleteBaseCustomFieldGroup'
+type MockFieldGroupsAPI_DeleteBaseCustomFieldGroup_Call struct {
+	*mock.Call
+}
+
+// DeleteBaseCustomFieldGroup is a helper method to define mock.On call
+//   - ctx context.Context
+//   - id string
+func (_e *MockFieldGroupsAPI_Expecter) DeleteBaseCustomFieldGroup(ctx any, id any) *MockFieldGroupsAPI_DeleteBaseCustomFieldGroup_Call {
+	return &MockFieldGroupsAPI_DeleteBaseCustomFieldGroup_Call{Call: _e.mock.On("DeleteBaseCustomFieldGroup", ctx, id)}
+}
+
+func (_c *MockFieldGroupsAPI_DeleteBaseCustomFieldGroup_Call) Run(run func(ctx context.Context, id string)) *MockFieldGroupsAPI_DeleteBaseCustomFieldGroup_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 string
+		if args[1] != nil {
+			arg1 = args[1].(string)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *MockFieldGroupsAPI_DeleteBaseCustomFieldGroup_Call) Return(err error) *MockFieldGroupsAPI_DeleteBaseCustomFieldGroup_Call {
+	_c.Call.Return(err)
+	return _c
+}
+
+func (_c *MockFieldGroupsAPI_DeleteBaseCustomFieldGroup_Call) RunAndReturn(run func(ctx context.Context, id string) error) *MockFieldGroupsAPI_DeleteBaseCustomFieldGroup_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// DeleteCustomField provides a mock function for the type MockFieldGroupsAPI
+func (_mock *MockFieldGroupsAPI) DeleteCustomField(ctx context.Context, id string) error {
+	ret := _mock.Called(ctx, id)
+
+	if len(ret) == 0 {
+		panic("no return value specified for DeleteCustomField")
+	}
+
+	var r0 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, string) error); ok {
+		r0 = returnFunc(ctx, id)
+	} else {
+		r0 = ret.Error(0)
+	}
+	return r0
+}
+
+// MockFieldGroupsAPI_DeleteCustomField_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'DeleteCustomField'
+type MockFieldGroupsAPI_DeleteCustomField_Call struct {
+	*mock.Call
+}
+
+// DeleteCustomField is a helper method to define mock.On call
+//   - ctx context.Context
+//   - id string
+func (_e *MockFieldGroupsAPI_Expecter) DeleteCustomField(ctx any, id any) *MockFieldGroupsAPI_DeleteCustomField_Call {
+	return &MockFieldGroupsAPI_DeleteCustomField_Call{Call: _e.mock.On("DeleteCustomField", ctx, id)}
+}
+
+func (_c *MockFieldGroupsAPI_DeleteCustomField_Call) Run(run func(ctx context.Context, id string)) *MockFieldGroupsAPI_DeleteCustomField_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 string
+		if args[1] != nil {
+			arg1 = args[1].(string)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *MockFieldGroupsAPI_DeleteCustomField_Call) Return(err error) *MockFieldGroupsAPI_DeleteCustomField_Call {
+	_c.Call.Return(err)
+	return _c
+}
+
+func (_c *MockFieldGroupsAPI_DeleteCustomField_Call) RunAndReturn(run func(ctx context.Context, id string) error) *MockFieldGroupsAPI_DeleteCustomField_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// DeleteCustomFieldGroup provides a mock function for the type MockFieldGroupsAPI
+func (_mock *MockFieldGroupsAPI) DeleteCustomFieldGroup(ctx context.Context, id string) error {
+	ret := _mock.Called(ctx, id)
+
+	if len(ret) == 0 {
+		panic("no return value specified for DeleteCustomFieldGroup")
+	}
+
+	var r0 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, string) error); ok {
+		r0 = returnFunc(ctx, id)
+	} else {
+		r0 = ret.Error(0)
+	}
+	return r0
+}
+
+// MockFieldGroupsAPI_DeleteCustomFieldGroup_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'DeleteCustomFieldGroup'
+type MockFieldGroupsAPI_DeleteCustomFieldGroup_Call struct {
+	*mock.Call
+}
+
+// DeleteCustomFieldGroup is a helper method to define mock.On call
+//   - ctx context.Context
+//   - id string
+func (_e *MockFieldGroupsAPI_Expecter) DeleteCustomFieldGroup(ctx any, id any) *MockFieldGroupsAPI_DeleteCustomFieldGroup_Call {
+	return &MockFieldGroupsAPI_DeleteCustomFieldGroup_Call{Call: _e.mock.On("DeleteCustomFieldGroup", ctx, id)}
+}
+
+func (_c *MockFieldGroupsAPI_DeleteCustomFieldGroup_Call) Run(run func(ctx context.Context, id string)) *MockFieldGroupsAPI_DeleteCustomFieldGroup_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 string
+		if args[1] != nil {
+			arg1 = args[1].(string)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *MockFieldGroupsAPI_DeleteCustomFieldGroup_Call) Return(err error) *MockFieldGroupsAPI_DeleteCustomFieldGroup_Call {
+	_c.Call.Return(err)
+	return _c
+}
+
+func (_c *MockFieldGroupsAPI_DeleteCustomFieldGroup_Call) RunAndReturn(run func(ctx context.Context, id string) error) *MockFieldGroupsAPI_DeleteCustomFieldGroup_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// UpdateBaseCustomFieldGroup provides a mock function for the type MockFieldGroupsAPI
+func (_mock *MockFieldGroupsAPI) UpdateBaseCustomFieldGroup(ctx context.Context, id string, name string) (*planka.BaseCustomFieldGroup, error) {
+	ret := _mock.Called(ctx, id, name)
+
+	if len(ret) == 0 {
+		panic("no return value specified for UpdateBaseCustomFieldGroup")
+	}
+
+	var r0 *planka.BaseCustomFieldGroup
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, string, string) (*planka.BaseCustomFieldGroup, error)); ok {
+		return returnFunc(ctx, id, name)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, string, string) *planka.BaseCustomFieldGroup); ok {
+		r0 = returnFunc(ctx, id, name)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).(*planka.BaseCustomFieldGroup)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, string, string) error); ok {
+		r1 = returnFunc(ctx, id, name)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockFieldGroupsAPI_UpdateBaseCustomFieldGroup_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'UpdateBaseCustomFieldGroup'
+type MockFieldGroupsAPI_UpdateBaseCustomFieldGroup_Call struct {
+	*mock.Call
+}
+
+// UpdateBaseCustomFieldGroup is a helper method to define mock.On call
+//   - ctx context.Context
+//   - id string
+//   - name string
+func (_e *MockFieldGroupsAPI_Expecter) UpdateBaseCustomFieldGroup(ctx any, id any, name any) *MockFieldGroupsAPI_UpdateBaseCustomFieldGroup_Call {
+	return &MockFieldGroupsAPI_UpdateBaseCustomFieldGroup_Call{Call: _e.mock.On("UpdateBaseCustomFieldGroup", ctx, id, name)}
+}
+
+func (_c *MockFieldGroupsAPI_UpdateBaseCustomFieldGroup_Call) Run(run func(ctx context.Context, id string, name string)) *MockFieldGroupsAPI_UpdateBaseCustomFieldGroup_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 string
+		if args[1] != nil {
+			arg1 = args[1].(string)
+		}
+		var arg2 string
+		if args[2] != nil {
+			arg2 = args[2].(string)
+		}
+		run(
+			arg0,
+			arg1,
+			arg2,
+		)
+	})
+	return _c
+}
+
+func (_c *MockFieldGroupsAPI_UpdateBaseCustomFieldGroup_Call) Return(baseCustomFieldGroup *planka.BaseCustomFieldGroup, err error) *MockFieldGroupsAPI_UpdateBaseCustomFieldGroup_Call {
+	_c.Call.Return(baseCustomFieldGroup, err)
+	return _c
+}
+
+func (_c *MockFieldGroupsAPI_UpdateBaseCustomFieldGroup_Call) RunAndReturn(run func(ctx context.Context, id string, name string) (*planka.BaseCustomFieldGroup, error)) *MockFieldGroupsAPI_UpdateBaseCustomFieldGroup_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// UpdateCustomField provides a mock function for the type MockFieldGroupsAPI
+func (_mock *MockFieldGroupsAPI) UpdateCustomField(ctx context.Context, id string, r planka.UpdateCustomFieldRequest) (*planka.CustomField, error) {
+	ret := _mock.Called(ctx, id, r)
+
+	if len(ret) == 0 {
+		panic("no return value specified for UpdateCustomField")
+	}
+
+	var r0 *planka.CustomField
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, string, planka.UpdateCustomFieldRequest) (*planka.CustomField, error)); ok {
+		return returnFunc(ctx, id, r)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, string, planka.UpdateCustomFieldRequest) *planka.CustomField); ok {
+		r0 = returnFunc(ctx, id, r)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).(*planka.CustomField)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, string, planka.UpdateCustomFieldRequest) error); ok {
+		r1 = returnFunc(ctx, id, r)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockFieldGroupsAPI_UpdateCustomField_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'UpdateCustomField'
+type MockFieldGroupsAPI_UpdateCustomField_Call struct {
+	*mock.Call
+}
+
+// UpdateCustomField is a helper method to define mock.On call
+//   - ctx context.Context
+//   - id string
+//   - r planka.UpdateCustomFieldRequest
+func (_e *MockFieldGroupsAPI_Expecter) UpdateCustomField(ctx any, id any, r any) *MockFieldGroupsAPI_UpdateCustomField_Call {
+	return &MockFieldGroupsAPI_UpdateCustomField_Call{Call: _e.mock.On("UpdateCustomField", ctx, id, r)}
+}
+
+func (_c *MockFieldGroupsAPI_UpdateCustomField_Call) Run(run func(ctx context.Context, id string, r planka.UpdateCustomFieldRequest)) *MockFieldGroupsAPI_UpdateCustomField_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 string
+		if args[1] != nil {
+			arg1 = args[1].(string)
+		}
+		var arg2 planka.UpdateCustomFieldRequest
+		if args[2] != nil {
+			arg2 = args[2].(planka.UpdateCustomFieldRequest)
+		}
+		run(
+			arg0,
+			arg1,
+			arg2,
+		)
+	})
+	return _c
+}
+
+func (_c *MockFieldGroupsAPI_UpdateCustomField_Call) Return(customField *planka.CustomField, err error) *MockFieldGroupsAPI_UpdateCustomField_Call {
+	_c.Call.Return(customField, err)
+	return _c
+}
+
+func (_c *MockFieldGroupsAPI_UpdateCustomField_Call) RunAndReturn(run func(ctx context.Context, id string, r planka.UpdateCustomFieldRequest) (*planka.CustomField, error)) *MockFieldGroupsAPI_UpdateCustomField_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// UpdateCustomFieldGroup provides a mock function for the type MockFieldGroupsAPI
+func (_mock *MockFieldGroupsAPI) UpdateCustomFieldGroup(ctx context.Context, id string, r planka.UpdateCustomFieldGroupRequest) (*planka.CustomFieldGroup, error) {
+	ret := _mock.Called(ctx, id, r)
+
+	if len(ret) == 0 {
+		panic("no return value specified for UpdateCustomFieldGroup")
+	}
+
+	var r0 *planka.CustomFieldGroup
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, string, planka.UpdateCustomFieldGroupRequest) (*planka.CustomFieldGroup, error)); ok {
+		return returnFunc(ctx, id, r)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, string, planka.UpdateCustomFieldGroupRequest) *planka.CustomFieldGroup); ok {
+		r0 = returnFunc(ctx, id, r)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).(*planka.CustomFieldGroup)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, string, planka.UpdateCustomFieldGroupRequest) error); ok {
+		r1 = returnFunc(ctx, id, r)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockFieldGroupsAPI_UpdateCustomFieldGroup_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'UpdateCustomFieldGroup'
+type MockFieldGroupsAPI_UpdateCustomFieldGroup_Call struct {
+	*mock.Call
+}
+
+// UpdateCustomFieldGroup is a helper method to define mock.On call
+//   - ctx context.Context
+//   - id string
+//   - r planka.UpdateCustomFieldGroupRequest
+func (_e *MockFieldGroupsAPI_Expecter) UpdateCustomFieldGroup(ctx any, id any, r any) *MockFieldGroupsAPI_UpdateCustomFieldGroup_Call {
+	return &MockFieldGroupsAPI_UpdateCustomFieldGroup_Call{Call: _e.mock.On("UpdateCustomFieldGroup", ctx, id, r)}
+}
+
+func (_c *MockFieldGroupsAPI_UpdateCustomFieldGroup_Call) Run(run func(ctx context.Context, id string, r planka.UpdateCustomFieldGroupRequest)) *MockFieldGroupsAPI_UpdateCustomFieldGroup_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 string
+		if args[1] != nil {
+			arg1 = args[1].(string)
+		}
+		var arg2 planka.UpdateCustomFieldGroupRequest
+		if args[2] != nil {
+			arg2 = args[2].(planka.UpdateCustomFieldGroupRequest)
+		}
+		run(
+			arg0,
+			arg1,
+			arg2,
+		)
+	})
+	return _c
+}
+
+func (_c *MockFieldGroupsAPI_UpdateCustomFieldGroup_Call) Return(customFieldGroup *planka.CustomFieldGroup, err error) *MockFieldGroupsAPI_UpdateCustomFieldGroup_Call {
+	_c.Call.Return(customFieldGroup, err)
+	return _c
+}
+
+func (_c *MockFieldGroupsAPI_UpdateCustomFieldGroup_Call) RunAndReturn(run func(ctx context.Context, id string, r planka.UpdateCustomFieldGroupRequest) (*planka.CustomFieldGroup, error)) *MockFieldGroupsAPI_UpdateCustomFieldGroup_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
 // NewMockProjectWriteAPI creates a new instance of MockProjectWriteAPI. It also registers a testing interface on the mock and a cleanup function to assert the mocks expectations.
 // The first argument is typically a *testing.T value.
 func NewMockProjectWriteAPI(t interface {
 	mock.TestingT
 	Cleanup(func())
 }) *MockProjectWriteAPI {
+	if helper, ok := t.(interface{ Helper() }); ok {
+		helper.Helper()
+	}
+
 	mock := &MockProjectWriteAPI{}
 	mock.Mock.Test(t)
 
-	t.Cleanup(func() { mock.AssertExpectations(t) })
+	t.Cleanup(func() {
+		if helper, ok := t.(interface{ Helper() }); ok {
+			helper.Helper()
+		}
+		mock.AssertExpectations(t)
+	})
 
 	return mock
 }
@@ -3036,7 +3970,7 @@ type MockProjectWriteAPI_CreateBackgroundImage_Call struct {
 //   - ctx context.Context
 //   - projectID string
 //   - f planka.FileUpload
-func (_e *MockProjectWriteAPI_Expecter) CreateBackgroundImage(ctx interface{}, projectID interface{}, f interface{}) *MockProjectWriteAPI_CreateBackgroundImage_Call {
+func (_e *MockProjectWriteAPI_Expecter) CreateBackgroundImage(ctx any, projectID any, f any) *MockProjectWriteAPI_CreateBackgroundImage_Call {
 	return &MockProjectWriteAPI_CreateBackgroundImage_Call{Call: _e.mock.On("CreateBackgroundImage", ctx, projectID, f)}
 }
 
@@ -3109,7 +4043,7 @@ type MockProjectWriteAPI_CreateProject_Call struct {
 // CreateProject is a helper method to define mock.On call
 //   - ctx context.Context
 //   - r planka.CreateProjectRequest
-func (_e *MockProjectWriteAPI_Expecter) CreateProject(ctx interface{}, r interface{}) *MockProjectWriteAPI_CreateProject_Call {
+func (_e *MockProjectWriteAPI_Expecter) CreateProject(ctx any, r any) *MockProjectWriteAPI_CreateProject_Call {
 	return &MockProjectWriteAPI_CreateProject_Call{Call: _e.mock.On("CreateProject", ctx, r)}
 }
 
@@ -3178,7 +4112,7 @@ type MockProjectWriteAPI_CreateProjectManager_Call struct {
 //   - ctx context.Context
 //   - projectID string
 //   - userID string
-func (_e *MockProjectWriteAPI_Expecter) CreateProjectManager(ctx interface{}, projectID interface{}, userID interface{}) *MockProjectWriteAPI_CreateProjectManager_Call {
+func (_e *MockProjectWriteAPI_Expecter) CreateProjectManager(ctx any, projectID any, userID any) *MockProjectWriteAPI_CreateProjectManager_Call {
 	return &MockProjectWriteAPI_CreateProjectManager_Call{Call: _e.mock.On("CreateProjectManager", ctx, projectID, userID)}
 }
 
@@ -3240,7 +4174,7 @@ type MockProjectWriteAPI_DeleteProject_Call struct {
 // DeleteProject is a helper method to define mock.On call
 //   - ctx context.Context
 //   - id string
-func (_e *MockProjectWriteAPI_Expecter) DeleteProject(ctx interface{}, id interface{}) *MockProjectWriteAPI_DeleteProject_Call {
+func (_e *MockProjectWriteAPI_Expecter) DeleteProject(ctx any, id any) *MockProjectWriteAPI_DeleteProject_Call {
 	return &MockProjectWriteAPI_DeleteProject_Call{Call: _e.mock.On("DeleteProject", ctx, id)}
 }
 
@@ -3297,7 +4231,7 @@ type MockProjectWriteAPI_DeleteProjectManager_Call struct {
 // DeleteProjectManager is a helper method to define mock.On call
 //   - ctx context.Context
 //   - id string
-func (_e *MockProjectWriteAPI_Expecter) DeleteProjectManager(ctx interface{}, id interface{}) *MockProjectWriteAPI_DeleteProjectManager_Call {
+func (_e *MockProjectWriteAPI_Expecter) DeleteProjectManager(ctx any, id any) *MockProjectWriteAPI_DeleteProjectManager_Call {
 	return &MockProjectWriteAPI_DeleteProjectManager_Call{Call: _e.mock.On("DeleteProjectManager", ctx, id)}
 }
 
@@ -3366,7 +4300,7 @@ type MockProjectWriteAPI_UpdateProject_Call struct {
 //   - ctx context.Context
 //   - id string
 //   - r planka.UpdateProjectRequest
-func (_e *MockProjectWriteAPI_Expecter) UpdateProject(ctx interface{}, id interface{}, r interface{}) *MockProjectWriteAPI_UpdateProject_Call {
+func (_e *MockProjectWriteAPI_Expecter) UpdateProject(ctx any, id any, r any) *MockProjectWriteAPI_UpdateProject_Call {
 	return &MockProjectWriteAPI_UpdateProject_Call{Call: _e.mock.On("UpdateProject", ctx, id, r)}
 }
 
@@ -3438,7 +4372,7 @@ type MockProjectWriteAPI_Users_Call struct {
 
 // Users is a helper method to define mock.On call
 //   - ctx context.Context
-func (_e *MockProjectWriteAPI_Expecter) Users(ctx interface{}) *MockProjectWriteAPI_Users_Call {
+func (_e *MockProjectWriteAPI_Expecter) Users(ctx any) *MockProjectWriteAPI_Users_Call {
 	return &MockProjectWriteAPI_Users_Call{Call: _e.mock.On("Users", ctx)}
 }
 
@@ -3471,10 +4405,19 @@ func NewMockPhotosAPI(t interface {
 	mock.TestingT
 	Cleanup(func())
 }) *MockPhotosAPI {
+	if helper, ok := t.(interface{ Helper() }); ok {
+		helper.Helper()
+	}
+
 	mock := &MockPhotosAPI{}
 	mock.Mock.Test(t)
 
-	t.Cleanup(func() { mock.AssertExpectations(t) })
+	t.Cleanup(func() {
+		if helper, ok := t.(interface{ Helper() }); ok {
+			helper.Helper()
+		}
+		mock.AssertExpectations(t)
+	})
 
 	return mock
 }
@@ -3572,7 +4515,7 @@ type MockPhotosAPI_Link_Call struct {
 // Link is a helper method to define mock.On call
 //   - ctx context.Context
 //   - link string
-func (_e *MockPhotosAPI_Expecter) Link(ctx interface{}, link interface{}) *MockPhotosAPI_Link_Call {
+func (_e *MockPhotosAPI_Expecter) Link(ctx any, link any) *MockPhotosAPI_Link_Call {
 	return &MockPhotosAPI_Link_Call{Call: _e.mock.On("Link", ctx, link)}
 }
 
@@ -3605,27 +4548,27 @@ func (_c *MockPhotosAPI_Link_Call) RunAndReturn(run func(ctx context.Context, li
 }
 
 // Search provides a mock function for the type MockPhotosAPI
-func (_mock *MockPhotosAPI) Search(ctx context.Context, words string) (*unsplash.Photo, error) {
-	ret := _mock.Called(ctx, words)
+func (_mock *MockPhotosAPI) Search(ctx context.Context, words string, page int) (*unsplash.Results, error) {
+	ret := _mock.Called(ctx, words, page)
 
 	if len(ret) == 0 {
 		panic("no return value specified for Search")
 	}
 
-	var r0 *unsplash.Photo
+	var r0 *unsplash.Results
 	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(context.Context, string) (*unsplash.Photo, error)); ok {
-		return returnFunc(ctx, words)
+	if returnFunc, ok := ret.Get(0).(func(context.Context, string, int) (*unsplash.Results, error)); ok {
+		return returnFunc(ctx, words, page)
 	}
-	if returnFunc, ok := ret.Get(0).(func(context.Context, string) *unsplash.Photo); ok {
-		r0 = returnFunc(ctx, words)
+	if returnFunc, ok := ret.Get(0).(func(context.Context, string, int) *unsplash.Results); ok {
+		r0 = returnFunc(ctx, words, page)
 	} else {
 		if ret.Get(0) != nil {
-			r0 = ret.Get(0).(*unsplash.Photo)
+			r0 = ret.Get(0).(*unsplash.Results)
 		}
 	}
-	if returnFunc, ok := ret.Get(1).(func(context.Context, string) error); ok {
-		r1 = returnFunc(ctx, words)
+	if returnFunc, ok := ret.Get(1).(func(context.Context, string, int) error); ok {
+		r1 = returnFunc(ctx, words, page)
 	} else {
 		r1 = ret.Error(1)
 	}
@@ -3640,11 +4583,12 @@ type MockPhotosAPI_Search_Call struct {
 // Search is a helper method to define mock.On call
 //   - ctx context.Context
 //   - words string
-func (_e *MockPhotosAPI_Expecter) Search(ctx interface{}, words interface{}) *MockPhotosAPI_Search_Call {
-	return &MockPhotosAPI_Search_Call{Call: _e.mock.On("Search", ctx, words)}
+//   - page int
+func (_e *MockPhotosAPI_Expecter) Search(ctx any, words any, page any) *MockPhotosAPI_Search_Call {
+	return &MockPhotosAPI_Search_Call{Call: _e.mock.On("Search", ctx, words, page)}
 }
 
-func (_c *MockPhotosAPI_Search_Call) Run(run func(ctx context.Context, words string)) *MockPhotosAPI_Search_Call {
+func (_c *MockPhotosAPI_Search_Call) Run(run func(ctx context.Context, words string, page int)) *MockPhotosAPI_Search_Call {
 	_c.Call.Run(func(args mock.Arguments) {
 		var arg0 context.Context
 		if args[0] != nil {
@@ -3654,20 +4598,25 @@ func (_c *MockPhotosAPI_Search_Call) Run(run func(ctx context.Context, words str
 		if args[1] != nil {
 			arg1 = args[1].(string)
 		}
+		var arg2 int
+		if args[2] != nil {
+			arg2 = args[2].(int)
+		}
 		run(
 			arg0,
 			arg1,
+			arg2,
 		)
 	})
 	return _c
 }
 
-func (_c *MockPhotosAPI_Search_Call) Return(photo *unsplash.Photo, err error) *MockPhotosAPI_Search_Call {
-	_c.Call.Return(photo, err)
+func (_c *MockPhotosAPI_Search_Call) Return(results *unsplash.Results, err error) *MockPhotosAPI_Search_Call {
+	_c.Call.Return(results, err)
 	return _c
 }
 
-func (_c *MockPhotosAPI_Search_Call) RunAndReturn(run func(ctx context.Context, words string) (*unsplash.Photo, error)) *MockPhotosAPI_Search_Call {
+func (_c *MockPhotosAPI_Search_Call) RunAndReturn(run func(ctx context.Context, words string, page int) (*unsplash.Results, error)) *MockPhotosAPI_Search_Call {
 	_c.Call.Return(run)
 	return _c
 }
@@ -3678,10 +4627,19 @@ func NewMockBoardWriteAPI(t interface {
 	mock.TestingT
 	Cleanup(func())
 }) *MockBoardWriteAPI {
+	if helper, ok := t.(interface{ Helper() }); ok {
+		helper.Helper()
+	}
+
 	mock := &MockBoardWriteAPI{}
 	mock.Mock.Test(t)
 
-	t.Cleanup(func() { mock.AssertExpectations(t) })
+	t.Cleanup(func() {
+		if helper, ok := t.(interface{ Helper() }); ok {
+			helper.Helper()
+		}
+		mock.AssertExpectations(t)
+	})
 
 	return mock
 }
@@ -3737,7 +4695,7 @@ type MockBoardWriteAPI_CreateBoard_Call struct {
 //   - projectID string
 //   - name string
 //   - position float64
-func (_e *MockBoardWriteAPI_Expecter) CreateBoard(ctx interface{}, projectID interface{}, name interface{}, position interface{}) *MockBoardWriteAPI_CreateBoard_Call {
+func (_e *MockBoardWriteAPI_Expecter) CreateBoard(ctx any, projectID any, name any, position any) *MockBoardWriteAPI_CreateBoard_Call {
 	return &MockBoardWriteAPI_CreateBoard_Call{Call: _e.mock.On("CreateBoard", ctx, projectID, name, position)}
 }
 
@@ -3816,7 +4774,7 @@ type MockBoardWriteAPI_CreateBoardMembership_Call struct {
 //   - ctx context.Context
 //   - boardID string
 //   - r planka.BoardMembershipRequest
-func (_e *MockBoardWriteAPI_Expecter) CreateBoardMembership(ctx interface{}, boardID interface{}, r interface{}) *MockBoardWriteAPI_CreateBoardMembership_Call {
+func (_e *MockBoardWriteAPI_Expecter) CreateBoardMembership(ctx any, boardID any, r any) *MockBoardWriteAPI_CreateBoardMembership_Call {
 	return &MockBoardWriteAPI_CreateBoardMembership_Call{Call: _e.mock.On("CreateBoardMembership", ctx, boardID, r)}
 }
 
@@ -3878,7 +4836,7 @@ type MockBoardWriteAPI_DeleteBoard_Call struct {
 // DeleteBoard is a helper method to define mock.On call
 //   - ctx context.Context
 //   - id string
-func (_e *MockBoardWriteAPI_Expecter) DeleteBoard(ctx interface{}, id interface{}) *MockBoardWriteAPI_DeleteBoard_Call {
+func (_e *MockBoardWriteAPI_Expecter) DeleteBoard(ctx any, id any) *MockBoardWriteAPI_DeleteBoard_Call {
 	return &MockBoardWriteAPI_DeleteBoard_Call{Call: _e.mock.On("DeleteBoard", ctx, id)}
 }
 
@@ -3935,7 +4893,7 @@ type MockBoardWriteAPI_DeleteBoardMembership_Call struct {
 // DeleteBoardMembership is a helper method to define mock.On call
 //   - ctx context.Context
 //   - id string
-func (_e *MockBoardWriteAPI_Expecter) DeleteBoardMembership(ctx interface{}, id interface{}) *MockBoardWriteAPI_DeleteBoardMembership_Call {
+func (_e *MockBoardWriteAPI_Expecter) DeleteBoardMembership(ctx any, id any) *MockBoardWriteAPI_DeleteBoardMembership_Call {
 	return &MockBoardWriteAPI_DeleteBoardMembership_Call{Call: _e.mock.On("DeleteBoardMembership", ctx, id)}
 }
 
@@ -4004,7 +4962,7 @@ type MockBoardWriteAPI_UpdateBoard_Call struct {
 //   - ctx context.Context
 //   - id string
 //   - name string
-func (_e *MockBoardWriteAPI_Expecter) UpdateBoard(ctx interface{}, id interface{}, name interface{}) *MockBoardWriteAPI_UpdateBoard_Call {
+func (_e *MockBoardWriteAPI_Expecter) UpdateBoard(ctx any, id any, name any) *MockBoardWriteAPI_UpdateBoard_Call {
 	return &MockBoardWriteAPI_UpdateBoard_Call{Call: _e.mock.On("UpdateBoard", ctx, id, name)}
 }
 
@@ -4078,7 +5036,7 @@ type MockBoardWriteAPI_UpdateBoardMembership_Call struct {
 //   - ctx context.Context
 //   - id string
 //   - r planka.BoardMembershipRequest
-func (_e *MockBoardWriteAPI_Expecter) UpdateBoardMembership(ctx interface{}, id interface{}, r interface{}) *MockBoardWriteAPI_UpdateBoardMembership_Call {
+func (_e *MockBoardWriteAPI_Expecter) UpdateBoardMembership(ctx any, id any, r any) *MockBoardWriteAPI_UpdateBoardMembership_Call {
 	return &MockBoardWriteAPI_UpdateBoardMembership_Call{Call: _e.mock.On("UpdateBoardMembership", ctx, id, r)}
 }
 
@@ -4150,7 +5108,7 @@ type MockBoardWriteAPI_Users_Call struct {
 
 // Users is a helper method to define mock.On call
 //   - ctx context.Context
-func (_e *MockBoardWriteAPI_Expecter) Users(ctx interface{}) *MockBoardWriteAPI_Users_Call {
+func (_e *MockBoardWriteAPI_Expecter) Users(ctx any) *MockBoardWriteAPI_Users_Call {
 	return &MockBoardWriteAPI_Users_Call{Call: _e.mock.On("Users", ctx)}
 }
 

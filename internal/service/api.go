@@ -102,6 +102,22 @@ type CustomFieldsAPI interface {
 	ClearCustomFieldValue(ctx context.Context, cardID, groupID, fieldID string) error
 }
 
+// FieldGroupsAPI creates, changes and deletes groups of custom fields and
+// their fields: a project's groups (base groups), a board's and a card's.
+type FieldGroupsAPI interface {
+	CreateBaseCustomFieldGroup(ctx context.Context, projectID, name string) (*planka.BaseCustomFieldGroup, error)
+	UpdateBaseCustomFieldGroup(ctx context.Context, id, name string) (*planka.BaseCustomFieldGroup, error)
+	DeleteBaseCustomFieldGroup(ctx context.Context, id string) error
+	CreateBoardCustomFieldGroup(ctx context.Context, boardID string, r planka.CreateCustomFieldGroupRequest) (*planka.CustomFieldGroup, error)
+	CreateCardCustomFieldGroup(ctx context.Context, cardID string, r planka.CreateCustomFieldGroupRequest) (*planka.CustomFieldGroup, error)
+	UpdateCustomFieldGroup(ctx context.Context, id string, r planka.UpdateCustomFieldGroupRequest) (*planka.CustomFieldGroup, error)
+	DeleteCustomFieldGroup(ctx context.Context, id string) error
+	CreateBaseCustomField(ctx context.Context, baseGroupID string, r planka.CreateCustomFieldRequest) (*planka.CustomField, error)
+	CreateCustomField(ctx context.Context, groupID string, r planka.CreateCustomFieldRequest) (*planka.CustomField, error)
+	UpdateCustomField(ctx context.Context, id string, r planka.UpdateCustomFieldRequest) (*planka.CustomField, error)
+	DeleteCustomField(ctx context.Context, id string) error
+}
+
 // ProjectWriteAPI creates, changes and deletes projects, manages their
 // managers, and lists users.
 type ProjectWriteAPI interface {
@@ -114,11 +130,11 @@ type ProjectWriteAPI interface {
 	Users(ctx context.Context) ([]planka.User, error)
 }
 
-// PhotosAPI fetches photos from Unsplash for project backgrounds. Search, and
-// Link to a photo page, work only when CanSearch says so.
+// PhotosAPI finds and fetches photos from Unsplash for project backgrounds.
+// Search, and Link to a photo page, work only when CanSearch says so.
 type PhotosAPI interface {
 	Link(ctx context.Context, link string) (*unsplash.Photo, error)
-	Search(ctx context.Context, words string) (*unsplash.Photo, error)
+	Search(ctx context.Context, words string, page int) (*unsplash.Results, error)
 	CanSearch() bool
 }
 

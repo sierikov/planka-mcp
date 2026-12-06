@@ -112,6 +112,66 @@ func TestSetCustomFieldsOfABaseGroup(t *testing.T) {
 	assert.Equal(t, []CustomFieldGroup{{Name: "Backup", Fields: []CustomField{{Name: "Tool", Value: "Zerobyte"}}}}, got)
 }
 
+// contextBoard is writeBoard as Planka returns it when cards c1, c2 and c3 each
+// have their own group made from the project base group Context: the board
+// response carries every card's own groups, not only the board's.
+func contextBoard() *planka.BoardResponse {
+	b := writeBoard()
+	for _, c := range []string{"c1", "c2", "c3"} {
+		b.Included.CustomFieldGroups = append(b.Included.CustomFieldGroups,
+			planka.CustomFieldGroup{ID: "gx-" + c, CardID: new(c), BaseCustomFieldGroupID: new("base-ctx"), Position: 1})
+	}
+	return b
+}
+
+// contextProjects is synthProjects with the base group Context (Servers
+// affected, Services affected).
+func contextProjects() *planka.ProjectsResponse {
+	p := synthProjects()
+	p.Included.BaseCustomFieldGroups = []planka.BaseCustomFieldGroup{{ID: "base-ctx", Name: "Context"}}
+	p.Included.CustomFields = []planka.CustomField{
+		{ID: "bf-servers", BaseCustomFieldGroupID: new("base-ctx"), Name: "Servers affected", Position: 1},
+		{ID: "bf-services", BaseCustomFieldGroupID: new("base-ctx"), Name: "Services affected", Position: 2},
+	}
+	return p
+}
+
+// contextCard is card c1 with its own Context group and the values given.
+func contextCard(values ...planka.CustomFieldValue) *planka.CardResponse {
+	r := cardOf(nil)
+	r.Included.CustomFieldGroups = []planka.CustomFieldGroup{{ID: "gx-c1", CardID: new("c1"), BaseCustomFieldGroupID: new("base-ctx"), Position: 1}}
+	r.Included.CustomFieldValues = values
+	return r
+}
+
+func TestSetCustomFieldsIgnoresOtherCardsGroups(t *testing.T) {
+	f := newFieldsFixture(t)
+	f.projects.EXPECT().Projects(mock.Anything).Return(contextProjects(), nil)
+	f.boards.EXPECT().Board(mock.Anything, "b1").Return(contextBoard(), nil).Times(2)
+	f.cards.EXPECT().Card(mock.Anything, "c1").Return(contextCard(), nil).Once()
+	f.api.EXPECT().SetCustomFieldValue(mock.Anything, "c1", "gx-c1", "bf-servers", "Дима").Return(&planka.CustomFieldValue{}, nil).Once()
+	f.cards.EXPECT().Card(mock.Anything, "c1").Return(contextCard(value("gx-c1", "bf-servers", "Дима")), nil).Once()
+
+	got, err := f.fields.Set(t.Context(), alphaRef, map[string]string{"Servers affected": "Дима"})
+
+	require.NoError(t, err)
+	assert.Equal(t, []CustomFieldGroup{
+		{Name: "Context", Fields: []CustomField{{Name: "Servers affected", Value: "Дима"}}, Unset: []string{"Services affected"}},
+	}, got, "c2's and c3's own Context groups are not c1's")
+}
+
+func TestSetCustomFieldsByTheIDAnAmbiguityErrorGives(t *testing.T) {
+	f := newFieldsFixture(t)
+	f.locked(fieldBoard(), fieldCard())
+	f.api.EXPECT().SetCustomFieldValue(mock.Anything, "c1", "go", "fo-date", "2026-12-01").Return(&planka.CustomFieldValue{}, nil).Once()
+	f.cards.EXPECT().Card(mock.Anything, "c1").Return(fieldCard(value("go", "fo-date", "2026-12-01")), nil).Once()
+
+	got, err := f.fields.Set(t.Context(), alphaRef, map[string]string{" go:fo-date ": "2026-12-01"})
+
+	require.NoError(t, err)
+	assert.Equal(t, CustomFieldGroup{Name: "Offer", Fields: []CustomField{{Name: "Date", Value: "2026-12-01"}}}, got[1])
+}
+
 func TestSetCustomFieldsSaysWhatWasWrittenBeforeAFailure(t *testing.T) {
 	f := newFieldsFixture(t)
 	f.locked(fieldBoard(), fieldCard())
@@ -135,9 +195,10 @@ func TestSetCustomFieldsRefusesBeforeWriting(t *testing.T) {
 	}{
 		"empty":     {map[string]string{}, false, "fields is empty"},
 		"too long":  {map[string]string{"Stage": strings.Repeat("x", 513)}, false, `the value of "Stage" is longer than 512`},
-		"ambiguous": {map[string]string{"date": "1"}, true, `"date" matches several custom fields: Interview / Date; Offer / Date`},
+		"ambiguous": {map[string]string{"date": "1"}, true, `"date" matches several custom fields: Interview / Date (id gi:fi-date); Offer / Date (id go:fo-date); retry with the id`},
 		"unknown":   {map[string]string{"Dat": "1"}, true, `no custom field "Dat" on card "Alpha"; custom fields: Interview / Date, Interview / Stage, Offer / Date, Notes / Contact`},
 		"twice":     {map[string]string{"Stage": "1", "Interview / Stage": "2"}, true, `name the same field`},
+		"hint":      {map[string]string{"Servers affected": "1"}, true, `add that group to the card in Planka first`},
 	} {
 		t.Run(name, func(t *testing.T) {
 			f := newFieldsFixture(t)
@@ -179,4 +240,17 @@ func TestGetCardListsUnsetFields(t *testing.T) {
 		{Name: "Backup", Fields: []CustomField{{Name: "Tool", Value: "Zerobyte"}}, Unset: []string{"Schedule"}},
 		{Name: "Unused", Unset: []string{"Owner"}},
 	}, got.CustomFields, "a group without fields is left out")
+}
+
+func TestGetCardShowsOnlyItsOwnGroups(t *testing.T) {
+	f := newCardsFixture(t)
+	f.projects.EXPECT().Projects(mock.Anything).Return(contextProjects(), nil)
+	f.boards.EXPECT().Board(mock.Anything, "b1").Return(contextBoard(), nil)
+	f.cards.EXPECT().Card(mock.Anything, "c1").Return(contextCard(), nil)
+	f.comments.EXPECT().Comments(mock.Anything, "c1", "").Return(&planka.CommentsResponse{}, nil)
+
+	got, err := f.svc.Get(t.Context(), alphaRef, 20)
+
+	require.NoError(t, err)
+	assert.Equal(t, []CustomFieldGroup{{Name: "Context", Unset: []string{"Servers affected", "Services affected"}}}, got.CustomFields)
 }

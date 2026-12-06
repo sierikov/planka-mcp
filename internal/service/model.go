@@ -22,6 +22,10 @@ type Board struct {
 	Lists             []List
 	Labels            []BoardLabel
 	Members           []string
+	// FieldGroups are the board's groups of custom fields, whose fields every
+	// card of the board has; ProjectFieldGroups are its project's, which a
+	// board's or a card's group can be made from.
+	FieldGroups, ProjectFieldGroups []FieldGroupSummary
 }
 
 // BoardLabel is one of a board's labels. A label may have no name, and then

@@ -37,8 +37,8 @@ type fieldWrite struct {
 
 // Set sets the card's values of the fields named by the keys of values, and
 // clears those whose value is empty (after trimming). A field is named by its
-// name, or by "Group / Field" when the name is in several groups; case is
-// ignored. Every field is found before the first write, and a value equal to
+// name, or by "Group / Field" when the name is in several groups, case
+// ignored, or by the id an ambiguity error gives it. Every field is found before the first write, and a value equal to
 // the current one is not sent. The result is the card's custom fields as Get
 // shows them.
 func (s *CustomFields) Set(ctx context.Context, ref CardRef, values map[string]string) ([]CustomFieldGroup, error) {
@@ -132,14 +132,21 @@ func planFieldWrites(cat *fieldCatalog, cr *planka.CardResponse, values map[stri
 	return writes, nil
 }
 
-// findSlot finds the field a key names: by "Group / Field", or else by the
-// field's name alone, exactly but ignoring case. A field name in several
-// groups is an AmbiguousError; no match is an UnknownNameError that lists
-// every field the card can have.
+// findSlot finds the field a key names: by its slotID, by "Group / Field", or
+// else by the field's name alone, exactly but ignoring case. A name that
+// matches several fields is an AmbiguousError that gives each its slotID, as
+// even "Group / Field" can be shared (a board group and a card's own group
+// may have one name); no match is an UnknownNameError that lists every field
+// the card can have.
 func (cat *fieldCatalog) findSlot(cr *planka.CardResponse, key string) (fieldSlot, error) {
 	q := normalize(key)
 	if q == "" {
 		return fieldSlot{}, errors.New("a custom field name is empty")
+	}
+	for _, s := range cat.slots {
+		if slotID(s) == strings.TrimSpace(key) {
+			return s, nil
+		}
 	}
 	var full, bare []fieldSlot
 	for _, s := range cat.slots {
@@ -162,11 +169,14 @@ func (cat *fieldCatalog) findSlot(cr *planka.CardResponse, key string) (fieldSlo
 		for i, s := range cat.slots {
 			names[i] = cat.slotName(s)
 		}
-		return fieldSlot{}, &UnknownNameError{Kind: "custom field", Name: strings.TrimSpace(key), Scope: cardScope(cr), Valid: names}
+		return fieldSlot{}, &UnknownNameError{
+			Kind: "custom field", Name: strings.TrimSpace(key), Scope: cardScope(cr), Valid: names,
+			Hint: "a card has only the fields of its board's groups and of the groups added to the card itself; to use another group's field, add that group to the card in Planka first",
+		}
 	}
 	cands := make([]Candidate, len(found))
 	for i, s := range found {
-		cands[i] = Candidate{Label: cat.slotName(s)}
+		cands[i] = Candidate{ID: slotID(s), Label: cat.slotName(s)}
 	}
 	return fieldSlot{}, &AmbiguousError{Kind: "custom field", Query: strings.TrimSpace(key), Candidates: cands}
 }

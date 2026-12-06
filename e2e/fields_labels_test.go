@@ -59,6 +59,68 @@ func TestSetCustomFields(t *testing.T) {
 	assert.Contains(t, text, "Interview / Date of Stage 1")
 }
 
+// TestCustomFieldsOfSiblingCards gives three cards each their own group made
+// from one project base group, "Context", as Planka does when a project's
+// group is added to cards. Each card sees only its own group, and a value set
+// by the field's name lands on that card alone. A board group of the same name
+// then makes the name ambiguous on the card, and the error gives each field an
+// id to retry with.
+func TestCustomFieldsOfSiblingCards(t *testing.T) {
+	p, b := newFlowBoard(t)
+	base := p.send(t, http.MethodPost, "/projects/"+b.ProjectID+"/base-custom-field-groups", map[string]any{
+		"position": positionGap, "name": "Context",
+	}).Item.ID
+	servers := p.send(t, http.MethodPost, "/base-custom-field-groups/"+base+"/custom-fields", map[string]any{
+		"position": positionGap, "name": "Servers affected",
+	}).Item.ID
+	p.send(t, http.MethodPost, "/base-custom-field-groups/"+base+"/custom-fields", map[string]any{
+		"position": positionGap * 2, "name": "Services affected",
+	})
+	cards := map[string]string{}
+	groups := map[string]string{}
+	for _, name := range []string{"Server A", "Server B", "Server C"} {
+		cards[name] = p.newCard(t, b, "Open", name)
+		groups[name] = p.send(t, http.MethodPost, "/cards/"+cards[name]+"/custom-field-groups", map[string]any{
+			"position": positionGap, "baseCustomFieldGroupId": base,
+		}).Item.ID
+	}
+	s := connectStdio(t, env.key)
+	read := func(card string) []customFieldGroup {
+		return callInto[cardDetail](t, s, "get_card", map[string]any{"card": card}).CustomFields
+	}
+
+	got := read(cards["Server A"])
+	require.Len(t, got, 1, "only the card's own group, not its siblings': %+v", got)
+	assert.Equal(t, "Context", got[0].Group)
+	assert.Equal(t, []string{"Servers affected", "Services affected"}, got[0].Unset)
+
+	set := callInto[struct {
+		CustomFields []customFieldGroup `json:"custom_fields"`
+	}](t, s, "set_custom_fields", map[string]any{"card": cards["Server A"], "fields": map[string]any{"Servers affected": "Дима"}})
+	require.Len(t, set.CustomFields, 1)
+	require.Len(t, set.CustomFields[0].Fields, 1)
+	assert.Equal(t, "Дима", set.CustomFields[0].Fields[0].Value)
+	sibling := read(cards["Server B"])
+	require.Len(t, sibling, 1)
+	assert.Empty(t, sibling[0].Fields, "the value went to Server A only")
+
+	board := p.send(t, http.MethodPost, "/boards/"+b.ID+"/custom-field-groups", map[string]any{
+		"position": positionGap, "name": "Context",
+	}).Item.ID
+	p.send(t, http.MethodPost, "/custom-field-groups/"+board+"/custom-fields", map[string]any{"position": positionGap, "name": "Servers affected"})
+	for _, key := range []string{"Servers affected", "Context / Servers affected"} {
+		text, isError := call(t, s, "set_custom_fields", map[string]any{"card": cards["Server A"], "fields": map[string]any{key: "x"}})
+		require.True(t, isError, text)
+		assert.Contains(t, text, "(id "+groups["Server A"]+":"+servers+")", "each field gets an id to retry with")
+		assert.Contains(t, text, "retry with the id")
+	}
+	byID := callInto[struct {
+		CustomFields []customFieldGroup `json:"custom_fields"`
+	}](t, s, "set_custom_fields", map[string]any{"card": cards["Server A"], "fields": map[string]any{groups["Server A"] + ":" + servers: "Ann"}})
+	require.Len(t, byID.CustomFields, 2)
+	assert.Equal(t, "Ann", byID.CustomFields[1].Fields[0].Value, "the card's own Context group, after the board's")
+}
+
 // boardLabels reads a board's labels straight from Planka: name to colour.
 func (p *planka) boardLabels(t *testing.T, b *board) map[string]string {
 	t.Helper()

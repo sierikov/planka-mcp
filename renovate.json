@@ -1,11 +1,12 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "description": "Weekly update PRs for the Go modules, the Go toolchain, the Dockerfile's base images and the workflows' pinned actions, plus security PRs from osv.dev at any time, without Dependabot alerts. deploy/compose.yml is left alone: it pins the Planka version the end-to-end tests run against.",
+  "description": "Weekly update PRs for the Go modules, the Go toolchain, the Dockerfile's base images and the workflows' pinned actions, all opened in the Monday-night window (no hourly limit, or some wait a week), plus security PRs from osv.dev at any time, without Dependabot alerts. deploy/compose.yml is left alone: it pins the Planka version the end-to-end tests run against.",
   "extends": ["config:recommended", ":semanticCommitTypeAll(build)"],
   "osvVulnerabilityAlerts": true,
   "enabledManagers": ["gomod", "dockerfile", "github-actions"],
   "timezone": "Europe/Berlin",
   "schedule": ["* 0-5 * * 1"],
+  "prHourlyLimit": 0,
   "postUpdateOptions": ["gomodTidy"],
   "packageRules": [
     {

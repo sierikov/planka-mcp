@@ -165,7 +165,16 @@ func TestLinkRefuses(t *testing.T) {
 	assert.Equal(t, []string{"/photo-html"}, f.served, "only the free image on Unsplash's image host is fetched")
 }
 
-func TestSearchFetchesTheFirstFreeLandscapePhotoAndPings(t *testing.T) {
+// found is the API's description of a photo found by a search: by Jane Doe
+// (@jane), with the small image small, a description and a colour.
+func (f *fakeUnsplash) found(id, raw, small string) string {
+	return `{"id":"` + id + `","color":"#26402b","alt_description":"green hills\u0000 under a\n cloudy sky",` +
+		`"urls":{"raw":"` + raw + `","small":"` + small + `"},` +
+		`"links":{"html":"https://unsplash.com/photos/` + id + `","download_location":"` + f.api.URL + `/photos/` + id + `/download"},` +
+		`"user":{"name":"Jane Doe","username":"jane"}}`
+}
+
+func TestSearchListsFreeLandscapePhotosWithoutFetchingThem(t *testing.T) {
 	var f *fakeUnsplash
 	f, c := newFake(t, "key", func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/search/photos" {
@@ -175,57 +184,93 @@ func TestSearchFetchesTheFirstFreeLandscapePhotoAndPings(t *testing.T) {
 		q := r.URL.Query()
 		assert.Equal(t, "misty mountains", q.Get("query"))
 		assert.Equal(t, "landscape", q.Get("orientation"))
-		assert.Equal(t, "10", q.Get("per_page"))
-		_, _ = w.Write([]byte(`{"total":3,"results":[` +
-			f.photo("premiumAAAA", "https://plus.unsplash.com/premium_photo-1") + `,` +
-			f.photo("abcdefghijk", f.images.URL+"/photo-42?ixid=1") + `,` +
-			f.photo("zzzzzzzzzzz", f.images.URL+"/photo-43") + `]}`))
+		assert.Equal(t, "high", q.Get("content_filter"))
+		assert.Equal(t, "12", q.Get("per_page"))
+		assert.Equal(t, "2", q.Get("page"))
+		_, _ = w.Write([]byte(`{"total":40,"total_pages":4,"results":[` +
+			f.found("premiumAAAA", "https://plus.unsplash.com/premium_photo-1", "https://plus.unsplash.com/premium_photo-1?w=400") + `,` +
+			f.found("abcdefghijk", f.images.URL+"/photo-42?ixid=1", f.images.URL+"/photo-42?ixid=1&w=400") + `,` +
+			f.found("elsewhereAA", f.images.URL+"/photo-43", "https://evil.example.com/photo-43") + `]}`))
 	})
 
-	p, err := c.Search(t.Context(), " misty mountains ")
+	got, err := c.Search(t.Context(), " misty mountains ", 2)
 
 	require.NoError(t, err)
-	assert.Equal(t, "abcdefghijk", p.ID)
-	assert.Equal(t, "Photo by Jane Doe on Unsplash", p.Attribution)
-	assert.Equal(t, "https://unsplash.com/photos/abcdefghijk?"+utm, p.Page)
-	assert.Equal(t, []string{"/photo-42"}, f.served)
-	assert.Equal(t, int32(1), f.pinged.Load(), "the download is reported")
+	assert.Equal(t, &Results{Page: 2, More: true, Photos: []Found{{
+		ID:           "abcdefghijk",
+		Description:  "green hills under a cloudy sky",
+		Image:        f.images.URL + "/photo-42?ixid=1&w=400",
+		Color:        "#26402b",
+		Page:         site + "/photos/abcdefghijk?" + utm,
+		Photographer: "Jane Doe",
+		Profile:      site + "/@jane?" + utm,
+	}}}, got, "an Unsplash+ photo and one whose small image is elsewhere are left out")
+	assert.Empty(t, f.served, "nothing is downloaded to show results")
+	assert.Zero(t, f.pinged.Load(), "showing results is no download")
+}
+
+func TestSearchCleansWhatUnsplashSays(t *testing.T) {
+	var f *fakeUnsplash
+	f, c := newFake(t, "key", func(w http.ResponseWriter, _ *http.Request) {
+		long := strings.Repeat("word ", 100)
+		_, _ = w.Write([]byte(`{"total_pages":1,"results":[{"id":"bad id!","urls":{"raw":"` + f.images.URL + `/photo-1","small":"` + f.images.URL + `/photo-1"}},` +
+			`{"id":"okokokokoko","color":"red;x","description":"` + long + `","urls":{"raw":"` + f.images.URL + `/photo-2","small":"` + f.images.URL + `/photo-2?w=400"},` +
+			`"user":{"name":"A\u202eB","username":"../x"}}]}`))
+	})
+
+	got, err := c.Search(t.Context(), "x", 1)
+
+	require.NoError(t, err)
+	require.Len(t, got.Photos, 1, "a photo with a strange id is left out")
+	p := got.Photos[0]
+	assert.False(t, got.More)
+	assert.Empty(t, p.Color, "a colour that is not #rrggbb is dropped")
+	assert.Equal(t, "AB", p.Photographer, "invisible characters are removed")
+	assert.Empty(t, p.Profile, "a strange username gets no link")
+	assert.LessOrEqual(t, len([]rune(p.Description)), maxDescription)
+	assert.True(t, strings.HasSuffix(p.Description, "…"))
+}
+
+func TestSearchFindsNothing(t *testing.T) {
+	_, c := newFake(t, "key", func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write([]byte(`{"total":0,"total_pages":0,"results":[]}`))
+	})
+
+	got, err := c.Search(t.Context(), "nothing", 1)
+
+	require.NoError(t, err)
+	assert.Empty(t, got.Photos)
+	assert.False(t, got.More)
 }
 
 func TestSearchErrors(t *testing.T) {
-	_, err := New("").Search(t.Context(), "x")
+	_, err := New("").Search(t.Context(), "x", 1)
 	require.ErrorIs(t, err, ErrNoKey)
 	assert.False(t, New(" ").CanSearch())
+
+	_, c := newFake(t, "key", nil)
+	_, err = c.Search(t.Context(), "  ", 1)
+	require.Error(t, err)
+	assert.Contains(t, err.Error(), "search is empty")
+	_, err = c.Search(t.Context(), "x", 0)
+	require.Error(t, err)
+	assert.Contains(t, err.Error(), "page")
 
 	for status, want := range map[int]string{
 		http.StatusUnauthorized: "check UNSPLASH_ACCESS_KEY",
 		http.StatusForbidden:    "used up its hourly requests",
-		http.StatusOK:           `no free landscape photo on Unsplash for "nothing"`,
 		http.StatusBadGateway:   "got HTTP 502 from Unsplash",
 	} {
 		_, c := newFake(t, "key", func(w http.ResponseWriter, _ *http.Request) {
 			w.WriteHeader(status)
-			_, _ = w.Write([]byte(`{"total":0,"results":[]}`))
 		})
-		_, err := c.Search(t.Context(), "nothing")
+		_, err := c.Search(t.Context(), "nothing", 1)
 		require.Error(t, err)
 		assert.Contains(t, err.Error(), want)
 	}
 
-	_, c := newFake(t, "wrong", nil)
-	_, err = c.Search(t.Context(), "x")
+	_, c = newFake(t, "wrong", nil)
+	_, err = c.Search(t.Context(), "x", 1)
 	require.Error(t, err)
 	assert.Contains(t, err.Error(), "check UNSPLASH_ACCESS_KEY")
-}
-
-func TestSearchSkipsImagesElsewhere(t *testing.T) {
-	f, c := newFake(t, "key", func(w http.ResponseWriter, _ *http.Request) {
-		_, _ = w.Write([]byte(`{"results":[{"id":"a","urls":{"raw":"https://evil.example.com/photo-1"}}]}`))
-	})
-
-	_, err := c.Search(t.Context(), "x")
-
-	require.Error(t, err)
-	assert.Contains(t, err.Error(), `no free landscape photo on Unsplash for "x"`)
-	assert.Empty(t, f.served)
 }

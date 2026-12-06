@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project background</title>
+<style>
+  /*
+    The background panel of planka-mcp, an MCP App. It runs in the host's
+    sandbox, whose policy allows inline script and style, data: images and,
+    as the page's resource declares, images from images.unsplash.com. So
+    everything is in this one file, and only Unsplash's own thumbnails are
+    loaded, as Unsplash asks. Colours, fonts and radii come from the host's
+    style variables when it gives them; the --fb-* values are the fallbacks,
+    light or dark by the host's theme or, without one, by
+    prefers-color-scheme.
+  */
+  :root {
+    color-scheme: light dark;
+    --fb-bg: #ffffff;
+    --fb-bg-card: #f5f4f0;
+    --fb-bg-frame: #e8e6e0;
+    --fb-text: #1f1e1b;
+    --fb-text-muted: #5e5b54;
+    --fb-text-danger: #b3261e;
+    --fb-border: #dad7cf;
+    --fb-button-bg: #1f1e1b;
+    --fb-button-text: #ffffff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --fb-bg: #262624;
+      --fb-bg-card: #30302e;
+      --fb-bg-frame: #1f1e1d;
+      --fb-text: #f2f1ed;
+      --fb-text-muted: #b5b2aa;
+      --fb-text-danger: #f2a49e;
+      --fb-border: #4a4945;
+      --fb-button-bg: #f2f1ed;
+      --fb-button-text: #1f1e1b;
+    }
+  }
+  :root[data-theme="light"] {
+    color-scheme: light;
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --fb-bg: #262624;
+    --fb-bg-card: #30302e;
+    --fb-bg-frame: #1f1e1d;
+    --fb-text: #f2f1ed;
+    --fb-text-muted: #b5b2aa;
+    --fb-text-danger: #f2a49e;
+    --fb-border: #4a4945;
+    --fb-button-bg: #f2f1ed;
+    --fb-button-text: #1f1e1b;
+  }
+  :root {
+    --bp-bg: var(--color-background-primary, var(--fb-bg));
+    --bp-bg-card: var(--color-background-secondary, var(--fb-bg-card));
+    --bp-bg-frame: var(--color-background-tertiary, var(--fb-bg-frame));
+    --bp-text: var(--color-text-primary, var(--fb-text));
+    --bp-text-muted: var(--color-text-secondary, var(--fb-text-muted));
+    --bp-text-danger: var(--color-text-danger, var(--fb-text-danger));
+    --bp-border: var(--color-border-primary, var(--fb-border));
+    --bp-button-bg: var(--color-background-inverse, var(--fb-button-bg));
+    --bp-button-text: var(--color-text-inverse, var(--fb-button-text));
+    --bp-ring: var(--color-ring-primary, var(--bp-text));
+    --bp-radius: var(--border-radius-md, 8px);
+    --bp-radius-lg: var(--border-radius-lg, 12px);
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+  html {
+    background: var(--bp-bg);
+    color: var(--bp-text);
+    font-family: var(--font-sans, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif);
+    font-size: var(--font-text-sm-size, 14px);
+    line-height: 1.4;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    margin: 0;
+  }
+  main {
+    padding: 12px;
+    max-width: 100%;
+  }
+  p, h2, h3, figure {
+    margin: 0;
+  }
+  main > * + * {
+    margin-top: 14px;
+  }
+  .note, .footnote {
+    color: var(--bp-text-muted);
+  }
+  .error {
+    color: var(--bp-text-danger);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  h2 {
+    font-size: 1.05em;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  h3 {
+    font-size: 1em;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  .current-line {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 6px;
+    color: var(--bp-text-muted);
+  }
+  .current-line .swatch {
+    width: 64px;
+    flex: none;
+    aspect-ratio: 16 / 9;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 10px;
+    margin-top: 8px;
+  }
+  .grid.gradients {
+    grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+    gap: 8px;
+  }
+  button.gradient {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    padding: 4px;
+    color: var(--bp-text);
+    font-weight: 400;
+    font-size: 0.88em;
+    text-align: left;
+    background: var(--bp-bg-card);
+    border: 1px solid var(--bp-border);
+    border-radius: var(--bp-radius);
+    overflow-wrap: anywhere;
+  }
+  button.gradient:not(:disabled):hover {
+    border-color: var(--bp-text-muted);
+  }
+  button.gradient.current {
+    border-width: 2px;
+    border-color: var(--bp-text-muted);
+    opacity: 1;
+  }
+  button.gradient .swatch {
+    border-radius: calc(var(--bp-radius) - 3px);
+  }
+  .card {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+    padding: 6px;
+    background: var(--bp-bg-card);
+    border: 1px solid var(--bp-border);
+    border-radius: var(--bp-radius-lg);
+  }
+  .card.current {
+    border-width: 2px;
+    border-color: var(--bp-text-muted);
+  }
+  .swatch, .frame {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: var(--bp-bg-frame);
+    border-radius: var(--bp-radius);
+  }
+  .frame img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .swatch.empty, .frame.empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--bp-text-muted);
+    font-size: 0.9em;
+    text-align: center;
+  }
+  figcaption {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .label {
+    font-weight: 600;
+  }
+  .credit {
+    color: var(--bp-text-muted);
+    font-size: 0.92em;
+  }
+  .credit a {
+    color: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+  .description {
+    font-size: 0.92em;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  button {
+    font: inherit;
+    font-weight: 600;
+    border: 0;
+    border-radius: var(--bp-radius);
+    cursor: pointer;
+  }
+  button.use {
+    margin-top: auto;
+    width: 100%;
+    min-height: 30px;
+    padding: 5px 8px;
+    color: var(--bp-button-text);
+    background: var(--bp-button-bg);
+  }
+  button.more {
+    padding: 6px 12px;
+    color: var(--bp-text);
+    background: var(--bp-bg-card);
+    border: 1px solid var(--bp-border);
+  }
+  button:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+  button:focus-visible, .credit a:focus-visible {
+    outline: 2px solid var(--bp-ring);
+    outline-offset: 2px;
+  }
+  .status:empty {
+    display: none;
+  }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+"use strict";
+(() => {
+  // The page and the host talk JSON-RPC 2.0 over postMessage (MCP Apps,
+  // protocol 2026-01-26). Everything a result holds is untrusted, so text is
+  // only ever set with textContent, an image's src is only a link on
+  // images.unsplash.com, and only links to unsplash.com are opened.
+
+  const PROTOCOL_VERSION = "2026-01-26";
+  const IMAGE_PREFIX = "https://images.unsplash.com/photo-";
+  const PAGE = /^https:\/\/unsplash\.com\/photos\/[A-Za-z0-9_-]{11}(\?[^\s]*)?$/;
+  const PROFILE = /^https:\/\/unsplash\.com\/@[A-Za-z0-9_-]+(\?[^\s]*)?$/;
+  const COLOR = /^#[0-9a-fA-F]{6}$/;
+  const UNSPLASH = "https://unsplash.com/?utm_source=planka-mcp&utm_medium=referral";
+
+  // GRADIENTS are Planka's project background gradients, as Planka 2.2.1
+  // draws them, by the names its API uses.
+  const GRADIENTS = {
+    "old-lime": "linear-gradient(to bottom,#7b920a,#add100)",
+    "ocean-dive": "linear-gradient(to top,#062e53,#1ad0e0)",
+    "tzepesch-style": "linear-gradient(to bottom,#190a05,#870000)",
+    "jungle-mesh": "linear-gradient(to bottom,#727a17,#414d0b)",
+    "strawberry-dust": "linear-gradient(180deg,#ac4f73,#fe9e96 66%)",
+    "purple-rose": "linear-gradient(128deg,#742b3e 19%,#c04767 90%)",
+    "sun-scream": "linear-gradient(112deg,#fbdd13 19%,#ff9901 62%)",
+    "warm-rust": "linear-gradient(141deg,#ff5a08,#580000 96%)",
+    "sky-change": "linear-gradient(135deg,#003459,#00a8e8 90%)",
+    "green-eyes": "linear-gradient(138deg,#13aa52,#00662b 90%)",
+    "blue-xchange": "radial-gradient(circle,#294f83,#162c4a)",
+    "blood-orange": "linear-gradient(360deg,#d64759 10%,#da7352 360%)",
+    "sour-peel": "linear-gradient(360deg,#fd6f46 10%,#fb9832 360%)",
+    "green-ninja": "linear-gradient(360deg,#224e4d 10%,#083023 360%)",
+    "algae-green": "radial-gradient(circle farthest-corner at 10% 20%,#005f68,#0f9ca8 90%)",
+    "coral-reef": "linear-gradient(110.3deg,#eeb37b 8.7%,#d8674d 47.5%,#722b36 89.1%)",
+    "steel-grey": "radial-gradient(circle farthest-corner at -4% -12.9%,#4a626e .3%,#1e2130 90.2%)",
+    "heat-waves": "linear-gradient(to right,#12c2e9,#c471ed,#f64f59)",
+    "velvet-lounge": "radial-gradient(circle farthest-corner at 10% 20%,#970a82,#212121 100.2%)",
+    "purple-rain": "linear-gradient(91.7deg,#32194f -4.3%,#7a6595 101.8%)",
+    "blue-steel": "linear-gradient(to top,#09203f,#537895)",
+    "blueish-curve": "linear-gradient(171.8deg,#056f92 13.5%,#063954 78.6%)",
+    "prism-light": "linear-gradient(111.7deg,#fbc606 2.4%,#e0525f 28.3%,#c24e9a 46.2%,#20adbe 79.4%,#169e5f 100.2%)",
+    "green-mist": "linear-gradient(180.5deg,teal 8.5%,#aece64 118.2%)",
+    "red-curtain": "radial-gradient(circle at 2.9% 14.3%,#f06,#500523 100.7%)",
+  };
+
+  const root = document.documentElement;
+  const app = document.getElementById("app");
+
+  let nextId = 1;
+  const pending = new Map();
+  let context = {};
+  let hostCapabilities = {};
+  let appliedVariables = [];
+  let haveResult = false;
+
+  // ---- JSON-RPC ----
+
+  function post(message) {
+    window.parent.postMessage(message, "*");
+  }
+
+  // request sends a request to the host. One the host doesn't answer within
+  // 30 seconds fails, so a button never stays stuck without a word.
+  function request(method, params) {
+    const id = nextId++;
+    return new Promise((resolve, reject) => {
+      pending.set(id, { resolve, reject });
+      post({ jsonrpc: "2.0", id, method, params });
+      setTimeout(() => {
+        if (pending.delete(id)) {
+          reject({ code: -32001, message: "no answer from the host" });
+        }
+      }, 30000);
+    });
+  }
+
+  function notify(method, params) {
+    post({ jsonrpc: "2.0", method, params });
+  }
+
+  function has(object, key) {
+    return Object.prototype.hasOwnProperty.call(object, key);
+  }
+
+  window.addEventListener("message", (event) => {
+    if (event.source !== window.parent) {
+      return;
+    }
+    const message = event.data;
+    if (!isObject(message) || message.jsonrpc !== "2.0") {
+      return;
+    }
+    if (typeof message.method === "string") {
+      if (has(message, "id")) {
+        answer(message);
+      } else {
+        handle(message.method, message.params);
+      }
+      return;
+    }
+    const call = pending.get(message.id);
+    if (!call) {
+      return;
+    }
+    pending.delete(message.id);
+    if (has(message, "error")) {
+      call.reject(message.error);
+    } else {
+      call.resolve(message.result);
+    }
+  });
+
+  // answer replies to a request from the host.
+  function answer(message) {
+    switch (message.method) {
+      case "ui/resource-teardown":
+      case "ping":
+        post({ jsonrpc: "2.0", id: message.id, result: {} });
+        return;
+      default:
+        post({ jsonrpc: "2.0", id: message.id, error: { code: -32601, message: "Method not found" } });
+    }
+  }
+
+  // handle acts on a notification from the host.
+  function handle(method, params) {
+    try {
+      switch (method) {
+        case "ui/notifications/tool-input":
+          if (!haveResult) {
+            showNote("Loading backgrounds…");
+          }
+          return;
+        case "ui/notifications/tool-result":
+          haveResult = true;
+          showResult(params);
+          return;
+        case "ui/notifications/tool-cancelled":
+          if (!haveResult) {
+            showNote("The call was cancelled.");
+          }
+          return;
+        case "ui/notifications/host-context-changed":
+          applyContext(params);
+          return;
+        default:
+      }
+    } catch (err) {
+      showNote("This result can't be shown here.");
+    }
+  }
+
+  // ---- Host context: theme and style variables ----
+
+  function applyContext(partial) {
+    if (!isObject(partial)) {
+      return;
+    }
+    context = Object.assign({}, context, partial);
+
+    if (context.theme === "light" || context.theme === "dark") {
+      root.dataset.theme = context.theme;
+    } else {
+      delete root.dataset.theme;
+    }
+
+    for (const name of appliedVariables) {
+      root.style.removeProperty(name);
+    }
+    appliedVariables = [];
+    const styles = isObject(context.styles) ? context.styles : {};
+    const variables = isObject(styles.variables) ? styles.variables : {};
+    for (const [name, value] of Object.entries(variables)) {
+      if (name.startsWith("--") && typeof value === "string" && value !== "") {
+        root.style.setProperty(name, value);
+        appliedVariables.push(name);
+      }
+    }
+  }
+
+  // ---- Size ----
+
+  // watchSize tells the host the page's height whenever it changes. Height
+  // only: in the chat the host sets the width.
+  function watchSize() {
+    let last = 0;
+    let scheduled = false;
+    const send = () => {
+      scheduled = false;
+      const height = root.style.height;
+      root.style.height = "max-content";
+      const measured = Math.ceil(root.getBoundingClientRect().height);
+      root.style.height = height;
+      if (measured !== last) {
+        last = measured;
+        notify("ui/notifications/size-changed", { height: measured });
+      }
+    };
+    const schedule = () => {
+      if (!scheduled) {
+        scheduled = true;
+        requestAnimationFrame(send);
+      }
+    };
+    if (typeof ResizeObserver === "function") {
+      const observer = new ResizeObserver(schedule);
+      observer.observe(root);
+      observer.observe(document.body);
+    }
+    schedule();
+  }
+
+  // ---- Building blocks ----
+
+  function isObject(value) {
+    return value !== null && typeof value === "object" && !Array.isArray(value);
+  }
+
+  function text(value) {
+    return typeof value === "string" ? value : "";
+  }
+
+  function el(tag, className, content) {
+    const node = document.createElement(tag);
+    if (className) {
+      node.className = className;
+    }
+    if (content) {
+      node.textContent = content;
+    }
+    return node;
+  }
+
+  function show(...nodes) {
+    app.replaceChildren(...nodes);
+  }
+
+  function showNote(content) {
+    show(el("p", "note", content));
+  }
+
+  // forMessage makes text safe to quote in a message the page sends as the
+  // user: no control or format characters, no «» or quotes that could close
+  // the quoting, whitespace collapsed, and at most 120 characters.
+  function forMessage(value) {
+    let s = text(value).replace(/[\p{Cc}\p{Cf}«»"]/gu, "").replace(/\s+/g, " ").trim();
+    if (s.length > 120) {
+      s = s.slice(0, 119) + "…";
+    }
+    return s;
+  }
+
+  // idForMessage keeps a project id to the characters ids use.
+  function idForMessage(value) {
+    return text(value).replace(/[^A-Za-z0-9_-]/g, "").slice(0, 64);
+  }
+
+  // link is the text of a link the host opens in the browser, when the host
+  // can; otherwise plain text.
+  function link(label, address) {
+    if (!hostCapabilities.openLinks || !address) {
+      return el("span", "", label);
+    }
+    const a = el("a", "", label);
+    a.href = address;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    a.addEventListener("click", (event) => {
+      event.preventDefault();
+      request("ui/open-link", { url: address }).catch(() => {});
+    });
+    return a;
+  }
+
+  // credit is the photographer's credit Unsplash asks for: "Photo by <name>
+  // on Unsplash", with links to the photographer and to Unsplash.
+  function credit(photo) {
+    const line = el("p", "credit");
+    const by = forMessage(photo.by);
+    const profile = PROFILE.test(text(photo.profile)) ? photo.profile : "";
+    if (by) {
+      line.append("Photo by ", link(by, profile), " on ", link("Unsplash", UNSPLASH));
+    } else {
+      line.append("Photo on ", link("Unsplash", UNSPLASH));
+    }
+    return line;
+  }
+
+  function swatch(name) {
+    const node = el("div", "swatch");
+    node.style.background = GRADIENTS[name];
+    node.setAttribute("role", "img");
+    node.setAttribute("aria-label", "Gradient " + name);
+    return node;
+  }
+
+  // ---- Picking ----
+
+  // Picker sends the user's pick to the chat, once.
+  class Picker {
+    constructor(project, projectId) {
+      this.of = "Set the background of project «" + forMessage(project) + "»" +
+        (idForMessage(projectId) ? " (" + idForMessage(projectId) + ")" : "") + " to ";
+      this.buttons = [];
+      this.status = el("p", "status");
+      this.status.setAttribute("role", "status");
+    }
+
+    // button is a "Use this photo" button.
+    button(label, message) {
+      return this.add(el("button", "use", label), message, false);
+    }
+
+    // gradient is a gradient's tile, which picks it; the current one is
+    // marked and can't be picked.
+    gradient(name, current) {
+      const button = el("button", current ? "gradient current" : "gradient");
+      button.append(swatch(name), el("span", "", current ? name + " (now)" : name));
+      button.setAttribute("aria-label", current ? "Gradient " + name + ", the current background" : "Use the gradient " + name);
+      return this.add(button, "the gradient " + name + ".", current);
+    }
+
+    add(button, message, current) {
+      button.type = "button";
+      if (current) {
+        button.disabled = true;
+        button.dataset.current = "1";
+      }
+      button.addEventListener("click", () => this.pick(this.of + message));
+      this.buttons.push(button);
+      return button;
+    }
+
+    pick(message) {
+      if (this.buttons.some((b) => b.disabled && !b.dataset.current)) {
+        return;
+      }
+      for (const b of this.buttons) {
+        b.disabled = true;
+      }
+      this.send(message, "Sent to the chat.");
+    }
+
+    // send posts message to the chat as the user. The ext-apps SDK types
+    // content as ContentBlock[], and hosts built on it check that shape.
+    send(message, done) {
+      request("ui/message", { role: "user", content: [{ type: "text", text: message }] }).then(
+        (result) => {
+          this.status.textContent = isObject(result) && result.isError
+            ? "Couldn't send; tell the assistant in the chat."
+            : done;
+        },
+        () => {
+          this.status.textContent = "Couldn't send; tell the assistant in the chat.";
+        },
+      );
+    }
+  }
+
+  // ---- Results ----
+
+  function showResult(result) {
+    if (!isObject(result)) {
+      showNote("This result can't be shown here.");
+      return;
+    }
+    const content = Array.isArray(result.content) ? result.content : [];
+    const block = content.find((b) => isObject(b) && b.type === "text" && typeof b.text === "string");
+    const resultText = block ? block.text : "";
+    if (result.isError) {
+      show(el("p", "error", resultText || "The tool call failed."));
+      return;
+    }
+    let data;
+    try {
+      data = JSON.parse(resultText);
+    } catch (err) {
+      showNote("This result can't be shown here.");
+      return;
+    }
+    if (!isObject(data)) {
+      showNote("This result can't be shown here.");
+      return;
+    }
+    showChoices(data);
+  }
+
+  function showChoices(data) {
+    const picker = new Picker(data.project, data.project_id);
+    const current = isObject(data.current) ? data.current : {};
+    const nodes = [heading(data.project, current)];
+
+    const photos = Array.isArray(data.photos) ? data.photos.filter(isObject) : [];
+    const search = forMessage(data.search);
+    if (photos.length > 0) {
+      const grid = el("div", "grid");
+      for (const photo of photos) {
+        grid.append(photoCard(photo, picker));
+      }
+      nodes.push(el("h3", "", "Unsplash photos for “" + search + "”"), grid);
+    } else if (search) {
+      nodes.push(el("p", "note", "Unsplash has no free landscape photos for “" + search + "” on this page; ask for other words."));
+    }
+    if (search && data.more === true && Number.isInteger(data.page)) {
+      const more = el("button", "more", "More photos");
+      more.type = "button";
+      more.addEventListener("click", () => {
+        more.disabled = true;
+        picker.send("Show more Unsplash photos for “" + search + "” for the background of project «" + forMessage(data.project) + "»" +
+          (idForMessage(data.project_id) ? " (" + idForMessage(data.project_id) + ")" : "") + ": page " + (data.page + 1) + ".", "Asked in the chat.");
+      });
+      nodes.push(more);
+    }
+
+    // The gradients come after the photos: a search is what the user asked
+    // for.
+    const names = (Array.isArray(data.gradients) ? data.gradients : []).filter((n) => has(GRADIENTS, n));
+    if (names.length > 0) {
+      const grid = el("div", "grid gradients");
+      for (const name of names) {
+        grid.append(picker.gradient(name, current.background === "gradient" && current.gradient === name));
+      }
+      nodes.push(el("h3", "", "Planka gradients"), grid);
+    }
+
+    nodes.push(el("p", "footnote", "A pick replaces the project's background in Planka."), picker.status);
+    show(...nodes);
+  }
+
+  // heading names the project and shows its current background.
+  function heading(project, current) {
+    const box = el("div");
+    box.append(el("h2", "", "Background of «" + forMessage(project) + "»"));
+    const line = el("div", "current-line");
+    if (current.background === "gradient" && has(GRADIENTS, current.gradient)) {
+      line.append(swatch(current.gradient), el("span", "", "Now: the gradient " + current.gradient));
+    } else if (current.background === "image") {
+      const frame = el("div", "swatch empty", "photo");
+      line.append(frame, el("span", "", "Now: a photo"));
+    } else {
+      line.append(el("span", "", "Now: no background"));
+    }
+    box.append(line);
+    return box;
+  }
+
+  // photoCard builds a photo's card: Unsplash's own thumbnail, its credit,
+  // its description, and the button that picks it.
+  function photoCard(photo, picker) {
+    const card = el("figure", "card");
+    const image = text(photo.image);
+    const frame = el("div", "frame");
+    if (COLOR.test(text(photo.color))) {
+      frame.style.background = photo.color;
+    }
+    if (image.startsWith(IMAGE_PREFIX)) {
+      const img = el("img");
+      img.src = image;
+      img.alt = forMessage(photo.description) || "Unsplash photo";
+      img.loading = "lazy";
+      img.referrerPolicy = "no-referrer";
+      img.addEventListener("error", () => {
+        frame.className = "frame empty";
+        frame.replaceChildren(document.createTextNode("The image didn't load"));
+      });
+      frame.append(img);
+    } else {
+      frame.className = "frame empty";
+      frame.textContent = "No image";
+    }
+    const caption = el("figcaption");
+    const n = Number.isInteger(photo.n) ? photo.n : 0;
+    if (n > 0) {
+      caption.append(el("span", "label", String(n)));
+    }
+    const description = forMessage(photo.description);
+    if (description) {
+      caption.append(el("span", "description", description));
+    }
+    caption.append(credit(photo));
+    card.append(frame, caption);
+    const page = text(photo.page);
+    if (PAGE.test(page)) {
+      const by = forMessage(photo.by);
+      card.append(picker.button("Use this photo",
+        "the Unsplash photo " + page.split("?")[0] + " (" + (by ? "Photo by " + by + " on Unsplash" : "Photo on Unsplash") + ")."));
+    }
+    return card;
+  }
+
+  // ---- Start ----
+
+  if (window.parent === window) {
+    showNote("This page is the background panel of planka-mcp; an app with MCP Apps shows it with a tool's result.");
+    return;
+  }
+  request("ui/initialize", {
+    appInfo: { name: "planka-backgrounds", version: "1" },
+    appCapabilities: {},
+    protocolVersion: PROTOCOL_VERSION,
+  }).then(
+    (result) => {
+      if (isObject(result)) {
+        if (isObject(result.hostCapabilities)) {
+          hostCapabilities = result.hostCapabilities;
+        }
+        applyContext(result.hostContext);
+      }
+    },
+    () => {},
+  ).then(() => {
+    notify("ui/notifications/initialized", {});
+    watchSize();
+  });
+})();
+</script>
+</body>
+</html>

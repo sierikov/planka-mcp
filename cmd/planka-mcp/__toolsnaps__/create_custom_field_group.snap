@@ -1,0 +1,69 @@
+{
+  "annotations": {
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": false,
+    "readOnlyHint": false
+  },
+  "description": "Use this to add a group of custom fields to a Planka project (project), to a board, whose fields every card of the board then has (board), or to one card (card). A board or card group can be made from one of the project's groups with from, for example to give a card that group's fields: it has the project group's fields, and changes to them reach it. Planka allows a project's groups to its managers only, a board's and a card's to the board's editors. Returns the group (id, name, on, from, fields).",
+  "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+      "after": {
+        "description": "for a board or card group: put it right after this group there (exact name or ID); default last",
+        "type": "string"
+      },
+      "before": {
+        "description": "for a board or card group: put it right before this group there (exact name or ID)",
+        "type": "string"
+      },
+      "board": {
+        "description": "board ID, URL or name, for a board group: every card of the board has its fields; with card, the board to look on for the card",
+        "type": "string"
+      },
+      "card": {
+        "description": "card ID, card URL, or title (or part of it), for one card's own group; a match in the description alone is refused",
+        "type": "string"
+      },
+      "fields": {
+        "description": "the group's fields, in order; not with from",
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "description": "the field's name; it must differ from the group's other fields",
+              "type": "string"
+            },
+            "show_on_front_of_card": {
+              "description": "show the field's value on the front of the card (default false)",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "type": "object"
+        },
+        "type": [
+          "null",
+          "array"
+        ]
+      },
+      "from": {
+        "description": "for a board or card group: a project group of the board's project (name or ID) to make it from; the new group has that group's fields, and changes to them reach it",
+        "type": "string"
+      },
+      "name": {
+        "description": "the group's name; it must differ from the other groups there (a card's group also from its board's). With from it defaults to the project group's name",
+        "type": "string"
+      },
+      "project": {
+        "description": "project ID or name, for a project group: boards and cards of the project can have groups made from it",
+        "type": "string"
+      }
+    },
+    "type": "object"
+  },
+  "name": "create_custom_field_group",
+  "title": "Create custom field group"
+}

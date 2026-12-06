@@ -210,6 +210,7 @@ func TestToolOutputSizes(t *testing.T) {
 			cards.EXPECT().Delete(mock.Anything, mock.Anything).Return(&card, nil)
 			return Deps{Cards: cards}
 		}, defaultAnswerChars, 0},
+		{"search_backgrounds 12 photos", "search_backgrounds", map[string]any{"project": "p", "search": "x"}, sizeBackgroundDeps, defaultAnswerChars, 0},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {

@@ -28,8 +28,7 @@ type deleteProjectInput struct {
 type setBackgroundInput struct {
 	Project  string `json:"project" jsonschema:"project ID or name; list_boards shows them"`
 	Gradient string `json:"gradient,omitempty" jsonschema:"one of Planka's gradients"`
-	Unsplash string `json:"unsplash,omitempty" jsonschema:"link to a photo on Unsplash: its page, for example https://unsplash.com/photos/green-hills-1Z2niiBPg5A, or its image (https://images.unsplash.com/photo-…)"`
-	Search   string `json:"search,omitempty" jsonschema:"words describing a photo, for example misty mountains: the best landscape match on Unsplash is used"`
+	Unsplash string `json:"unsplash,omitempty" jsonschema:"link to a photo on Unsplash: a photo's page from search_backgrounds, or a link the user gives: a page, for example https://unsplash.com/photos/green-hills-1Z2niiBPg5A, or an image (https://images.unsplash.com/photo-…)"`
 	None     bool   `json:"none,omitempty" jsonschema:"remove the background"`
 }
 
@@ -78,8 +77,9 @@ type backgroundOut struct {
 var setsBackground = &mcp.ToolAnnotations{OpenWorldHint: new(true)}
 
 // registerProjectTools adds the tools that create, change and delete projects,
-// set their backgrounds and manage their managers. photoSearch offers
-// set_project_background's search, which needs an Unsplash access key.
+// show and set their backgrounds and manage their managers. photoSearch
+// offers search_backgrounds' search and set_project_background's photo page
+// links, which need an Unsplash access key.
 func registerProjectTools(server *mcp.Server, projects ProjectService, photoSearch bool) {
 	addTool(server, &mcp.Tool{
 		Name:  "create_project",
@@ -112,6 +112,7 @@ func registerProjectTools(server *mcp.Server, projects ProjectService, photoSear
 		Annotations: setsBackground,
 		InputSchema: backgroundSchema(photoSearch),
 	}, setBackground(projects))
+	registerBackgroundTools(server, projects, photoSearch)
 
 	addTool(server, &mcp.Tool{
 		Name:  "add_project_manager",
@@ -161,24 +162,24 @@ func deleteProject(projects ProjectService) func(context.Context, *mcp.CallToolR
 	}
 }
 
-// backgroundDescription describes set_project_background; search is offered
-// only with an Unsplash access key.
+// backgroundDescription describes set_project_background. Without an
+// Unsplash access key, search_backgrounds shows no photos.
 func backgroundDescription(photoSearch bool) string {
-	choices := "one of Planka's gradients, the photo an Unsplash link names, or none"
-	if photoSearch {
-		choices = "one of Planka's gradients, the photo an Unsplash link names, the Unsplash photo that best matches some words, or none"
+	show := "Show the user the options with search_backgrounds first, and set only what they picked there or gave you. "
+	if !photoSearch {
+		show = "Show the user the gradients with search_backgrounds first, and set only what they picked there or gave you. "
 	}
-	return "Use this to set a Planka project's background, which all its boards show: " + choices + "; give exactly one. " +
+	return "Use this to set a Planka project's background, which all its boards show: one of Planka's gradients, the photo an Unsplash link names, " +
+		"or none; give exactly one. " + show +
 		"A photo is uploaded to the project, and the ones it replaces stay in its image gallery. Only a project manager can. " +
-		"Returns the background; for a photo also its Unsplash page and, when known, the photographer's credit, to mention with it."
+		"Returns the background; for a photo also its Unsplash page and, when known, the photographer's credit, to mention with it. " + backgroundPick
 }
 
 // backgroundSchema is set_project_background's input schema. Without an
-// Unsplash access key it has no search, and takes image links only.
+// Unsplash access key it takes image links only.
 func backgroundSchema(photoSearch bool) *jsonschema.Schema {
 	s := inputSchema[setBackgroundInput](map[string][]string{"gradient": service.BackgroundGradients})
 	if !photoSearch {
-		delete(s.Properties, "search")
 		s.Properties["unsplash"].Description = "link to a photo's image on Unsplash, https://images.unsplash.com/photo-… " +
 			"(\"Copy image address\" on the photo); a photo page link (unsplash.com/photos/…) needs an Unsplash access key, which this server lacks"
 	}
@@ -188,7 +189,7 @@ func backgroundSchema(photoSearch bool) *jsonschema.Schema {
 func setBackground(projects ProjectService) func(context.Context, *mcp.CallToolRequest, setBackgroundInput) (*mcp.CallToolResult, any, error) {
 	return func(ctx context.Context, _ *mcp.CallToolRequest, in setBackgroundInput) (*mcp.CallToolResult, any, error) {
 		b, err := projects.SetBackground(ctx, service.SetBackground{
-			Project: in.Project, Gradient: in.Gradient, Unsplash: in.Unsplash, Search: in.Search, None: in.None,
+			Project: in.Project, Gradient: in.Gradient, Unsplash: in.Unsplash, None: in.None,
 		})
 		if err != nil {
 			return errorResult(err)

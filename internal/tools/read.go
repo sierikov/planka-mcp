@@ -83,7 +83,8 @@ func registerReadTools(server *mcp.Server, deps Deps) {
 		Title: "Get board",
 		Description: "Use this to see a Planka board as a kanban: what is in each list, or what is left in one list. " +
 			"Returns the board's lists in order with compact card lines (id, title, labels, assignees, due, tasks done/total), " +
-			"plus the board's labels (name and colour) and member names; descriptions are not included. " +
+			"plus the board's labels (name and colour), member names, and the custom field groups of the board and of its project (names and fields); " +
+			"descriptions are not included. " +
 			"Each list shows its first 10 cards (3 for a closed list) and how many more it has. " +
 			"To see one list's cards pass list; to find cards across boards, use search_cards instead.",
 		Annotations: readOnly,

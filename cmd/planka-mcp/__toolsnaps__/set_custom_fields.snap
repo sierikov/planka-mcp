@@ -20,7 +20,7 @@
         "additionalProperties": {
           "type": "string"
         },
-        "description": "field name (or \"Group / Field\" when the name is in several groups) to its new value; an empty value clears the field",
+        "description": "field name (or \"Group / Field\" when the name is in several groups, or the id an ambiguity error gives) to its new value; an empty value clears the field",
         "type": "object"
       }
     },

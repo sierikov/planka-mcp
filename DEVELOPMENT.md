@@ -4,7 +4,7 @@ How to build, test and release planka-mcp. To install and use it, see the [READM
 
 ## Requirements
 
-Go 1.26 (go.mod pins the patch release with its `toolchain` line), [golangci-lint](https://golangci-lint.run) v2.12.2 (the version CI runs), `goimports` (for `make fmt`), `jq` and `zip` (for `make dist`), Node.js with npm (for `make npm-test`), and Docker (for the image and the end-to-end tests).
+Go 1.26 (go.mod pins the patch release with its `toolchain` line), [golangci-lint](https://golangci-lint.run) at the version `.github/workflows/go.yml` pins (CI runs that one, and Renovate moves it), `goimports` (for `make fmt`), `jq` and `zip` (for `make dist`), Node.js with npm (for `make npm-test`), and Docker (for the image and the end-to-end tests).
 
 ## Layout
 
@@ -47,6 +47,8 @@ The layers are enforced with `depguard` in `.golangci.yml`: `internal/planka` an
 - moving a card to another board, and two lists with the same name (the ambiguity error and the retry by ID);
 - archiving (searches see the card only with `include_archived`), then deleting for good;
 - custom fields from a board's group and from a project's base group, read back by name;
+- several cards with their own groups made from one base group: each card sees only its own, and a field name that is still ambiguous gives each field an id to retry with;
+- the custom field group tools: a project group with fields, a card's group made from it (a value set there, and a change to the project group's fields reaching the card), a board group renamed and its fields moved and deleted, and a project group in use deleted only with `with_values`;
 - a label name the board lacks is refused unless `create_labels` is set;
 - a task that links a card cannot be ticked or renamed, and shows the linked card's current title;
 - two users with different keys over HTTP.
@@ -60,7 +62,13 @@ make e2e PLANKA_PORT=3334
 
 The server under test runs in a fixed time zone that is not UTC, and the tests check due dates against what Planka itself stored. Without a reachable Planka the tests skip, unless `CI=true`, where they fail. To point them at another instance, set `PLANKA_E2E_URL` and `PLANKA_E2E_API_KEY` (an admin's key; without it they bootstrap one). They never read `PLANKA_URL` or `PLANKA_API_KEY`, so a shell set up for your real Planka cannot send them there.
 
-The tests never reach Unsplash, and the server under test gets no `UNSPLASH_ACCESS_KEY`. `E2E_UNSPLASH=1 make e2e` adds one test that sets a real Unsplash photo from its image link as a background; it downloads about 0.7 MB from Unsplash. With `UNSPLASH_ACCESS_KEY` set as well, a second test gives that key to the server under test and sets photos from a photo page link and from a search: two more photos, and four of the key's hourly requests.
+The tests never reach Unsplash, and the server under test gets no `UNSPLASH_ACCESS_KEY`. `E2E_UNSPLASH=1 make e2e` adds one test that sets a real Unsplash photo from its image link as a background; it downloads about 0.7 MB from Unsplash. With `UNSPLASH_ACCESS_KEY` set as well, a second test gives that key to the server under test, sets a photo from a photo page link, then lists photos with `search_backgrounds` and sets the first one: two more photos, and five of the key's hourly requests.
+
+## The background panel
+
+`search_backgrounds` names an MCP Apps page, `internal/tools/backgroundpanel.html`, which the server serves as the resource `ui://planka-mcp/backgrounds.html`. It is one self-contained file: inline script and style, no other files. Its resource allows images from `images.unsplash.com` and nothing else from outside. The page talks to the app over `postMessage` (JSON-RPC, MCP Apps protocol 2026-01-26), reads the tool result's JSON, and sends a pick to the chat with `ui/message`. Everything in a result is untrusted: text is set with `textContent` only, an image is shown only from `https://images.unsplash.com/photo-…`, and only `unsplash.com` links are opened, through `ui/open-link`.
+
+The Go tests check the resource and that the page knows every gradient in `service.BackgroundGradients`; its colours are copied from Planka 2.2.1's stylesheet. To try the page itself, serve a page from localhost that loads it in an `<iframe srcdoc>`, answers `ui/initialize`, and then sends `ui/notifications/tool-result` with a result from `search_backgrounds`. A file opened straight from disk may not run its scripts.
 
 ## Fixtures
 

@@ -3,6 +3,7 @@ package service
 import (
 	"errors"
 	"net/http"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -87,31 +88,17 @@ func TestSetBackgroundToAnUnsplashLink(t *testing.T) {
 	assert.Equal(t, &Background{Project: "Work", Type: "image", ImageID: "bg1", Photo: lake.Page, Attribution: lake.Attribution}, got)
 }
 
-func TestSetBackgroundToAFoundPhoto(t *testing.T) {
-	f := backgroundFixture(t, true)
-	f.photos.EXPECT().Search(mock.Anything, "green hills").Return(lake, nil).Once()
-	f.expectPhotoUpload()
-
-	got, err := f.projects.SetBackground(t.Context(), SetBackground{Project: "Work", Search: "green hills"})
-
-	require.NoError(t, err)
-	assert.Equal(t, "Photo by Jane Doe on Unsplash", got.Attribution)
-}
-
 func TestSetBackgroundRefuses(t *testing.T) {
 	for name, tc := range map[string]struct {
-		in        SetBackground
-		canSearch bool
-		want      string
+		in   SetBackground
+		want string
 	}{
-		"nothing":          {SetBackground{Project: "Work"}, false, "give exactly one of gradient, unsplash and none"},
-		"two":              {SetBackground{Project: "Work", Gradient: "old-lime", None: true}, true, "give exactly one of gradient, unsplash, search and none"},
-		"unknown gradient": {SetBackground{Project: "Work", Gradient: "rainbow"}, false, `unknown gradient "rainbow"; gradients: old-lime, ocean-dive`},
-		"search, no key":   {SetBackground{Project: "Work", Search: "hills"}, false, "set UNSPLASH_ACCESS_KEY"},
+		"nothing":          {SetBackground{Project: "Work"}, "give exactly one of gradient, unsplash and none"},
+		"two":              {SetBackground{Project: "Work", Gradient: "old-lime", None: true}, "give exactly one of gradient, unsplash and none"},
+		"unknown gradient": {SetBackground{Project: "Work", Gradient: "rainbow"}, `unknown gradient "rainbow"; gradients: old-lime, ocean-dive`},
 	} {
 		t.Run(name, func(t *testing.T) {
 			f := newProjectsFixture(t)
-			f.photos.EXPECT().CanSearch().Return(tc.canSearch).Once()
 
 			_, err := f.projects.SetBackground(t.Context(), tc.in)
 
@@ -145,4 +132,95 @@ func TestSetBackgroundExplainsPlankasRefusals(t *testing.T) {
 	_, err = f.projects.SetBackground(t.Context(), SetBackground{Project: "Work", Unsplash: "link"})
 	require.Error(t, err)
 	assert.Contains(t, err.Error(), `the photo is in the image gallery of project "Work" (id bg2), but making it the background failed`)
+}
+
+var hills = unsplash.Found{
+	ID: "1Z2niiBPg5A", Description: "green hills", Image: "https://images.unsplash.com/photo-1?w=400",
+	Page: "https://unsplash.com/photos/1Z2niiBPg5A?utm", Photographer: "Jane Doe", Profile: "https://unsplash.com/@jane?utm",
+}
+
+func TestBackgroundsListsTheCurrentOneAndTheGradients(t *testing.T) {
+	f := backgroundFixture(t, false)
+
+	got, err := f.projects.Backgrounds(t.Context(), FindBackgrounds{Project: "Home"})
+
+	require.NoError(t, err)
+	assert.Equal(t, &BackgroundChoices{
+		ProjectID: "ph", Project: "Home",
+		Current:   Background{Project: "Home", Type: "gradient", Gradient: "ocean-dive"},
+		Gradients: BackgroundGradients,
+	}, got, "without search, Unsplash is not asked")
+
+	got, err = f.projects.Backgrounds(t.Context(), FindBackgrounds{Project: "Work"})
+	require.NoError(t, err)
+	assert.Equal(t, Background{Project: "Work", Type: "none"}, got.Current)
+}
+
+func TestBackgroundsShowsAPhotoBackgroundByItsImage(t *testing.T) {
+	f := newProjectsFixture(t)
+	projects := teamProjects()
+	projects.Items[0].BackgroundType, projects.Items[0].BackgroundImageID = new("image"), new("bg9")
+	f.cardsFixture.projects.EXPECT().Projects(mock.Anything).Return(projects, nil).Once()
+
+	got, err := f.projects.Backgrounds(t.Context(), FindBackgrounds{Project: "Work"})
+
+	require.NoError(t, err)
+	assert.Equal(t, Background{Project: "Work", Type: "image", ImageID: "bg9"}, got.Current)
+}
+
+func TestBackgroundsFindsPhotos(t *testing.T) {
+	f := backgroundFixture(t, true)
+	f.photos.EXPECT().Search(mock.Anything, "green hills", 2).
+		Return(&unsplash.Results{Photos: []unsplash.Found{hills}, Page: 2, More: true}, nil).Once()
+
+	got, err := f.projects.Backgrounds(t.Context(), FindBackgrounds{Project: "Work", Search: " green hills ", Page: 2})
+
+	require.NoError(t, err)
+	assert.Equal(t, "green hills", got.Search)
+	assert.Equal(t, []unsplash.Found{hills}, got.Photos)
+	assert.Equal(t, 2, got.Page)
+	assert.True(t, got.More)
+	assert.Equal(t, BackgroundGradients, got.Gradients, "the gradients come with the photos")
+}
+
+func TestBackgroundsStartsOnPageOne(t *testing.T) {
+	f := backgroundFixture(t, true)
+	f.photos.EXPECT().Search(mock.Anything, "hills", 1).Return(&unsplash.Results{Page: 1}, nil).Once()
+
+	got, err := f.projects.Backgrounds(t.Context(), FindBackgrounds{Project: "Work", Search: "hills"})
+
+	require.NoError(t, err)
+	assert.Equal(t, 1, got.Page)
+}
+
+func TestBackgroundsRefuses(t *testing.T) {
+	for name, tc := range map[string]struct {
+		in        FindBackgrounds
+		canSearch bool
+		want      string
+	}{
+		"search, no key":  {FindBackgrounds{Project: "Work", Search: "hills"}, false, "set UNSPLASH_ACCESS_KEY"},
+		"page, no search": {FindBackgrounds{Project: "Work", Page: 2}, true, "page needs search"},
+		"negative page":   {FindBackgrounds{Project: "Work", Search: "hills", Page: -1}, true, "pages count from 1"},
+		"unknown project": {FindBackgrounds{Project: "Garden"}, true, `no project "Garden"`},
+		"search too long": {FindBackgrounds{Project: "Work", Search: strings.Repeat("a", 201)}, true, "at most 200 characters"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			f := backgroundFixture(t, tc.canSearch)
+
+			_, err := f.projects.Backgrounds(t.Context(), tc.in)
+
+			require.Error(t, err)
+			assert.Contains(t, err.Error(), tc.want)
+		})
+	}
+}
+
+func TestBackgroundsPassesOnAnUnsplashError(t *testing.T) {
+	f := backgroundFixture(t, true)
+	f.photos.EXPECT().Search(mock.Anything, "hills", 1).Return(nil, errors.New("used up its hourly requests")).Once()
+
+	_, err := f.projects.Backgrounds(t.Context(), FindBackgrounds{Project: "Work", Search: "hills"})
+
+	require.EqualError(t, err, "used up its hourly requests")
 }

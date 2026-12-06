@@ -64,14 +64,13 @@ func TestProjectManagerOutputs(t *testing.T) {
 	assert.JSONEq(t, `{"removed":"Bob","username":"bob","project":"Work","managers":["Ann"]}`, resultText(t, gone))
 }
 
-func TestSetBackgroundOffersSearchOnlyWithAKey(t *testing.T) {
+func TestSetBackgroundTakesPageLinksOnlyWithAKey(t *testing.T) {
 	without := inputProps(t, connect(t, Deps{}))["set_project_background"]
 	with := inputProps(t, connect(t, Deps{PhotoSearch: true}))["set_project_background"]
 
-	assert.NotContains(t, without, "search")
-	assert.Contains(t, with, "search")
 	assert.Contains(t, with["gradient"]["enum"], "ocean-dive")
 	for _, props := range []map[string]map[string]any{without, with} {
+		assert.NotContains(t, props, "search", "a photo is picked with search_backgrounds, never by words alone")
 		assert.Contains(t, props, "unsplash")
 		assert.Contains(t, props, "none")
 	}
@@ -80,21 +79,26 @@ func TestSetBackgroundOffersSearchOnlyWithAKey(t *testing.T) {
 	assert.Contains(t, without["unsplash"]["description"], "needs an Unsplash access key")
 }
 
-func TestSetBackgroundDescriptionFollowsTheKey(t *testing.T) {
-	assert.NotContains(t, backgroundDescription(false), "matches some words")
-	assert.Contains(t, backgroundDescription(true), "matches some words")
+func TestSetBackgroundDescriptionPointsToTheOptions(t *testing.T) {
+	for _, photoSearch := range []bool{false, true} {
+		d := backgroundDescription(photoSearch)
+		assert.Contains(t, d, "search_backgrounds first")
+		assert.Contains(t, d, backgroundPick)
+	}
+	assert.Contains(t, backgroundDescription(false), "Show the user the gradients")
 }
 
 func TestSetBackgroundOutput(t *testing.T) {
 	projects := NewMockProjectService(t)
-	projects.EXPECT().SetBackground(mock.Anything, service.SetBackground{Project: "Home", Search: "hills"}).Return(&service.Background{
-		Project: "Home", Type: "image", ImageID: "bg1", Photo: "https://unsplash.com/photos/x", Attribution: "Photo by Jane Doe on Unsplash",
-	}, nil)
+	projects.EXPECT().SetBackground(mock.Anything, service.SetBackground{Project: "Home", Unsplash: "https://unsplash.com/photos/1Z2niiBPg5A"}).
+		Return(&service.Background{
+			Project: "Home", Type: "image", ImageID: "bg1", Photo: "https://unsplash.com/photos/x", Attribution: "Photo by Jane Doe on Unsplash",
+		}, nil)
 	projects.EXPECT().SetBackground(mock.Anything, service.SetBackground{Project: "Home", Gradient: "old-lime"}).
 		Return(&service.Background{Project: "Home", Type: "gradient", Gradient: "old-lime"}, nil)
 	session := connect(t, Deps{Projects: projects, PhotoSearch: true})
 
-	photo := call(t, session, "set_project_background", map[string]any{"project": "Home", "search": "hills"})
+	photo := call(t, session, "set_project_background", map[string]any{"project": "Home", "unsplash": "https://unsplash.com/photos/1Z2niiBPg5A"})
 	gradient := call(t, session, "set_project_background", map[string]any{"project": "Home", "gradient": "old-lime"})
 
 	assert.JSONEq(t, `{"project":"Home","background":"image","image_id":"bg1","photo":"https://unsplash.com/photos/x",`+
@@ -102,9 +106,12 @@ func TestSetBackgroundOutput(t *testing.T) {
 	assert.JSONEq(t, `{"project":"Home","background":"gradient","gradient":"old-lime"}`, resultText(t, gradient))
 }
 
-func TestSetBackgroundRefusesSearchWithoutAKey(t *testing.T) {
-	// No mock call is expected: without a key the schema has no search.
-	res := call(t, connect(t, Deps{Projects: NewMockProjectService(t)}), "set_project_background", map[string]any{"project": "Home", "search": "hills"})
+func TestSetBackgroundRefusesSearch(t *testing.T) {
+	// No mock call is expected: the schema has no search, with a key or without.
+	for _, photoSearch := range []bool{false, true} {
+		res := call(t, connect(t, Deps{Projects: NewMockProjectService(t), PhotoSearch: photoSearch}),
+			"set_project_background", map[string]any{"project": "Home", "search": "hills"})
 
-	assert.True(t, res.IsError)
+		assert.True(t, res.IsError)
+	}
 }

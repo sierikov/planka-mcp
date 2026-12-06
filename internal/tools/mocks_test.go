@@ -17,10 +17,19 @@ func NewMockCatalogService(t interface {
 	mock.TestingT
 	Cleanup(func())
 }) *MockCatalogService {
+	if helper, ok := t.(interface{ Helper() }); ok {
+		helper.Helper()
+	}
+
 	mock := &MockCatalogService{}
 	mock.Mock.Test(t)
 
-	t.Cleanup(func() { mock.AssertExpectations(t) })
+	t.Cleanup(func() {
+		if helper, ok := t.(interface{ Helper() }); ok {
+			helper.Helper()
+		}
+		mock.AssertExpectations(t)
+	})
 
 	return mock
 }
@@ -75,7 +84,7 @@ type MockCatalogService_GetBoard_Call struct {
 //   - ctx context.Context
 //   - ref string
 //   - list string
-func (_e *MockCatalogService_Expecter) GetBoard(ctx interface{}, ref interface{}, list interface{}) *MockCatalogService_GetBoard_Call {
+func (_e *MockCatalogService_Expecter) GetBoard(ctx any, ref any, list any) *MockCatalogService_GetBoard_Call {
 	return &MockCatalogService_GetBoard_Call{Call: _e.mock.On("GetBoard", ctx, ref, list)}
 }
 
@@ -148,7 +157,7 @@ type MockCatalogService_ListBoards_Call struct {
 // ListBoards is a helper method to define mock.On call
 //   - ctx context.Context
 //   - query string
-func (_e *MockCatalogService_Expecter) ListBoards(ctx interface{}, query interface{}) *MockCatalogService_ListBoards_Call {
+func (_e *MockCatalogService_Expecter) ListBoards(ctx any, query any) *MockCatalogService_ListBoards_Call {
 	return &MockCatalogService_ListBoards_Call{Call: _e.mock.On("ListBoards", ctx, query)}
 }
 
@@ -186,10 +195,19 @@ func NewMockCardService(t interface {
 	mock.TestingT
 	Cleanup(func())
 }) *MockCardService {
+	if helper, ok := t.(interface{ Helper() }); ok {
+		helper.Helper()
+	}
+
 	mock := &MockCardService{}
 	mock.Mock.Test(t)
 
-	t.Cleanup(func() { mock.AssertExpectations(t) })
+	t.Cleanup(func() {
+		if helper, ok := t.(interface{ Helper() }); ok {
+			helper.Helper()
+		}
+		mock.AssertExpectations(t)
+	})
 
 	return mock
 }
@@ -251,7 +269,7 @@ type MockCardService_Comments_Call struct {
 //   - ref service.CardRef
 //   - before string
 //   - limit int
-func (_e *MockCardService_Expecter) Comments(ctx interface{}, ref interface{}, before interface{}, limit interface{}) *MockCardService_Comments_Call {
+func (_e *MockCardService_Expecter) Comments(ctx any, ref any, before any, limit any) *MockCardService_Comments_Call {
 	return &MockCardService_Comments_Call{Call: _e.mock.On("Comments", ctx, ref, before, limit)}
 }
 
@@ -329,7 +347,7 @@ type MockCardService_Create_Call struct {
 // Create is a helper method to define mock.On call
 //   - ctx context.Context
 //   - in service.CreateCard
-func (_e *MockCardService_Expecter) Create(ctx interface{}, in interface{}) *MockCardService_Create_Call {
+func (_e *MockCardService_Expecter) Create(ctx any, in any) *MockCardService_Create_Call {
 	return &MockCardService_Create_Call{Call: _e.mock.On("Create", ctx, in)}
 }
 
@@ -397,7 +415,7 @@ type MockCardService_Delete_Call struct {
 // Delete is a helper method to define mock.On call
 //   - ctx context.Context
 //   - ref service.CardRef
-func (_e *MockCardService_Expecter) Delete(ctx interface{}, ref interface{}) *MockCardService_Delete_Call {
+func (_e *MockCardService_Expecter) Delete(ctx any, ref any) *MockCardService_Delete_Call {
 	return &MockCardService_Delete_Call{Call: _e.mock.On("Delete", ctx, ref)}
 }
 
@@ -465,7 +483,7 @@ type MockCardService_EditDescription_Call struct {
 // EditDescription is a helper method to define mock.On call
 //   - ctx context.Context
 //   - in service.EditDescription
-func (_e *MockCardService_Expecter) EditDescription(ctx interface{}, in interface{}) *MockCardService_EditDescription_Call {
+func (_e *MockCardService_Expecter) EditDescription(ctx any, in any) *MockCardService_EditDescription_Call {
 	return &MockCardService_EditDescription_Call{Call: _e.mock.On("EditDescription", ctx, in)}
 }
 
@@ -534,7 +552,7 @@ type MockCardService_Get_Call struct {
 //   - ctx context.Context
 //   - ref service.CardRef
 //   - commentsLimit int
-func (_e *MockCardService_Expecter) Get(ctx interface{}, ref interface{}, commentsLimit interface{}) *MockCardService_Get_Call {
+func (_e *MockCardService_Expecter) Get(ctx any, ref any, commentsLimit any) *MockCardService_Get_Call {
 	return &MockCardService_Get_Call{Call: _e.mock.On("Get", ctx, ref, commentsLimit)}
 }
 
@@ -607,7 +625,7 @@ type MockCardService_Move_Call struct {
 // Move is a helper method to define mock.On call
 //   - ctx context.Context
 //   - in service.MoveCard
-func (_e *MockCardService_Expecter) Move(ctx interface{}, in interface{}) *MockCardService_Move_Call {
+func (_e *MockCardService_Expecter) Move(ctx any, in any) *MockCardService_Move_Call {
 	return &MockCardService_Move_Call{Call: _e.mock.On("Move", ctx, in)}
 }
 
@@ -681,7 +699,7 @@ type MockCardService_Search_Call struct {
 // Search is a helper method to define mock.On call
 //   - ctx context.Context
 //   - q service.SearchQuery
-func (_e *MockCardService_Expecter) Search(ctx interface{}, q interface{}) *MockCardService_Search_Call {
+func (_e *MockCardService_Expecter) Search(ctx any, q any) *MockCardService_Search_Call {
 	return &MockCardService_Search_Call{Call: _e.mock.On("Search", ctx, q)}
 }
 
@@ -749,7 +767,7 @@ type MockCardService_Update_Call struct {
 // Update is a helper method to define mock.On call
 //   - ctx context.Context
 //   - in service.UpdateCard
-func (_e *MockCardService_Expecter) Update(ctx interface{}, in interface{}) *MockCardService_Update_Call {
+func (_e *MockCardService_Expecter) Update(ctx any, in any) *MockCardService_Update_Call {
 	return &MockCardService_Update_Call{Call: _e.mock.On("Update", ctx, in)}
 }
 
@@ -787,10 +805,19 @@ func NewMockCommentService(t interface {
 	mock.TestingT
 	Cleanup(func())
 }) *MockCommentService {
+	if helper, ok := t.(interface{ Helper() }); ok {
+		helper.Helper()
+	}
+
 	mock := &MockCommentService{}
 	mock.Mock.Test(t)
 
-	t.Cleanup(func() { mock.AssertExpectations(t) })
+	t.Cleanup(func() {
+		if helper, ok := t.(interface{ Helper() }); ok {
+			helper.Helper()
+		}
+		mock.AssertExpectations(t)
+	})
 
 	return mock
 }
@@ -845,7 +872,7 @@ type MockCommentService_Add_Call struct {
 //   - ctx context.Context
 //   - ref service.CardRef
 //   - text string
-func (_e *MockCommentService_Expecter) Add(ctx interface{}, ref interface{}, text interface{}) *MockCommentService_Add_Call {
+func (_e *MockCommentService_Expecter) Add(ctx any, ref any, text any) *MockCommentService_Add_Call {
 	return &MockCommentService_Add_Call{Call: _e.mock.On("Add", ctx, ref, text)}
 }
 
@@ -907,7 +934,7 @@ type MockCommentService_Delete_Call struct {
 // Delete is a helper method to define mock.On call
 //   - ctx context.Context
 //   - id string
-func (_e *MockCommentService_Expecter) Delete(ctx interface{}, id interface{}) *MockCommentService_Delete_Call {
+func (_e *MockCommentService_Expecter) Delete(ctx any, id any) *MockCommentService_Delete_Call {
 	return &MockCommentService_Delete_Call{Call: _e.mock.On("Delete", ctx, id)}
 }
 
@@ -976,7 +1003,7 @@ type MockCommentService_Update_Call struct {
 //   - ctx context.Context
 //   - id string
 //   - text string
-func (_e *MockCommentService_Expecter) Update(ctx interface{}, id interface{}, text interface{}) *MockCommentService_Update_Call {
+func (_e *MockCommentService_Expecter) Update(ctx any, id any, text any) *MockCommentService_Update_Call {
 	return &MockCommentService_Update_Call{Call: _e.mock.On("Update", ctx, id, text)}
 }
 
@@ -1019,10 +1046,19 @@ func NewMockTaskService(t interface {
 	mock.TestingT
 	Cleanup(func())
 }) *MockTaskService {
+	if helper, ok := t.(interface{ Helper() }); ok {
+		helper.Helper()
+	}
+
 	mock := &MockTaskService{}
 	mock.Mock.Test(t)
 
-	t.Cleanup(func() { mock.AssertExpectations(t) })
+	t.Cleanup(func() {
+		if helper, ok := t.(interface{ Helper() }); ok {
+			helper.Helper()
+		}
+		mock.AssertExpectations(t)
+	})
 
 	return mock
 }
@@ -1078,7 +1114,7 @@ type MockTaskService_Add_Call struct {
 //   - ref service.CardRef
 //   - taskList string
 //   - items []service.TaskInput
-func (_e *MockTaskService_Expecter) Add(ctx interface{}, ref interface{}, taskList interface{}, items interface{}) *MockTaskService_Add_Call {
+func (_e *MockTaskService_Expecter) Add(ctx any, ref any, taskList any, items any) *MockTaskService_Add_Call {
 	return &MockTaskService_Add_Call{Call: _e.mock.On("Add", ctx, ref, taskList, items)}
 }
 
@@ -1156,7 +1192,7 @@ type MockTaskService_CreateChecklist_Call struct {
 // CreateChecklist is a helper method to define mock.On call
 //   - ctx context.Context
 //   - in service.CreateChecklist
-func (_e *MockTaskService_Expecter) CreateChecklist(ctx interface{}, in interface{}) *MockTaskService_CreateChecklist_Call {
+func (_e *MockTaskService_Expecter) CreateChecklist(ctx any, in any) *MockTaskService_CreateChecklist_Call {
 	return &MockTaskService_CreateChecklist_Call{Call: _e.mock.On("CreateChecklist", ctx, in)}
 }
 
@@ -1213,7 +1249,7 @@ type MockTaskService_Delete_Call struct {
 // Delete is a helper method to define mock.On call
 //   - ctx context.Context
 //   - ids []string
-func (_e *MockTaskService_Expecter) Delete(ctx interface{}, ids interface{}) *MockTaskService_Delete_Call {
+func (_e *MockTaskService_Expecter) Delete(ctx any, ids any) *MockTaskService_Delete_Call {
 	return &MockTaskService_Delete_Call{Call: _e.mock.On("Delete", ctx, ids)}
 }
 
@@ -1283,7 +1319,7 @@ type MockTaskService_DeleteChecklist_Call struct {
 //   - card service.CardRef
 //   - checklist string
 //   - withTasks bool
-func (_e *MockTaskService_Expecter) DeleteChecklist(ctx interface{}, card interface{}, checklist interface{}, withTasks interface{}) *MockTaskService_DeleteChecklist_Call {
+func (_e *MockTaskService_Expecter) DeleteChecklist(ctx any, card any, checklist any, withTasks any) *MockTaskService_DeleteChecklist_Call {
 	return &MockTaskService_DeleteChecklist_Call{Call: _e.mock.On("DeleteChecklist", ctx, card, checklist, withTasks)}
 }
 
@@ -1362,7 +1398,7 @@ type MockTaskService_Update_Call struct {
 //   - ctx context.Context
 //   - card service.CardRef
 //   - items []service.TaskUpdate
-func (_e *MockTaskService_Expecter) Update(ctx interface{}, card interface{}, items interface{}) *MockTaskService_Update_Call {
+func (_e *MockTaskService_Expecter) Update(ctx any, card any, items any) *MockTaskService_Update_Call {
 	return &MockTaskService_Update_Call{Call: _e.mock.On("Update", ctx, card, items)}
 }
 
@@ -1435,7 +1471,7 @@ type MockTaskService_UpdateChecklist_Call struct {
 // UpdateChecklist is a helper method to define mock.On call
 //   - ctx context.Context
 //   - in service.UpdateChecklist
-func (_e *MockTaskService_Expecter) UpdateChecklist(ctx interface{}, in interface{}) *MockTaskService_UpdateChecklist_Call {
+func (_e *MockTaskService_Expecter) UpdateChecklist(ctx any, in any) *MockTaskService_UpdateChecklist_Call {
 	return &MockTaskService_UpdateChecklist_Call{Call: _e.mock.On("UpdateChecklist", ctx, in)}
 }
 
@@ -1473,10 +1509,19 @@ func NewMockListService(t interface {
 	mock.TestingT
 	Cleanup(func())
 }) *MockListService {
+	if helper, ok := t.(interface{ Helper() }); ok {
+		helper.Helper()
+	}
+
 	mock := &MockListService{}
 	mock.Mock.Test(t)
 
-	t.Cleanup(func() { mock.AssertExpectations(t) })
+	t.Cleanup(func() {
+		if helper, ok := t.(interface{ Helper() }); ok {
+			helper.Helper()
+		}
+		mock.AssertExpectations(t)
+	})
 
 	return mock
 }
@@ -1530,7 +1575,7 @@ type MockListService_Create_Call struct {
 // Create is a helper method to define mock.On call
 //   - ctx context.Context
 //   - in service.CreateList
-func (_e *MockListService_Expecter) Create(ctx interface{}, in interface{}) *MockListService_Create_Call {
+func (_e *MockListService_Expecter) Create(ctx any, in any) *MockListService_Create_Call {
 	return &MockListService_Create_Call{Call: _e.mock.On("Create", ctx, in)}
 }
 
@@ -1599,7 +1644,7 @@ type MockListService_Delete_Call struct {
 //   - ctx context.Context
 //   - board string
 //   - list string
-func (_e *MockListService_Expecter) Delete(ctx interface{}, board interface{}, list interface{}) *MockListService_Delete_Call {
+func (_e *MockListService_Expecter) Delete(ctx any, board any, list any) *MockListService_Delete_Call {
 	return &MockListService_Delete_Call{Call: _e.mock.On("Delete", ctx, board, list)}
 }
 
@@ -1672,7 +1717,7 @@ type MockListService_Update_Call struct {
 // Update is a helper method to define mock.On call
 //   - ctx context.Context
 //   - in service.UpdateList
-func (_e *MockListService_Expecter) Update(ctx interface{}, in interface{}) *MockListService_Update_Call {
+func (_e *MockListService_Expecter) Update(ctx any, in any) *MockListService_Update_Call {
 	return &MockListService_Update_Call{Call: _e.mock.On("Update", ctx, in)}
 }
 
@@ -1710,10 +1755,19 @@ func NewMockAttachmentService(t interface {
 	mock.TestingT
 	Cleanup(func())
 }) *MockAttachmentService {
+	if helper, ok := t.(interface{ Helper() }); ok {
+		helper.Helper()
+	}
+
 	mock := &MockAttachmentService{}
 	mock.Mock.Test(t)
 
-	t.Cleanup(func() { mock.AssertExpectations(t) })
+	t.Cleanup(func() {
+		if helper, ok := t.(interface{ Helper() }); ok {
+			helper.Helper()
+		}
+		mock.AssertExpectations(t)
+	})
 
 	return mock
 }
@@ -1767,7 +1821,7 @@ type MockAttachmentService_Add_Call struct {
 // Add is a helper method to define mock.On call
 //   - ctx context.Context
 //   - in service.AddAttachment
-func (_e *MockAttachmentService_Expecter) Add(ctx interface{}, in interface{}) *MockAttachmentService_Add_Call {
+func (_e *MockAttachmentService_Expecter) Add(ctx any, in any) *MockAttachmentService_Add_Call {
 	return &MockAttachmentService_Add_Call{Call: _e.mock.On("Add", ctx, in)}
 }
 
@@ -1836,7 +1890,7 @@ type MockAttachmentService_Delete_Call struct {
 //   - ctx context.Context
 //   - card service.CardRef
 //   - attachment string
-func (_e *MockAttachmentService_Expecter) Delete(ctx interface{}, card interface{}, attachment interface{}) *MockAttachmentService_Delete_Call {
+func (_e *MockAttachmentService_Expecter) Delete(ctx any, card any, attachment any) *MockAttachmentService_Delete_Call {
 	return &MockAttachmentService_Delete_Call{Call: _e.mock.On("Delete", ctx, card, attachment)}
 }
 
@@ -1909,7 +1963,7 @@ type MockAttachmentService_Update_Call struct {
 // Update is a helper method to define mock.On call
 //   - ctx context.Context
 //   - in service.UpdateAttachment
-func (_e *MockAttachmentService_Expecter) Update(ctx interface{}, in interface{}) *MockAttachmentService_Update_Call {
+func (_e *MockAttachmentService_Expecter) Update(ctx any, in any) *MockAttachmentService_Update_Call {
 	return &MockAttachmentService_Update_Call{Call: _e.mock.On("Update", ctx, in)}
 }
 
@@ -1947,10 +2001,19 @@ func NewMockLabelService(t interface {
 	mock.TestingT
 	Cleanup(func())
 }) *MockLabelService {
+	if helper, ok := t.(interface{ Helper() }); ok {
+		helper.Helper()
+	}
+
 	mock := &MockLabelService{}
 	mock.Mock.Test(t)
 
-	t.Cleanup(func() { mock.AssertExpectations(t) })
+	t.Cleanup(func() {
+		if helper, ok := t.(interface{ Helper() }); ok {
+			helper.Helper()
+		}
+		mock.AssertExpectations(t)
+	})
 
 	return mock
 }
@@ -2004,7 +2067,7 @@ type MockLabelService_Create_Call struct {
 // Create is a helper method to define mock.On call
 //   - ctx context.Context
 //   - in service.CreateLabel
-func (_e *MockLabelService_Expecter) Create(ctx interface{}, in interface{}) *MockLabelService_Create_Call {
+func (_e *MockLabelService_Expecter) Create(ctx any, in any) *MockLabelService_Create_Call {
 	return &MockLabelService_Create_Call{Call: _e.mock.On("Create", ctx, in)}
 }
 
@@ -2074,7 +2137,7 @@ type MockLabelService_Delete_Call struct {
 //   - board string
 //   - label string
 //   - fromCards bool
-func (_e *MockLabelService_Expecter) Delete(ctx interface{}, board interface{}, label interface{}, fromCards interface{}) *MockLabelService_Delete_Call {
+func (_e *MockLabelService_Expecter) Delete(ctx any, board any, label any, fromCards any) *MockLabelService_Delete_Call {
 	return &MockLabelService_Delete_Call{Call: _e.mock.On("Delete", ctx, board, label, fromCards)}
 }
 
@@ -2152,7 +2215,7 @@ type MockLabelService_Update_Call struct {
 // Update is a helper method to define mock.On call
 //   - ctx context.Context
 //   - in service.UpdateLabel
-func (_e *MockLabelService_Expecter) Update(ctx interface{}, in interface{}) *MockLabelService_Update_Call {
+func (_e *MockLabelService_Expecter) Update(ctx any, in any) *MockLabelService_Update_Call {
 	return &MockLabelService_Update_Call{Call: _e.mock.On("Update", ctx, in)}
 }
 
@@ -2190,10 +2253,19 @@ func NewMockCustomFieldService(t interface {
 	mock.TestingT
 	Cleanup(func())
 }) *MockCustomFieldService {
+	if helper, ok := t.(interface{ Helper() }); ok {
+		helper.Helper()
+	}
+
 	mock := &MockCustomFieldService{}
 	mock.Mock.Test(t)
 
-	t.Cleanup(func() { mock.AssertExpectations(t) })
+	t.Cleanup(func() {
+		if helper, ok := t.(interface{ Helper() }); ok {
+			helper.Helper()
+		}
+		mock.AssertExpectations(t)
+	})
 
 	return mock
 }
@@ -2248,7 +2320,7 @@ type MockCustomFieldService_Set_Call struct {
 //   - ctx context.Context
 //   - ref service.CardRef
 //   - values map[string]string
-func (_e *MockCustomFieldService_Expecter) Set(ctx interface{}, ref interface{}, values interface{}) *MockCustomFieldService_Set_Call {
+func (_e *MockCustomFieldService_Expecter) Set(ctx any, ref any, values any) *MockCustomFieldService_Set_Call {
 	return &MockCustomFieldService_Set_Call{Call: _e.mock.On("Set", ctx, ref, values)}
 }
 
@@ -2285,16 +2357,265 @@ func (_c *MockCustomFieldService_Set_Call) RunAndReturn(run func(ctx context.Con
 	return _c
 }
 
+// NewMockFieldGroupService creates a new instance of MockFieldGroupService. It also registers a testing interface on the mock and a cleanup function to assert the mocks expectations.
+// The first argument is typically a *testing.T value.
+func NewMockFieldGroupService(t interface {
+	mock.TestingT
+	Cleanup(func())
+}) *MockFieldGroupService {
+	if helper, ok := t.(interface{ Helper() }); ok {
+		helper.Helper()
+	}
+
+	mock := &MockFieldGroupService{}
+	mock.Mock.Test(t)
+
+	t.Cleanup(func() {
+		if helper, ok := t.(interface{ Helper() }); ok {
+			helper.Helper()
+		}
+		mock.AssertExpectations(t)
+	})
+
+	return mock
+}
+
+// MockFieldGroupService is an autogenerated mock type for the FieldGroupService type
+type MockFieldGroupService struct {
+	mock.Mock
+}
+
+type MockFieldGroupService_Expecter struct {
+	mock *mock.Mock
+}
+
+func (_m *MockFieldGroupService) EXPECT() *MockFieldGroupService_Expecter {
+	return &MockFieldGroupService_Expecter{mock: &_m.Mock}
+}
+
+// Create provides a mock function for the type MockFieldGroupService
+func (_mock *MockFieldGroupService) Create(ctx context.Context, in service.CreateFieldGroup) (*service.FieldGroupResult, error) {
+	ret := _mock.Called(ctx, in)
+
+	if len(ret) == 0 {
+		panic("no return value specified for Create")
+	}
+
+	var r0 *service.FieldGroupResult
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, service.CreateFieldGroup) (*service.FieldGroupResult, error)); ok {
+		return returnFunc(ctx, in)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, service.CreateFieldGroup) *service.FieldGroupResult); ok {
+		r0 = returnFunc(ctx, in)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).(*service.FieldGroupResult)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, service.CreateFieldGroup) error); ok {
+		r1 = returnFunc(ctx, in)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockFieldGroupService_Create_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'Create'
+type MockFieldGroupService_Create_Call struct {
+	*mock.Call
+}
+
+// Create is a helper method to define mock.On call
+//   - ctx context.Context
+//   - in service.CreateFieldGroup
+func (_e *MockFieldGroupService_Expecter) Create(ctx any, in any) *MockFieldGroupService_Create_Call {
+	return &MockFieldGroupService_Create_Call{Call: _e.mock.On("Create", ctx, in)}
+}
+
+func (_c *MockFieldGroupService_Create_Call) Run(run func(ctx context.Context, in service.CreateFieldGroup)) *MockFieldGroupService_Create_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 service.CreateFieldGroup
+		if args[1] != nil {
+			arg1 = args[1].(service.CreateFieldGroup)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *MockFieldGroupService_Create_Call) Return(fieldGroupResult *service.FieldGroupResult, err error) *MockFieldGroupService_Create_Call {
+	_c.Call.Return(fieldGroupResult, err)
+	return _c
+}
+
+func (_c *MockFieldGroupService_Create_Call) RunAndReturn(run func(ctx context.Context, in service.CreateFieldGroup) (*service.FieldGroupResult, error)) *MockFieldGroupService_Create_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// Delete provides a mock function for the type MockFieldGroupService
+func (_mock *MockFieldGroupService) Delete(ctx context.Context, in service.DeleteFieldGroup) (*service.DeletedFieldGroup, error) {
+	ret := _mock.Called(ctx, in)
+
+	if len(ret) == 0 {
+		panic("no return value specified for Delete")
+	}
+
+	var r0 *service.DeletedFieldGroup
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, service.DeleteFieldGroup) (*service.DeletedFieldGroup, error)); ok {
+		return returnFunc(ctx, in)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, service.DeleteFieldGroup) *service.DeletedFieldGroup); ok {
+		r0 = returnFunc(ctx, in)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).(*service.DeletedFieldGroup)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, service.DeleteFieldGroup) error); ok {
+		r1 = returnFunc(ctx, in)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockFieldGroupService_Delete_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'Delete'
+type MockFieldGroupService_Delete_Call struct {
+	*mock.Call
+}
+
+// Delete is a helper method to define mock.On call
+//   - ctx context.Context
+//   - in service.DeleteFieldGroup
+func (_e *MockFieldGroupService_Expecter) Delete(ctx any, in any) *MockFieldGroupService_Delete_Call {
+	return &MockFieldGroupService_Delete_Call{Call: _e.mock.On("Delete", ctx, in)}
+}
+
+func (_c *MockFieldGroupService_Delete_Call) Run(run func(ctx context.Context, in service.DeleteFieldGroup)) *MockFieldGroupService_Delete_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 service.DeleteFieldGroup
+		if args[1] != nil {
+			arg1 = args[1].(service.DeleteFieldGroup)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *MockFieldGroupService_Delete_Call) Return(deletedFieldGroup *service.DeletedFieldGroup, err error) *MockFieldGroupService_Delete_Call {
+	_c.Call.Return(deletedFieldGroup, err)
+	return _c
+}
+
+func (_c *MockFieldGroupService_Delete_Call) RunAndReturn(run func(ctx context.Context, in service.DeleteFieldGroup) (*service.DeletedFieldGroup, error)) *MockFieldGroupService_Delete_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// Update provides a mock function for the type MockFieldGroupService
+func (_mock *MockFieldGroupService) Update(ctx context.Context, in service.UpdateFieldGroup) (*service.FieldGroupResult, error) {
+	ret := _mock.Called(ctx, in)
+
+	if len(ret) == 0 {
+		panic("no return value specified for Update")
+	}
+
+	var r0 *service.FieldGroupResult
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, service.UpdateFieldGroup) (*service.FieldGroupResult, error)); ok {
+		return returnFunc(ctx, in)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, service.UpdateFieldGroup) *service.FieldGroupResult); ok {
+		r0 = returnFunc(ctx, in)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).(*service.FieldGroupResult)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, service.UpdateFieldGroup) error); ok {
+		r1 = returnFunc(ctx, in)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockFieldGroupService_Update_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'Update'
+type MockFieldGroupService_Update_Call struct {
+	*mock.Call
+}
+
+// Update is a helper method to define mock.On call
+//   - ctx context.Context
+//   - in service.UpdateFieldGroup
+func (_e *MockFieldGroupService_Expecter) Update(ctx any, in any) *MockFieldGroupService_Update_Call {
+	return &MockFieldGroupService_Update_Call{Call: _e.mock.On("Update", ctx, in)}
+}
+
+func (_c *MockFieldGroupService_Update_Call) Run(run func(ctx context.Context, in service.UpdateFieldGroup)) *MockFieldGroupService_Update_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 service.UpdateFieldGroup
+		if args[1] != nil {
+			arg1 = args[1].(service.UpdateFieldGroup)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *MockFieldGroupService_Update_Call) Return(fieldGroupResult *service.FieldGroupResult, err error) *MockFieldGroupService_Update_Call {
+	_c.Call.Return(fieldGroupResult, err)
+	return _c
+}
+
+func (_c *MockFieldGroupService_Update_Call) RunAndReturn(run func(ctx context.Context, in service.UpdateFieldGroup) (*service.FieldGroupResult, error)) *MockFieldGroupService_Update_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
 // NewMockBoardService creates a new instance of MockBoardService. It also registers a testing interface on the mock and a cleanup function to assert the mocks expectations.
 // The first argument is typically a *testing.T value.
 func NewMockBoardService(t interface {
 	mock.TestingT
 	Cleanup(func())
 }) *MockBoardService {
+	if helper, ok := t.(interface{ Helper() }); ok {
+		helper.Helper()
+	}
+
 	mock := &MockBoardService{}
 	mock.Mock.Test(t)
 
-	t.Cleanup(func() { mock.AssertExpectations(t) })
+	t.Cleanup(func() {
+		if helper, ok := t.(interface{ Helper() }); ok {
+			helper.Helper()
+		}
+		mock.AssertExpectations(t)
+	})
 
 	return mock
 }
@@ -2348,7 +2669,7 @@ type MockBoardService_AddMember_Call struct {
 // AddMember is a helper method to define mock.On call
 //   - ctx context.Context
 //   - in service.AddMember
-func (_e *MockBoardService_Expecter) AddMember(ctx interface{}, in interface{}) *MockBoardService_AddMember_Call {
+func (_e *MockBoardService_Expecter) AddMember(ctx any, in any) *MockBoardService_AddMember_Call {
 	return &MockBoardService_AddMember_Call{Call: _e.mock.On("AddMember", ctx, in)}
 }
 
@@ -2416,7 +2737,7 @@ type MockBoardService_Create_Call struct {
 // Create is a helper method to define mock.On call
 //   - ctx context.Context
 //   - in service.CreateBoard
-func (_e *MockBoardService_Expecter) Create(ctx interface{}, in interface{}) *MockBoardService_Create_Call {
+func (_e *MockBoardService_Expecter) Create(ctx any, in any) *MockBoardService_Create_Call {
 	return &MockBoardService_Create_Call{Call: _e.mock.On("Create", ctx, in)}
 }
 
@@ -2485,7 +2806,7 @@ type MockBoardService_Delete_Call struct {
 //   - ctx context.Context
 //   - board string
 //   - withCards bool
-func (_e *MockBoardService_Expecter) Delete(ctx interface{}, board interface{}, withCards interface{}) *MockBoardService_Delete_Call {
+func (_e *MockBoardService_Expecter) Delete(ctx any, board any, withCards any) *MockBoardService_Delete_Call {
 	return &MockBoardService_Delete_Call{Call: _e.mock.On("Delete", ctx, board, withCards)}
 }
 
@@ -2559,7 +2880,7 @@ type MockBoardService_RemoveMember_Call struct {
 //   - ctx context.Context
 //   - board string
 //   - person string
-func (_e *MockBoardService_Expecter) RemoveMember(ctx interface{}, board interface{}, person interface{}) *MockBoardService_RemoveMember_Call {
+func (_e *MockBoardService_Expecter) RemoveMember(ctx any, board any, person any) *MockBoardService_RemoveMember_Call {
 	return &MockBoardService_RemoveMember_Call{Call: _e.mock.On("RemoveMember", ctx, board, person)}
 }
 
@@ -2633,7 +2954,7 @@ type MockBoardService_Rename_Call struct {
 //   - ctx context.Context
 //   - board string
 //   - name string
-func (_e *MockBoardService_Expecter) Rename(ctx interface{}, board interface{}, name interface{}) *MockBoardService_Rename_Call {
+func (_e *MockBoardService_Expecter) Rename(ctx any, board any, name any) *MockBoardService_Rename_Call {
 	return &MockBoardService_Rename_Call{Call: _e.mock.On("Rename", ctx, board, name)}
 }
 
@@ -2706,7 +3027,7 @@ type MockBoardService_UpdateMember_Call struct {
 // UpdateMember is a helper method to define mock.On call
 //   - ctx context.Context
 //   - in service.UpdateMember
-func (_e *MockBoardService_Expecter) UpdateMember(ctx interface{}, in interface{}) *MockBoardService_UpdateMember_Call {
+func (_e *MockBoardService_Expecter) UpdateMember(ctx any, in any) *MockBoardService_UpdateMember_Call {
 	return &MockBoardService_UpdateMember_Call{Call: _e.mock.On("UpdateMember", ctx, in)}
 }
 
@@ -2744,10 +3065,19 @@ func NewMockProjectService(t interface {
 	mock.TestingT
 	Cleanup(func())
 }) *MockProjectService {
+	if helper, ok := t.(interface{ Helper() }); ok {
+		helper.Helper()
+	}
+
 	mock := &MockProjectService{}
 	mock.Mock.Test(t)
 
-	t.Cleanup(func() { mock.AssertExpectations(t) })
+	t.Cleanup(func() {
+		if helper, ok := t.(interface{ Helper() }); ok {
+			helper.Helper()
+		}
+		mock.AssertExpectations(t)
+	})
 
 	return mock
 }
@@ -2802,7 +3132,7 @@ type MockProjectService_AddManager_Call struct {
 //   - ctx context.Context
 //   - project string
 //   - person string
-func (_e *MockProjectService_Expecter) AddManager(ctx interface{}, project interface{}, person interface{}) *MockProjectService_AddManager_Call {
+func (_e *MockProjectService_Expecter) AddManager(ctx any, project any, person any) *MockProjectService_AddManager_Call {
 	return &MockProjectService_AddManager_Call{Call: _e.mock.On("AddManager", ctx, project, person)}
 }
 
@@ -2835,6 +3165,74 @@ func (_c *MockProjectService_AddManager_Call) Return(projectManager *service.Pro
 }
 
 func (_c *MockProjectService_AddManager_Call) RunAndReturn(run func(ctx context.Context, project string, person string) (*service.ProjectManager, error)) *MockProjectService_AddManager_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// Backgrounds provides a mock function for the type MockProjectService
+func (_mock *MockProjectService) Backgrounds(ctx context.Context, in service.FindBackgrounds) (*service.BackgroundChoices, error) {
+	ret := _mock.Called(ctx, in)
+
+	if len(ret) == 0 {
+		panic("no return value specified for Backgrounds")
+	}
+
+	var r0 *service.BackgroundChoices
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, service.FindBackgrounds) (*service.BackgroundChoices, error)); ok {
+		return returnFunc(ctx, in)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, service.FindBackgrounds) *service.BackgroundChoices); ok {
+		r0 = returnFunc(ctx, in)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).(*service.BackgroundChoices)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, service.FindBackgrounds) error); ok {
+		r1 = returnFunc(ctx, in)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockProjectService_Backgrounds_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'Backgrounds'
+type MockProjectService_Backgrounds_Call struct {
+	*mock.Call
+}
+
+// Backgrounds is a helper method to define mock.On call
+//   - ctx context.Context
+//   - in service.FindBackgrounds
+func (_e *MockProjectService_Expecter) Backgrounds(ctx any, in any) *MockProjectService_Backgrounds_Call {
+	return &MockProjectService_Backgrounds_Call{Call: _e.mock.On("Backgrounds", ctx, in)}
+}
+
+func (_c *MockProjectService_Backgrounds_Call) Run(run func(ctx context.Context, in service.FindBackgrounds)) *MockProjectService_Backgrounds_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 service.FindBackgrounds
+		if args[1] != nil {
+			arg1 = args[1].(service.FindBackgrounds)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *MockProjectService_Backgrounds_Call) Return(backgroundChoices *service.BackgroundChoices, err error) *MockProjectService_Backgrounds_Call {
+	_c.Call.Return(backgroundChoices, err)
+	return _c
+}
+
+func (_c *MockProjectService_Backgrounds_Call) RunAndReturn(run func(ctx context.Context, in service.FindBackgrounds) (*service.BackgroundChoices, error)) *MockProjectService_Backgrounds_Call {
 	_c.Call.Return(run)
 	return _c
 }
@@ -2875,7 +3273,7 @@ type MockProjectService_Create_Call struct {
 // Create is a helper method to define mock.On call
 //   - ctx context.Context
 //   - in service.CreateProject
-func (_e *MockProjectService_Expecter) Create(ctx interface{}, in interface{}) *MockProjectService_Create_Call {
+func (_e *MockProjectService_Expecter) Create(ctx any, in any) *MockProjectService_Create_Call {
 	return &MockProjectService_Create_Call{Call: _e.mock.On("Create", ctx, in)}
 }
 
@@ -2943,7 +3341,7 @@ type MockProjectService_Delete_Call struct {
 // Delete is a helper method to define mock.On call
 //   - ctx context.Context
 //   - project string
-func (_e *MockProjectService_Expecter) Delete(ctx interface{}, project interface{}) *MockProjectService_Delete_Call {
+func (_e *MockProjectService_Expecter) Delete(ctx any, project any) *MockProjectService_Delete_Call {
 	return &MockProjectService_Delete_Call{Call: _e.mock.On("Delete", ctx, project)}
 }
 
@@ -3012,7 +3410,7 @@ type MockProjectService_RemoveManager_Call struct {
 //   - ctx context.Context
 //   - project string
 //   - person string
-func (_e *MockProjectService_Expecter) RemoveManager(ctx interface{}, project interface{}, person interface{}) *MockProjectService_RemoveManager_Call {
+func (_e *MockProjectService_Expecter) RemoveManager(ctx any, project any, person any) *MockProjectService_RemoveManager_Call {
 	return &MockProjectService_RemoveManager_Call{Call: _e.mock.On("RemoveManager", ctx, project, person)}
 }
 
@@ -3085,7 +3483,7 @@ type MockProjectService_SetBackground_Call struct {
 // SetBackground is a helper method to define mock.On call
 //   - ctx context.Context
 //   - in service.SetBackground
-func (_e *MockProjectService_Expecter) SetBackground(ctx interface{}, in interface{}) *MockProjectService_SetBackground_Call {
+func (_e *MockProjectService_Expecter) SetBackground(ctx any, in any) *MockProjectService_SetBackground_Call {
 	return &MockProjectService_SetBackground_Call{Call: _e.mock.On("SetBackground", ctx, in)}
 }
 
@@ -3153,7 +3551,7 @@ type MockProjectService_Update_Call struct {
 // Update is a helper method to define mock.On call
 //   - ctx context.Context
 //   - in service.UpdateProject
-func (_e *MockProjectService_Expecter) Update(ctx interface{}, in interface{}) *MockProjectService_Update_Call {
+func (_e *MockProjectService_Expecter) Update(ctx any, in any) *MockProjectService_Update_Call {
 	return &MockProjectService_Update_Call{Call: _e.mock.On("Update", ctx, in)}
 }
 
@@ -3191,10 +3589,19 @@ func NewMockstatusCoder(t interface {
 	mock.TestingT
 	Cleanup(func())
 }) *MockstatusCoder {
+	if helper, ok := t.(interface{ Helper() }); ok {
+		helper.Helper()
+	}
+
 	mock := &MockstatusCoder{}
 	mock.Mock.Test(t)
 
-	t.Cleanup(func() { mock.AssertExpectations(t) })
+	t.Cleanup(func() {
+		if helper, ok := t.(interface{ Helper() }); ok {
+			helper.Helper()
+		}
+		mock.AssertExpectations(t)
+	})
 
 	return mock
 }

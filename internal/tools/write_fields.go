@@ -11,7 +11,7 @@ import (
 type setCustomFieldsInput struct {
 	Card   string            `json:"card" jsonschema:"card ID, card URL, or title (or part of it); a match in the description alone is refused"`
 	Board  string            `json:"board,omitempty" jsonschema:"board to look on when card is a title (ID, URL or name)"`
-	Fields map[string]string `json:"fields" jsonschema:"field name (or \"Group / Field\" when the name is in several groups) to its new value; an empty value clears the field"`
+	Fields map[string]string `json:"fields" jsonschema:"field name (or \"Group / Field\" when the name is in several groups, or the id an ambiguity error gives) to its new value; an empty value clears the field"`
 }
 
 // customFieldsOut is a card's custom fields after a write.

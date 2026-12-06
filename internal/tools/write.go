@@ -20,6 +20,7 @@ func registerWriteTools(server *mcp.Server, deps Deps, zone string) {
 	registerAttachmentTools(server, deps.Attachments, deps.Uploads)
 	registerLabelTools(server, deps.Labels)
 	registerCustomFieldTools(server, deps.CustomFields)
+	registerFieldGroupTools(server, deps.FieldGroups)
 	registerBoardTools(server, deps.Boards)
 	registerProjectTools(server, deps.Projects, deps.PhotoSearch)
 	registerDescriptionTools(server, deps.Cards)

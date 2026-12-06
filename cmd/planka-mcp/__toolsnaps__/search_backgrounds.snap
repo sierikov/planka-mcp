@@ -1,0 +1,29 @@
+{
+  "_meta": {
+    "ui": {
+      "resourceUri": "ui://planka-mcp/backgrounds.html"
+    },
+    "ui/resourceUri": "ui://planka-mcp/backgrounds.html"
+  },
+  "annotations": {
+    "idempotentHint": false,
+    "openWorldHint": false,
+    "readOnlyHint": true
+  },
+  "description": "Use this before set_project_background, to show the user what a Planka project's background can be and let them pick. Returns the project's current background and Planka's gradients. Apps with MCP Apps (panel is true) show the gradients as swatches in a panel in the chat, each with a button that sends the user's pick to the chat. When panel is false or the user sees no panel, list the gradients by name and ask which one. Unsplash photos need an Unsplash access key, which this server lacks; set_project_background still takes a photo's image link the user gives. To set a gradient, call set_project_background with it. A \"Set the background of project … to …\" message sent from the background panel is the user's pick, made after seeing the options there: set that background without asking again.",
+  "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+      "project": {
+        "description": "project ID or name; list_boards shows them",
+        "type": "string"
+      }
+    },
+    "required": [
+      "project"
+    ],
+    "type": "object"
+  },
+  "name": "search_backgrounds",
+  "title": "Show project backgrounds"
+}

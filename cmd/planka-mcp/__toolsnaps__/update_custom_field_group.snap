@@ -1,0 +1,116 @@
+{
+  "annotations": {
+    "idempotentHint": true,
+    "openWorldHint": false,
+    "readOnlyHint": false
+  },
+  "description": "Use this to rename or move a group of custom fields in Planka, to rename, show or hide, or move its fields, and to add fields at its end. Fields you leave out stay as they are. A group made from a project group has that group's fields: change them on the project group (project), which changes them in every group made from it. get_board lists the board's and the project's groups, get_card a card's. Returns the group (id, name, on, from, fields).",
+  "inputSchema": {
+    "additionalProperties": false,
+    "properties": {
+      "add_fields": {
+        "description": "fields to add at the end of the group, in order",
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "description": "the field's name; it must differ from the group's other fields",
+              "type": "string"
+            },
+            "show_on_front_of_card": {
+              "description": "show the field's value on the front of the card (default false)",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "type": "object"
+        },
+        "type": [
+          "null",
+          "array"
+        ]
+      },
+      "after": {
+        "description": "move a board or card group right after this group there (exact name or ID)",
+        "type": "string"
+      },
+      "before": {
+        "description": "move a board or card group right before this group there (exact name or ID)",
+        "type": "string"
+      },
+      "board": {
+        "description": "board ID, URL or name, for a board group: every card of the board has its fields; with card, the board to look on for the card",
+        "type": "string"
+      },
+      "card": {
+        "description": "card ID, card URL, or title (or part of it), for one card's own group; a match in the description alone is refused",
+        "type": "string"
+      },
+      "fields": {
+        "description": "fields to rename, show or hide, or move, applied in order",
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "after": {
+              "description": "move the field right after this field of the group (exact name or ID)",
+              "type": "string"
+            },
+            "before": {
+              "description": "move the field right before this field of the group (exact name or ID)",
+              "type": "string"
+            },
+            "field": {
+              "description": "the field to change, by exact name or ID",
+              "type": "string"
+            },
+            "name": {
+              "description": "new name; it must differ from the group's other fields",
+              "type": [
+                "null",
+                "string"
+              ]
+            },
+            "show_on_front_of_card": {
+              "description": "show (true) or hide (false) the field's value on the front of the card",
+              "type": [
+                "null",
+                "boolean"
+              ]
+            }
+          },
+          "required": [
+            "field"
+          ],
+          "type": "object"
+        },
+        "type": [
+          "null",
+          "array"
+        ]
+      },
+      "group": {
+        "description": "the group to change, by exact name or ID",
+        "type": "string"
+      },
+      "name": {
+        "description": "new name; it must differ from the other groups there",
+        "type": [
+          "null",
+          "string"
+        ]
+      },
+      "project": {
+        "description": "project ID or name, for a project group: boards and cards of the project can have groups made from it",
+        "type": "string"
+      }
+    },
+    "required": [
+      "group"
+    ],
+    "type": "object"
+  },
+  "name": "update_custom_field_group",
+  "title": "Update custom field group"
+}

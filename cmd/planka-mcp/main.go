@@ -38,8 +38,9 @@ Flags (each overrides its environment variable):
 
 PLANKA_PUBLIC_URL is the address people open Planka at, for card links in
 results, when it differs from PLANKA_URL (default: PLANKA_URL).
-UNSPLASH_ACCESS_KEY lets set_project_background find Unsplash photos by words
-and take unsplash.com photo page links; image links work without it.
+UNSPLASH_ACCESS_KEY lets search_backgrounds show Unsplash photos for some words
+and set_project_background take unsplash.com photo page links; image links
+and gradients work without it.
 
 Credentials, stdio mode only:
   PLANKA_API_KEY                     your Planka API key
@@ -119,6 +120,7 @@ func newDeps(c *planka.Client, publicURL string, uploads bool, photos *unsplash.
 		Attachments:  service.NewAttachments(cards, c, uploads),
 		Labels:       service.NewLabels(cards, c),
 		CustomFields: service.NewCustomFields(cards, c),
+		FieldGroups:  service.NewFieldGroups(cards, c),
 		Boards:       service.NewBoards(cards, c, c),
 		Projects:     service.NewProjects(cards, c, photos),
 

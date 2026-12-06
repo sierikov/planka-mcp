@@ -70,6 +70,14 @@ type CustomFieldService interface {
 	Set(ctx context.Context, ref service.CardRef, values map[string]string) ([]service.CustomFieldGroup, error)
 }
 
+// FieldGroupService creates, changes and deletes groups of custom fields and
+// their fields.
+type FieldGroupService interface {
+	Create(ctx context.Context, in service.CreateFieldGroup) (*service.FieldGroupResult, error)
+	Update(ctx context.Context, in service.UpdateFieldGroup) (*service.FieldGroupResult, error)
+	Delete(ctx context.Context, in service.DeleteFieldGroup) (*service.DeletedFieldGroup, error)
+}
+
 // BoardService creates, renames and deletes boards, and manages their members.
 type BoardService interface {
 	Create(ctx context.Context, in service.CreateBoard) (*service.Board, error)
@@ -80,8 +88,8 @@ type BoardService interface {
 	RemoveMember(ctx context.Context, board, person string) (*service.Member, error)
 }
 
-// ProjectService creates, changes and deletes projects, and manages their
-// managers.
+// ProjectService creates, changes and deletes projects, shows and sets their
+// backgrounds, and manages their managers.
 type ProjectService interface {
 	Create(ctx context.Context, in service.CreateProject) (*service.ProjectResult, error)
 	Update(ctx context.Context, in service.UpdateProject) (*service.ProjectResult, error)
@@ -89,6 +97,7 @@ type ProjectService interface {
 	AddManager(ctx context.Context, project, person string) (*service.ProjectManager, error)
 	RemoveManager(ctx context.Context, project, person string) (*service.ProjectManager, error)
 	SetBackground(ctx context.Context, in service.SetBackground) (*service.Background, error)
+	Backgrounds(ctx context.Context, in service.FindBackgrounds) (*service.BackgroundChoices, error)
 }
 
 // Deps are the services the tools call. Every service is required.
@@ -101,6 +110,7 @@ type Deps struct {
 	Attachments  AttachmentService
 	Labels       LabelService
 	CustomFields CustomFieldService
+	FieldGroups  FieldGroupService
 	Boards       BoardService
 	Projects     ProjectService
 
@@ -113,8 +123,8 @@ type Deps struct {
 	// machine (stdio), so local files are the user's. Without it the tool
 	// attaches links only.
 	Uploads bool
-	// PhotoSearch offers set_project_background's search and photo page
-	// links: both need an Unsplash access key. Without it the tool takes
-	// image links only.
+	// PhotoSearch offers search_backgrounds' Unsplash photos and
+	// set_project_background's photo page links: both need an Unsplash
+	// access key. Without it only gradients and image links are offered.
 	PhotoSearch bool
 }

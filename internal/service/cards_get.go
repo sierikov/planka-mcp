@@ -139,14 +139,18 @@ type fieldCatalog struct {
 
 // fieldCatalog collects the custom fields of the card cr on the board snap.
 // The groups are the board's and the card's own: the board's first, each by
-// position, and the fields of each by position. A group made from a project's
-// base group takes its fields, and its name when it has none, from the base
-// group, which only the projects listing carries: it is read only when a group
-// or a value needs it. If that read fails, the catalog lacks those fields and
-// the error says so.
+// position, and the fields of each by position. The board response also
+// carries every other card's own groups, which are left out. A group made from
+// a project's base group takes its fields, and its name when it has none, from
+// the base group, which only the projects listing carries: it is read only
+// when a group or a value needs it. If that read fails, the catalog lacks
+// those fields and the error says so.
 func (c *Cards) fieldCatalog(ctx context.Context, cr *planka.CardResponse, snap *boardSnapshot) (*fieldCatalog, error) {
 	cat := &fieldCatalog{groups: map[string]planka.CustomFieldGroup{}, fields: map[string]planka.CustomField{}, baseNames: map[string]string{}}
 	for _, g := range slices.Concat(snap.resp.Included.CustomFieldGroups, cr.Included.CustomFieldGroups) {
+		if g.CardID != nil && *g.CardID != cr.Item.ID {
+			continue
+		}
 		cat.groups[g.ID] = g
 	}
 	for _, f := range slices.Concat(snap.resp.Included.CustomFields, cr.Included.CustomFields) {
@@ -218,6 +222,13 @@ func (cat *fieldCatalog) groupName(g planka.CustomFieldGroup) string {
 		name = cat.baseNames[*g.BaseCustomFieldGroupID]
 	}
 	return name
+}
+
+// slotID names a field of a group in a way no other field of the card shares:
+// the group's ID and the field's, as Planka's value path pairs them. A field
+// of a base group has the same ID in every group made from that base group.
+func slotID(s fieldSlot) string {
+	return s.group.ID + ":" + s.field.ID
 }
 
 // slotName names a field as "Group / Field", or by the field alone when its

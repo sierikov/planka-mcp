@@ -92,7 +92,7 @@
         },
         {
           "name": "UNSPLASH_ACCESS_KEY",
-          "description": "Optional Unsplash access key: lets set_project_background find a photo by words and take unsplash.com photo page links. Image links (images.unsplash.com) and gradients work without it.",
+          "description": "Optional Unsplash access key: lets search_backgrounds show Unsplash photos for some words and set_project_background take unsplash.com photo page links. Image links (images.unsplash.com) and gradients work without it.",
           "isRequired": false,
           "isSecret": true
         }
@@ -124,7 +124,7 @@
         },
         {
           "name": "UNSPLASH_ACCESS_KEY",
-          "description": "Optional Unsplash access key: lets set_project_background find a photo by words and take unsplash.com photo page links. Image links (images.unsplash.com) and gradients work without it.",
+          "description": "Optional Unsplash access key: lets search_backgrounds show Unsplash photos for some words and set_project_background take unsplash.com photo page links. Image links (images.unsplash.com) and gradients work without it.",
           "isRequired": false,
           "isSecret": true
         }

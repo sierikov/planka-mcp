@@ -46,13 +46,23 @@ type boardRefOut struct {
 }
 
 type boardOut struct {
-	ID      string          `json:"id"`
-	Name    string          `json:"name"`
-	Project string          `json:"project,omitempty"`
-	Labels  []boardLabelOut `json:"labels,omitempty"`
-	Members []string        `json:"members,omitempty"`
-	Lists   []listOut       `json:"lists,omitempty"`
-	Hint    string          `json:"hint,omitempty"`
+	ID                       string               `json:"id"`
+	Name                     string               `json:"name"`
+	Project                  string               `json:"project,omitempty"`
+	Labels                   []boardLabelOut      `json:"labels,omitempty"`
+	Members                  []string             `json:"members,omitempty"`
+	CustomFieldGroups        []boardFieldGroupOut `json:"custom_field_groups,omitempty"`
+	ProjectCustomFieldGroups []boardFieldGroupOut `json:"project_custom_field_groups,omitempty"`
+	Lists                    []listOut            `json:"lists,omitempty"`
+	Hint                     string               `json:"hint,omitempty"`
+}
+
+// boardFieldGroupOut is a group of custom fields of a board or of its project:
+// its name, the project group it is made from, and its fields' names.
+type boardFieldGroupOut struct {
+	Name   string   `json:"name"`
+	From   string   `json:"from,omitempty"`
+	Fields []string `json:"fields,omitempty"`
 }
 
 // boardLabelOut is one of a board's labels; an unnamed label has only a colour.
@@ -234,7 +244,18 @@ func toBoardOut(b *service.Board, perList func(service.List) int) boardOut {
 	for i, l := range b.Labels {
 		labels[i] = boardLabelOut{Name: l.Name, Color: l.Color}
 	}
-	return boardOut{ID: b.ID, Name: b.Name, Project: b.Project, Labels: labels, Members: b.Members, Lists: lists}
+	return boardOut{
+		ID: b.ID, Name: b.Name, Project: b.Project, Labels: labels, Members: b.Members, Lists: lists,
+		CustomFieldGroups: toBoardFieldGroups(b.FieldGroups), ProjectCustomFieldGroups: toBoardFieldGroups(b.ProjectFieldGroups),
+	}
+}
+
+func toBoardFieldGroups(groups []service.FieldGroupSummary) []boardFieldGroupOut {
+	out := make([]boardFieldGroupOut, 0, len(groups))
+	for _, g := range groups {
+		out = append(out, boardFieldGroupOut{Name: g.Name, From: g.From, Fields: g.Fields})
+	}
+	return out
 }
 
 func toCardOut(c *service.Card) cardOut {

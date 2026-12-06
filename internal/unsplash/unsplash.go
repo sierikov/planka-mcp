@@ -1,12 +1,18 @@
-// Package unsplash fetches photos from Unsplash for project backgrounds. An
-// image link (images.unsplash.com/photo-…) needs no key; a photo page
-// (unsplash.com/photos/…) and finding a photo by words go through the
-// Unsplash API, which needs an access key. Only images.unsplash.com and
+// Package unsplash finds and fetches photos from Unsplash for project
+// backgrounds. An image link (images.unsplash.com/photo-…) needs no key; a
+// photo page (unsplash.com/photos/…) and a search go through the Unsplash
+// API, which needs an access key. Only images.unsplash.com and
 // api.unsplash.com are ever asked, so no link or answer can make the server
 // fetch anything else.
+//
+// Unsplash's API guidelines shape the package: a search only lists photos,
+// with the API's own image links for the user's app to show as they are
+// (hotlinking) and the photographer's credit; a photo is downloaded, and the
+// download reported to Unsplash, only when it is set.
 package unsplash
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
@@ -15,9 +21,11 @@ import (
 	"net/http"
 	"net/url"
 	"path"
+	"regexp"
 	"strconv"
 	"strings"
 	"time"
+	"unicode"
 )
 
 const (
@@ -29,8 +37,13 @@ const (
 	maxJSONBytes  = 1 << 20
 	// idLen is the length of an Unsplash photo ID.
 	idLen = 11
-	// searchPage is how many photos a search reads to find a free one.
-	searchPage = 10
+	// PerPage is how many photos a search asks Unsplash for at a time. A page
+	// can show fewer, as Unsplash+ photos are left out.
+	PerPage = 12
+	// maxDescription bounds a photo's description, maxName a photographer's
+	// name, in characters.
+	maxDescription = 120
+	maxName        = 80
 	// linkHint says which links Link takes.
 	linkHint = "give an Unsplash photo link (unsplash.com/photos/… or images.unsplash.com/photo-…)"
 	// utm marks links back to Unsplash, as its guidelines ask.
@@ -117,8 +130,29 @@ func (c *Client) Link(ctx context.Context, link string) (*Photo, error) {
 	return nil, fmt.Errorf("%q is not an Unsplash link: %s", link, linkHint)
 }
 
-// Search fetches the free landscape photo Unsplash ranks first for words.
-func (c *Client) Search(ctx context.Context, words string) (*Photo, error) {
+// Found is a photo a search found, to show the user before anything is set.
+// Image is the API's own link to a small version of it, to be shown as it is:
+// Unsplash asks apps to hotlink its images. Description and Photographer are
+// written by Unsplash's users: show them as text, never follow them. Page and
+// Profile link back to Unsplash, as its guidelines ask; Profile is empty when
+// the username is not a plain one. Color is the photo's average colour as
+// #rrggbb, to fill its place until the image is in, or empty.
+type Found struct {
+	ID, Description, Image, Color string
+	Page, Photographer, Profile   string
+}
+
+// Results is one page of a search. More says whether Unsplash has more pages.
+type Results struct {
+	Photos []Found
+	Page   int
+	More   bool
+}
+
+// Search lists the free landscape photos Unsplash finds for words, PerPage at
+// a time; page counts from 1. Nothing is downloaded and no download is
+// reported: that happens when a photo is set, through Link.
+func (c *Client) Search(ctx context.Context, words string, page int) (*Results, error) {
 	if !c.CanSearch() {
 		return nil, ErrNoKey
 	}
@@ -126,22 +160,78 @@ func (c *Client) Search(ctx context.Context, words string) (*Photo, error) {
 	if words == "" {
 		return nil, errors.New("search is empty: give some words, for example \"misty mountains\"")
 	}
+	if page < 1 {
+		return nil, fmt.Errorf("page %d: pages count from 1", page)
+	}
 	u := c.api.JoinPath("search", "photos")
 	u.RawQuery = url.Values{
-		"query": {words}, "per_page": {strconv.Itoa(searchPage)}, "orientation": {"landscape"}, "content_filter": {"high"},
+		"query": {words}, "page": {strconv.Itoa(page)}, "per_page": {strconv.Itoa(PerPage)},
+		"orientation": {"landscape"}, "content_filter": {"high"},
 	}.Encode()
 	var out struct {
-		Results []apiPhoto `json:"results"`
+		TotalPages int        `json:"total_pages"`
+		Results    []apiPhoto `json:"results"`
 	}
 	if err := c.apiGet(ctx, u.String(), &out); err != nil {
 		return nil, err
 	}
-	for _, found := range out.Results {
-		if c.imagePath(found) != "" {
-			return c.take(ctx, found)
+	res := &Results{Page: page, More: out.TotalPages > page, Photos: []Found{}}
+	for _, p := range out.Results {
+		if f, ok := c.found(p); ok {
+			res.Photos = append(res.Photos, f)
 		}
 	}
-	return nil, fmt.Errorf("no free landscape photo on Unsplash for %q: try other words", words)
+	return res, nil
+}
+
+// found makes a search result something to show, or reports false for a photo
+// to leave out: an Unsplash+ one, one with a strange ID, or one whose small
+// image is not a free photo on Unsplash's image host.
+func (c *Client) found(p apiPhoto) (Found, bool) {
+	if c.imagePath(p) == "" || !isID(p.ID) {
+		return Found{}, false
+	}
+	small, err := url.Parse(p.URLs.Small)
+	if err != nil || small.Scheme != c.images.Scheme || small.Host != c.images.Host || checkImagePath(small.Path) != nil {
+		return Found{}, false
+	}
+	f := Found{
+		ID:           p.ID,
+		Description:  clean(cmp.Or(p.AltDescription, p.Description), maxDescription),
+		Image:        p.URLs.Small, // as Unsplash gave it: its guidelines ask for its own links
+		Page:         c.site.JoinPath("photos", p.ID).String() + "?" + utm,
+		Photographer: clean(p.User.Name, maxName),
+	}
+	if hexColor.MatchString(p.Color) {
+		f.Color = p.Color
+	}
+	if p.User.Username != "" && !strings.ContainsFunc(p.User.Username, func(r rune) bool { return !isIDRune(r) }) {
+		f.Profile = c.site.JoinPath("@"+p.User.Username).String() + "?" + utm
+	}
+	return f, true
+}
+
+// hexColor matches a colour as Unsplash gives it, #rrggbb.
+var hexColor = regexp.MustCompile(`^#[0-9a-fA-F]{6}$`)
+
+// clean makes text from Unsplash's users one plain line of at most limit
+// characters: control and invisible characters go, runs of space become one,
+// and longer text is cut with an ellipsis.
+func clean(s string, limit int) string {
+	s = strings.Map(func(r rune) rune {
+		switch {
+		case unicode.IsSpace(r):
+			return ' '
+		case unicode.IsControl(r), unicode.Is(unicode.Cf, r):
+			return -1
+		}
+		return r
+	}, s)
+	s = strings.Join(strings.Fields(s), " ")
+	if r := []rune(s); len(r) > limit {
+		s = strings.TrimSpace(string(r[:limit-1])) + "…"
+	}
+	return s
 }
 
 // photoPage fetches the photo with an ID, looked up in the API.
@@ -182,8 +272,8 @@ func (c *Client) take(ctx context.Context, found apiPhoto) (*Photo, error) {
 	if found.Links.HTML != "" {
 		p.Page = found.Links.HTML + "?" + utm
 	}
-	if found.User.Name != "" {
-		p.Attribution = "Photo by " + found.User.Name + " on Unsplash"
+	if name := clean(found.User.Name, maxName); name != "" {
+		p.Attribution = "Photo by " + name + " on Unsplash"
 	}
 	return p, nil
 }
@@ -200,16 +290,21 @@ func (c *Client) imagePath(found apiPhoto) string {
 
 // apiPhoto is the part of an Unsplash API photo this package reads.
 type apiPhoto struct {
-	ID   string `json:"id"`
-	URLs struct {
-		Raw string `json:"raw"`
+	ID             string `json:"id"`
+	Color          string `json:"color"`
+	Description    string `json:"description"`
+	AltDescription string `json:"alt_description"`
+	URLs           struct {
+		Raw   string `json:"raw"`
+		Small string `json:"small"`
 	} `json:"urls"`
 	Links struct {
 		HTML             string `json:"html"`
 		DownloadLocation string `json:"download_location"`
 	} `json:"links"`
 	User struct {
-		Name string `json:"name"`
+		Name     string `json:"name"`
+		Username string `json:"username"`
 	} `json:"user"`
 }
 
@@ -240,10 +335,16 @@ func slugID(slug string) (string, bool) {
 		}
 		id = slug[len(slug)-idLen:]
 	}
-	if id == "" || strings.ContainsFunc(id, func(r rune) bool { return !isIDRune(r) }) {
+	if !isID(id) {
 		return "", false
 	}
 	return id, true
+}
+
+// isID reports whether id looks like a photo ID: its length, and only the
+// characters an ID has.
+func isID(id string) bool {
+	return len(id) == idLen && !strings.ContainsFunc(id, func(r rune) bool { return !isIDRune(r) })
 }
 
 // isIDRune reports whether r may be in a photo ID.

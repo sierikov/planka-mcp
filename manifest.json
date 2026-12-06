@@ -130,6 +130,18 @@
       "description": "Set or clear a card's custom field values"
     },
     {
+      "name": "create_custom_field_group",
+      "description": "Add a group of custom fields to a project, a board or a card"
+    },
+    {
+      "name": "update_custom_field_group",
+      "description": "Rename or move a custom field group, and add, rename, show or move its fields"
+    },
+    {
+      "name": "delete_custom_field_group",
+      "description": "Delete a custom field group, or some of its fields"
+    },
+    {
       "name": "create_label",
       "description": "Add a label to a board"
     },
@@ -186,6 +198,10 @@
       "description": "Take away someone's right to manage a project"
     },
     {
+      "name": "search_backgrounds",
+      "description": "Show a project's background options to pick from: gradients and Unsplash photos"
+    },
+    {
       "name": "set_project_background",
       "description": "Set a project background: a gradient or an Unsplash photo"
     },
@@ -229,7 +245,7 @@
     "unsplash_access_key": {
       "type": "string",
       "title": "Unsplash access key",
-      "description": "Optional. An Unsplash access key (unsplash.com/developers) lets set_project_background find a photo by words and take unsplash.com photo page links. Image links (images.unsplash.com) and gradients work without it.",
+      "description": "Optional. An Unsplash access key (unsplash.com/developers) lets search_backgrounds show Unsplash photos for some words and set_project_background take unsplash.com photo page links. Image links (images.unsplash.com) and gradients work without it.",
       "required": false,
       "sensitive": true,
       "default": ""

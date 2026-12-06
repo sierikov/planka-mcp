@@ -89,7 +89,7 @@ func TestRunHTTPAttachesLinksOnly(t *testing.T) {
 	ctx, cancel := context.WithCancel(t.Context())
 	done := make(chan error, 1)
 	go func() { done <- runHTTP(ctx, Config{URL: "http://127.0.0.1:1", Transport: "http"}, ln) }()
-	t.Cleanup(func() { cancel(); <-done })
+	t.Cleanup(func() { cancel(); assert.ErrorIs(t, <-done, context.Canceled) })
 
 	httpClient := &http.Client{Transport: headerTransport{header: http.Header{"Authorization": {"Bearer k1"}}, next: http.DefaultTransport}}
 	client := mcp.NewClient(&mcp.Implementation{Name: "test", Version: "0"}, nil)

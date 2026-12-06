@@ -55,7 +55,11 @@ func (c *Catalog) ListBoards(ctx context.Context, query string) ([]ProjectBoards
 // GetBoard returns a board with its kanban lists and their cards. ref is a
 // board ID, a board URL or a board name; a non-empty list keeps only that list.
 func (c *Catalog) GetBoard(ctx context.Context, ref, list string) (*Board, error) {
-	br, err := c.resolveBoard(ctx, ref)
+	projects, err := c.projects.Projects(ctx)
+	if err != nil {
+		return nil, err
+	}
+	br, err := pickBoard(boardRefs(projects), ref)
 	if err != nil {
 		return nil, err
 	}
@@ -64,14 +68,18 @@ func (c *Catalog) GetBoard(ctx context.Context, ref, list string) (*Board, error
 		return nil, err
 	}
 	snap := newSnapshot(resp, br.Project)
-	if list == "" {
-		return snap.board(), nil
+	lists := snap.kanbanLists()
+	if list != "" {
+		l, err := snap.kanbanListByName(list)
+		if err != nil {
+			return nil, err
+		}
+		lists = []planka.List{l}
 	}
-	l, err := snap.kanbanListByName(list)
-	if err != nil {
-		return nil, err
-	}
-	return snap.boardOf([]planka.List{l}), nil
+	b := snap.boardOf(lists)
+	b.FieldGroups = fieldGroupSummaries(boardGroups(resp, projects))
+	b.ProjectFieldGroups = fieldGroupSummaries(projectGroups(projects, resp.Item.ProjectID))
+	return b, nil
 }
 
 // resolveBoard turns an ID, a URL or a name into a board. A name is matched
@@ -82,11 +90,16 @@ func (c *Catalog) resolveBoard(ctx context.Context, ref string) (BoardRef, error
 	if err != nil {
 		return BoardRef{}, err
 	}
+	return pickBoard(boardRefs(resp), ref)
+}
+
+// boardRefs is every board of the projects listing.
+func boardRefs(resp *planka.ProjectsResponse) []BoardRef {
 	var refs []BoardRef
 	for _, g := range groupBoards(resp) {
 		refs = append(refs, g.Boards...)
 	}
-	return pickBoard(refs, ref)
+	return refs
 }
 
 // pickBoard finds the board ref (an ID, a URL or a name) among refs.

@@ -4,7 +4,7 @@
     "openWorldHint": true,
     "readOnlyHint": false
   },
-  "description": "Use this to set a Planka project's background, which all its boards show: one of Planka's gradients, the photo an Unsplash link names, or none; give exactly one. A photo is uploaded to the project, and the ones it replaces stay in its image gallery. Only a project manager can. Returns the background; for a photo also its Unsplash page and, when known, the photographer's credit, to mention with it.",
+  "description": "Use this to set a Planka project's background, which all its boards show: one of Planka's gradients, the photo an Unsplash link names, or none; give exactly one. Show the user the gradients with search_backgrounds first, and set only what they picked there or gave you. A photo is uploaded to the project, and the ones it replaces stay in its image gallery. Only a project manager can. Returns the background; for a photo also its Unsplash page and, when known, the photographer's credit, to mention with it. A \"Set the background of project … to …\" message sent from the background panel is the user's pick, made after seeing the options there: set that background without asking again.",
   "inputSchema": {
     "additionalProperties": false,
     "properties": {

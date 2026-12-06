@@ -30,9 +30,9 @@ type Config struct {
 	Transport string
 	// Addr is the listen address in http mode.
 	Addr string
-	// UnsplashKey is an Unsplash access key. It lets set_project_background
-	// find a photo by words and take photo page links; image links work
-	// without it.
+	// UnsplashKey is an Unsplash access key. It lets search_backgrounds show
+	// Unsplash photos for some words and set_project_background take photo
+	// page links; image links and gradients work without it.
 	UnsplashKey string
 }
 

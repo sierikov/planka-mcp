@@ -74,7 +74,7 @@ func TestReadToolsAreReadOnly(t *testing.T) {
 		}
 	}
 	// Every other tool writes: TestWriteToolAnnotations covers those.
-	assert.ElementsMatch(t, []string{"list_boards", "get_board", "search_cards", "get_card", "list_comments"}, readOnlyNames)
+	assert.ElementsMatch(t, []string{"list_boards", "get_board", "search_cards", "get_card", "list_comments", "search_backgrounds"}, readOnlyNames)
 }
 
 // TestEveryToolNamesPlanka: the tool names are generic (get_card, search_cards), so the descriptions
@@ -130,6 +130,10 @@ func TestToolDescriptionsAndSchemas(t *testing.T) {
 		"update_label":      {"board", "label"},
 		"delete_label":      {"board", "label"},
 
+		"create_custom_field_group": nil,
+		"update_custom_field_group": {"group"},
+		"delete_custom_field_group": {"group"},
+
 		"create_board":        {"project", "name"},
 		"update_board":        {"board", "name"},
 		"delete_board":        {"board"},
@@ -143,6 +147,7 @@ func TestToolDescriptionsAndSchemas(t *testing.T) {
 		"add_project_manager":    {"project", "person"},
 		"remove_project_manager": {"project", "person"},
 		"set_project_background": {"project"},
+		"search_backgrounds":     {"project"},
 
 		"edit_description": {"card", "edits"},
 	}

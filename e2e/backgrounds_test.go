@@ -9,7 +9,10 @@ import (
 	"image/png"
 	"net/http"
 	"os"
+	"strings"
 	"testing"
+
+	"github.com/modelcontextprotocol/go-sdk/mcp"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -64,7 +67,7 @@ func TestProjectBackgroundGradient(t *testing.T) {
 	assert.True(t, isError, text)
 
 	text, isError = call(t, s, "set_project_background", map[string]any{"project": project, "search": "hills"})
-	assert.True(t, isError, "without UNSPLASH_ACCESS_KEY there is no search: %s", text)
+	assert.True(t, isError, "a photo is picked with search_backgrounds, never by words alone: %s", text)
 
 	text, isError = call(t, s, "set_project_background", map[string]any{"project": project, "unsplash": "https://unsplash.com/photos/green-hills-1Z2niiBPg5A"})
 	assert.True(t, isError, "without UNSPLASH_ACCESS_KEY a photo page is refused before Unsplash is asked: %s", text)
@@ -74,6 +77,79 @@ func TestProjectBackgroundGradient(t *testing.T) {
 	assert.Equal(t, "none", got.Background)
 	kind, _, _ = p.projectBackground(t, project)
 	assert.Empty(t, kind)
+}
+
+type backgroundChoices struct {
+	Project   string `json:"project"`
+	ProjectID string `json:"project_id"`
+	Current   struct {
+		Background string `json:"background"`
+		Gradient   string `json:"gradient"`
+		ImageID    string `json:"image_id"`
+	} `json:"current"`
+	Gradients []string `json:"gradients"`
+	Search    string   `json:"search"`
+	Page      int      `json:"page"`
+	More      bool     `json:"more"`
+	Photos    []struct {
+		N           int    `json:"n"`
+		Description string `json:"description"`
+		By          string `json:"by"`
+		Profile     string `json:"profile"`
+		Page        string `json:"page"`
+		Image       string `json:"image"`
+	} `json:"photos"`
+	Panel bool `json:"panel"`
+}
+
+// TestSearchBackgroundsWithoutAKey lists a project's current background and
+// the gradients, which need no Unsplash key; search is refused.
+func TestSearchBackgroundsWithoutAKey(t *testing.T) {
+	p := requirePlanka(t)
+	name := "e2e-bgshow-" + unique(t)
+	project := p.newProject(t, name)
+	s := connectStdio(t, env.key)
+
+	got := callInto[backgroundChoices](t, s, "search_backgrounds", map[string]any{"project": name})
+	assert.Equal(t, project, got.ProjectID)
+	assert.Equal(t, "none", got.Current.Background)
+	assert.Len(t, got.Gradients, 25)
+	assert.Contains(t, got.Gradients, "ocean-dive")
+	assert.Empty(t, got.Photos)
+	assert.False(t, got.Panel, "this client announces no MCP Apps")
+
+	callInto[backgroundResult](t, s, "set_project_background", map[string]any{"project": project, "gradient": "sun-scream"})
+	got = callInto[backgroundChoices](t, s, "search_backgrounds", map[string]any{"project": project})
+	assert.Equal(t, "gradient", got.Current.Background)
+	assert.Equal(t, "sun-scream", got.Current.Gradient)
+
+	text, isError := call(t, s, "search_backgrounds", map[string]any{"project": project, "search": "hills"})
+	assert.True(t, isError, "without UNSPLASH_ACCESS_KEY there is no search: %s", text)
+}
+
+// TestBackgroundPanelOverStdio reads the background panel the way an app
+// with MCP Apps does: the tool names it, and the page allows images from
+// Unsplash only.
+func TestBackgroundPanelOverStdio(t *testing.T) {
+	s := connectStdio(t, env.key)
+
+	tools, err := s.ListTools(t.Context(), nil)
+	require.NoError(t, err)
+	var uri string
+	for _, tool := range tools.Tools {
+		if tool.Name == "search_backgrounds" {
+			ui, _ := tool.Meta["ui"].(map[string]any)
+			uri, _ = ui["resourceUri"].(string)
+		}
+	}
+	require.Equal(t, "ui://planka-mcp/backgrounds.html", uri)
+
+	read, err := s.ReadResource(t.Context(), &mcp.ReadResourceParams{URI: uri})
+	require.NoError(t, err)
+	require.Len(t, read.Contents, 1)
+	assert.Equal(t, "text/html;profile=mcp-app", read.Contents[0].MIMEType)
+	assert.Contains(t, read.Contents[0].Text, "planka-backgrounds")
+	assert.Equal(t, map[string]any{"csp": map[string]any{"resourceDomains": []any{"https://images.unsplash.com"}}}, read.Contents[0].Meta["ui"])
 }
 
 // TestProjectBackgroundImageUpload uploads an image the way
@@ -118,9 +194,11 @@ func TestProjectBackgroundFromUnsplash(t *testing.T) {
 }
 
 // TestProjectBackgroundFromUnsplashAPI sets Unsplash photos from a photo page
-// link and from a search, which go through the Unsplash API. It runs only
-// with E2E_UNSPLASH=1 and UNSPLASH_ACCESS_KEY, which the server under test
-// then gets; it downloads about 1.4 MB from Unsplash.
+// link, and from a search the way the background panel does: search_backgrounds
+// lists photos, and the pick's page link is set. These go through the Unsplash
+// API (five requests of a demo key's 50 an hour). It runs only with
+// E2E_UNSPLASH=1 and UNSPLASH_ACCESS_KEY, which the server under test then
+// gets; it downloads about 1.4 MB from Unsplash.
 func TestProjectBackgroundFromUnsplashAPI(t *testing.T) {
 	key := os.Getenv("UNSPLASH_ACCESS_KEY")
 	if os.Getenv("E2E_UNSPLASH") == "" || key == "" {
@@ -138,8 +216,21 @@ func TestProjectBackgroundFromUnsplashAPI(t *testing.T) {
 	assert.Contains(t, page.Photo, "1Z2niiBPg5A")
 	assert.Regexp(t, `^Photo by .+ on Unsplash$`, page.Credit)
 
-	found := callInto[backgroundResult](t, s, "set_project_background", map[string]any{"project": project, "search": "misty mountains"})
+	choices := callInto[backgroundChoices](t, s, "search_backgrounds", map[string]any{"project": project, "search": "misty mountains"})
+	require.NotEmpty(t, choices.Photos, "Unsplash finds free landscape photos of misty mountains")
+	assert.True(t, choices.More)
+	for _, photo := range choices.Photos {
+		assert.True(t, strings.HasPrefix(photo.Image, "https://images.unsplash.com/photo-"), photo.Image)
+		assert.Contains(t, photo.Image, "ixid=", "the thumbnail is Unsplash's own link, kept whole")
+		assert.Regexp(t, `^https://unsplash\.com/photos/[A-Za-z0-9_-]{11}\?utm_source=planka-mcp&utm_medium=referral$`, photo.Page)
+		assert.NotEmpty(t, photo.By)
+		assert.Regexp(t, `^https://unsplash\.com/@[A-Za-z0-9_-]+\?utm_source=planka-mcp&utm_medium=referral$`, photo.Profile)
+	}
+	pick := choices.Photos[0]
+
+	found := callInto[backgroundResult](t, s, "set_project_background", map[string]any{"project": project, "unsplash": pick.Page})
 	assert.Equal(t, "image", found.Background)
+	assert.Equal(t, "Photo by "+pick.By+" on Unsplash", found.Credit)
 	assert.Contains(t, found.Photo, "unsplash.com/photos/")
 	assert.Regexp(t, `^Photo by .+ on Unsplash$`, found.Credit)
 	assert.NotEqual(t, page.ImageID, found.ImageID)
