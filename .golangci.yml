@@ -75,6 +75,31 @@ linters:
           deny:
             - pkg: github.com/sierikov/planka-mcp/internal/planka
               desc: tools talk to services, never to the API client (wiring tests excepted)
+        leaf:
+          files:
+            - "**/internal/atomicfile/**"
+            - "**/internal/config/**"
+            - "**/internal/agents/**"
+            - "**/internal/update/**"
+          deny:
+            - pkg: github.com/sierikov/planka-mcp/internal/planka
+              desc: leaf packages stay independent of the API client and MCP
+            - pkg: github.com/sierikov/planka-mcp/internal/service
+              desc: leaf packages stay independent of the API client and MCP
+            - pkg: github.com/sierikov/planka-mcp/internal/tools
+              desc: leaf packages stay independent of the API client and MCP
+            - pkg: github.com/modelcontextprotocol/go-sdk
+              desc: leaf packages stay independent of the API client and MCP
+        setup:
+          files:
+            - "**/internal/setup/**"
+          deny:
+            - pkg: github.com/sierikov/planka-mcp/internal/service
+              desc: setup signs in to Planka through the API client and never touches MCP
+            - pkg: github.com/sierikov/planka-mcp/internal/tools
+              desc: setup signs in to Planka through the API client and never touches MCP
+            - pkg: github.com/modelcontextprotocol/go-sdk
+              desc: setup signs in to Planka through the API client and never touches MCP
 
     revive:
       rules:

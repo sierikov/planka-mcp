@@ -8,6 +8,8 @@ import (
 	"net"
 	"net/url"
 	"strings"
+
+	"github.com/sierikov/planka-mcp/internal/config"
 )
 
 // Config is the server's runtime configuration.
@@ -42,8 +44,10 @@ const (
 	defaultAddr    = ":8080"
 )
 
-// loadConfig reads the configuration from the environment, which flags override.
-func loadConfig(args []string, getenv func(string) string) (Config, error) {
+// loadConfig reads the configuration from the environment, which flags override. In stdio mode
+// the settings file that planka-mcp setup saves fills in what neither sets (see applySaved);
+// saved reads that file. Http mode never calls it, so it behaves as if there were no file.
+func loadConfig(args []string, getenv func(string) string, saved func() (config.Config, error)) (Config, error) {
 	getenv = withoutPlaceholders(getenv)
 	cfg := Config{
 		URL:       getenv("PLANKA_URL"),
@@ -75,23 +79,75 @@ func loadConfig(args []string, getenv func(string) string) (Config, error) {
 	if fs.NArg() > 0 {
 		return Config{}, fmt.Errorf("unexpected argument %q (see planka-mcp help)", fs.Arg(0))
 	}
-
-	cfg.URL = strings.TrimSpace(cfg.URL)
-	if cfg.URL == "" {
-		return Config{}, errors.New("PLANKA_URL is required (or pass -url)")
+	if cfg.Transport == transportStdio {
+		if err := applySaved(&cfg, saved); err != nil {
+			return Config{}, err
+		}
 	}
-	if err := checkURL("PLANKA_URL", cfg.URL); err != nil {
-		return Config{}, err
-	}
-	if cfg.PublicURL == "" {
-		cfg.PublicURL = cfg.URL
-	} else if err := checkURL("PLANKA_PUBLIC_URL", cfg.PublicURL); err != nil {
+	if err := checkURLs(&cfg); err != nil {
 		return Config{}, err
 	}
 	if err := checkAuth(&cfg); err != nil {
 		return Config{}, err
 	}
 	return cfg, nil
+}
+
+// applySaved fills in, from the settings file, what the environment and flags leave unset. The
+// file is for the Planka at its URL, so it applies only while that URL is the one in use (or none
+// is set): a key or password saved for one Planka is never sent to another. Credentials go
+// together: when the environment sets any of PLANKA_API_KEY, PLANKA_USERNAME and PLANKA_PASSWORD,
+// none come from the file.
+func applySaved(cfg *Config, saved func() (config.Config, error)) error {
+	file, err := saved()
+	if err != nil {
+		return err
+	}
+	own := cfg.APIKey != "" || cfg.Username != "" || cfg.Password != ""
+	switch u := strings.TrimSpace(cfg.URL); {
+	case u == "":
+		cfg.URL = file.URL
+	case !sameURL(u, file.URL):
+		if !own && (file.APIKey != "" || file.Username != "") {
+			return fmt.Errorf("the settings planka-mcp setup saved are for %s, but PLANKA_URL (or -url) is %s: "+
+				"set PLANKA_API_KEY, or PLANKA_USERNAME and PLANKA_PASSWORD, for that address, or unset it", file.URL, u)
+		}
+		return nil
+	}
+	if cfg.PublicURL == "" {
+		cfg.PublicURL = strings.TrimSpace(file.PublicURL)
+	}
+	if cfg.UnsplashKey == "" {
+		cfg.UnsplashKey = strings.TrimSpace(file.UnsplashKey)
+	}
+	if !own {
+		cfg.APIKey, cfg.Username, cfg.Password = strings.TrimSpace(file.APIKey), strings.TrimSpace(file.Username), file.Password
+	}
+	return nil
+}
+
+// sameURL reports whether a and b name the same Planka, ignoring case and trailing slashes.
+func sameURL(a, b string) bool {
+	return strings.EqualFold(strings.TrimRight(a, "/"), strings.TrimRight(strings.TrimSpace(b), "/"))
+}
+
+// checkURLs requires PLANKA_URL and checks it and PLANKA_PUBLIC_URL, which defaults to it.
+func checkURLs(cfg *Config) error {
+	cfg.URL = strings.TrimSpace(cfg.URL)
+	if cfg.URL == "" {
+		if cfg.Transport == transportStdio {
+			return errors.New(`PLANKA_URL is required (or pass -url, or run "planka-mcp setup")`)
+		}
+		return errors.New("PLANKA_URL is required (or pass -url)")
+	}
+	if err := checkURL("PLANKA_URL", cfg.URL); err != nil {
+		return err
+	}
+	if cfg.PublicURL == "" {
+		cfg.PublicURL = cfg.URL
+		return nil
+	}
+	return checkURL("PLANKA_PUBLIC_URL", cfg.PublicURL)
 }
 
 // newFlags defines the command-line flags on cfg, whose fields hold the defaults.
@@ -144,7 +200,7 @@ func checkStdioAuth(cfg *Config) error {
 	case login && cfg.APIKey != "":
 		cfg.APIKey, cfg.APIKeyIgnored = "", true
 	case !login && cfg.APIKey == "":
-		return errors.New("stdio mode needs PLANKA_API_KEY, or PLANKA_USERNAME and PLANKA_PASSWORD")
+		return errors.New(`stdio mode needs PLANKA_API_KEY, or PLANKA_USERNAME and PLANKA_PASSWORD, or the settings "planka-mcp setup" saves`)
 	}
 	return nil
 }

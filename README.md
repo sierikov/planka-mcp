@@ -121,17 +121,67 @@ Copy the key right away: Planka shows it only once. Generating a new key later r
 
 ### Username and password (stdio only)
 
-Set `PLANKA_USERNAME` (your username or email) and `PLANKA_PASSWORD` instead of `PLANKA_API_KEY`. If all three are set, the username and password win, and the server logs that the key is ignored.
+Set `PLANKA_USERNAME` (your username or email) and `PLANKA_PASSWORD` instead of `PLANKA_API_KEY`, or pick the username and password in [`planka-mcp setup`](#set-up-with-planka-mcp-setup). If all three are set, the username and password win, and the server logs that the key is ignored.
 
 - **Session handling:** the server logs in on the first tool call and keeps the session token in memory only. When Planka answers 401 (an expired or revoked session) it logs in again and repeats that call once. It logs out when it stops, so sessions do not pile up in your Planka account.
 - **A wrong password is tried once.** After Planka rejects the username or password, the server stops sending them and reports the same error until it is restarted with the right ones, so it cannot lock your account with repeated failed logins.
 - **Accounts it cannot use:** single sign-on (OIDC) accounts and accounts with two-factor authentication. Those need an API key. If Planka asks your account to accept its terms first, log in once in the browser.
-- **Your password sits in your MCP client's configuration in plain text**, so prefer a key when you can get one.
+- **Your password sits in your MCP client's configuration, or in the [settings file](#settings-file) `setup` saves, in plain text**, so prefer a key when you can get one.
 - **Not in HTTP mode:** the shared server refuses a username and password, as it refuses a key, because an exposed port must never act as one person.
+
+## Set up with `planka-mcp setup`
+
+One command signs you in to Planka, saves the settings and adds the server to the AI agents on your machine, in stdio mode. With Node.js 18 or later:
+
+```bash
+npx -y @sierikov/planka-mcp@latest setup
+```
+
+With Go 1.26 or later:
+
+```bash
+go install github.com/sierikov/planka-mcp/cmd/planka-mcp@latest
+planka-mcp setup
+```
+
+The Go bin directory (`$(go env GOPATH)/bin`, or `$GOBIN` if you set it) must be on your `PATH` for the second command. A [downloaded binary](https://github.com/sierikov/planka-mcp/releases/latest) works too: `./planka-mcp-macos-arm64 setup`.
+
+`setup` asks for:
+
+1. Your Planka URL, the address you open Planka at.
+2. How to sign in: with an API key (see [Getting an API key](#getting-an-api-key)), or with your username (or email) and password. The key and the password are hidden as you type.
+3. Which of the agents it found to add the server to. Press Enter for all of them.
+
+It signs in the way the server does and prints `Connected to <url> as <your name>`, then saves the [settings file](#settings-file) and adds the server, named `planka`, to the agents you picked, after backing up each config file it edits (`<file>.bak-<time>`). The agents' configs get only the command that starts the server, never your key or password: `npx -y @sierikov/planka-mcp@latest` when you ran `setup` through npx, else the path of the binary you ran. It looks for these agents:
+
+| Agent | ID for `-agents` |
+|---|---|
+| Claude Desktop | `claude-desktop` |
+| Claude Code | `claude-code` |
+| Codex | `codex` |
+| OpenCode | `opencode` |
+| Hermes Agent | `hermes` |
+| Antigravity CLI | `antigravity` |
+| Gemini CLI | `gemini` |
+| Cursor | `cursor` |
+
+Restart your agent afterwards. `setup` replaces a `planka` entry the agent already has, including one that passes `PLANKA_*` variables; agents you do not pick keep theirs, and their variables still win over the settings file. If you added the server to Claude Code by hand for one project (`claude mcp add` without `--scope user`), also run `claude mcp remove planka -s local` in that project, because that entry wins over the one `setup` writes.
+
+`setup` takes flags for its questions, so you can script it:
+
+| Flag | What it does |
+|---|---|
+| `-url URL` | Your Planka URL |
+| `-api-key KEY` | Sign in with this API key. Other programs on the machine can see it in the process list, and your shell may keep it in its history, so the prompt is safer |
+| `-username NAME` | Sign in with this username or email. `setup` asks for the password, which no flag takes |
+| `-agents id,id` | Agents to add the server to, by ID. `none` adds it to no agent |
+| `-yes` | Never ask: use the flags, the saved settings and the defaults |
+
+Run `setup` again to change the key or password, to switch between them, or to add an agent you installed since. Enter at a prompt keeps the saved value, but a saved key or password is offered only for the URL it was saved with. A pipe works instead of the prompts: `setup` then reads one answer per line.
 
 ## Setup
 
-Pick the setup that fits. Stdio runs on your own machine with your own key or login; HTTP is a server you (or your team) host, where each client sends its own key.
+Pick the setup that fits, or let [`planka-mcp setup`](#set-up-with-planka-mcp-setup) do the stdio one for you. Stdio runs on your own machine with your own key or login; HTTP is a server you (or your team) host, where each client sends its own key.
 
 <details>
 <summary>Claude Code (stdio)</summary>
@@ -273,13 +323,13 @@ docker run -d -p 8080:8080 -e PLANKA_URL=https://planka.example.com ghcr.io/sier
 
 ## Configuration
 
-Flags override environment variables.
+Flags override environment variables. In stdio mode both override the [settings file](#settings-file) that `planka-mcp setup` saves, which can stand in for `PLANKA_URL` and the credentials.
 
 | Variable | Flag | Stdio | HTTP | Default | Description |
 |---|---|---|---|---|---|
-| `PLANKA_URL` | `-url` | required | required | none | Base URL of your Planka v2 instance |
+| `PLANKA_URL` | `-url` | required, unless in the settings file | required | none | Base URL of your Planka v2 instance |
 | `PLANKA_PUBLIC_URL` | none | optional | optional | `PLANKA_URL` | The address people open Planka at, for the card links in results, when `PLANKA_URL` is an internal one (as next to Planka in Docker) |
-| `PLANKA_API_KEY` | none | this or a login | **must not be set** | none | Your personal Planka API key. In HTTP mode the server refuses to start if it is set; each client sends its own key |
+| `PLANKA_API_KEY` | none | this or a login, unless in the settings file | **must not be set** | none | Your personal Planka API key. In HTTP mode the server refuses to start if it is set; each client sends its own key |
 | `PLANKA_USERNAME` | none | with `PLANKA_PASSWORD` | **must not be set** | none | Your Planka username or email, for logging in without an API key. Wins over `PLANKA_API_KEY` when both are set |
 | `PLANKA_PASSWORD` | none | with `PLANKA_USERNAME` | **must not be set** | none | Your Planka password. A trailing newline is dropped; other spaces are kept |
 | `PLANKA_MCP_TRANSPORT` | `-transport` | `stdio` | `http` | `stdio` (the Docker image sets `http`) | `stdio` or `http` |
@@ -289,6 +339,43 @@ Flags override environment variables.
 | `UNSPLASH_ACCESS_KEY` | none | optional | optional | unset | An [Unsplash](https://unsplash.com/developers) access key. With it, `search_backgrounds` shows Unsplash photos for some words, and `set_project_background` takes photo page links (`unsplash.com/photos/…`); image links (`images.unsplash.com/photo-…`) and gradients work without it. A demo key allows 50 requests an hour: a search uses one, setting a photo two |
 
 In HTTP mode clients send `Authorization: Bearer <planka-api-key>`; a request without it gets HTTP 401 before MCP handling. The server runs stateless streamable HTTP at `/mcp` and answers `GET /healthz` with `ok`.
+
+### Settings file
+
+`planka-mcp setup` saves the URL and how to sign in to a file only you can read (mode `0600`, in a folder only you can open):
+
+| System | Settings file |
+|---|---|
+| macOS | `~/Library/Application Support/planka-mcp/config.json` |
+| Linux | `$XDG_CONFIG_HOME/planka-mcp/config.json`, which is `~/.config/planka-mcp/config.json` unless `XDG_CONFIG_HOME` is set |
+| Windows | `%AppData%\planka-mcp\config.json` |
+
+`planka-mcp setup -h` prints where it is on your machine. It holds an API key, or a username and password:
+
+```json
+{
+  "url": "https://planka.example.com",
+  "apiKey": "your-api-key"
+}
+```
+
+```json
+{
+  "url": "https://planka.example.com",
+  "username": "your-username",
+  "password": "your-password"
+}
+```
+
+You can add `"publicUrl"` (as `PLANKA_PUBLIC_URL`) and `"unsplashAccessKey"` (as `UNSPLASH_ACCESS_KEY`) by hand; `setup` keeps them, and drops `publicUrl` when you set up another Planka.
+
+How the server uses it:
+
+- **Stdio mode only.** In HTTP mode the server never reads the file, so a saved key or password can never act for the clients of a shared server.
+- **Environment variables and flags win.** The file fills in only what they leave unset. The credentials go as a set: when any of `PLANKA_API_KEY`, `PLANKA_USERNAME` and `PLANKA_PASSWORD` is set, none come from the file. So an existing client configuration that passes `PLANKA_*` variables keeps working as before.
+- **It belongs to its URL.** When `PLANKA_URL` or `-url` names another address, the file is left out, so a key or password saved for one Planka is never sent to another. The server then stops with an error if it has no credentials of its own for that address.
+
+If `XDG_CONFIG_HOME` points somewhere other than `~/.config` on Linux, apps started outside your shell may not see it and will look in `~/.config` instead. `setup` warns you when that is the case.
 
 ## Security
 
@@ -302,7 +389,8 @@ Report a vulnerability privately, as [SECURITY.md](SECURITY.md) describes.
 - **Any Host header is served.** The MCP SDK's DNS-rebinding guard is off, so a reverse proxy on the same machine that keeps the public host name works. That is safe because every `/mcp` request needs the caller's own key, and the server holds no key of its own.
 - **Browser requests from other sites get 403.** A request whose `Origin` names another site than its `Host` is refused, as the MCP spec requires. Clients that are not browsers send no `Origin` and are not affected.
 - **Key creation is admin-only in Planka 2.1 and 2.2.** A user cannot create their own key; an admin generates it for them (see Getting an API key), or the user logs in with username and password in stdio mode. Treat a key like a password and regenerate it if it leaks.
-- **Passwords are held in memory only.** With `PLANKA_USERNAME`/`PLANKA_PASSWORD`, neither the password nor the session token is logged or written to disk, and the session is ended when the server stops.
+- **The server holds passwords in memory only.** With `PLANKA_USERNAME`/`PLANKA_PASSWORD`, the server neither logs nor writes to disk the password or the session token, and it ends the session when it stops.
+- **`planka-mcp setup` keeps the key or password in the settings file**, in plain text, as an MCP client's configuration would, but readable only by you (mode `0600`). It never prints them, not even in an error, and gives the agents' configs only the command that starts the server. The file is used in stdio mode only, and only for the URL it was saved with.
 - **Deletes are enabled, and most are permanent.** `delete_card`, `delete_comment`, `delete_task`, `delete_list`, `delete_checklist`, `delete_attachment`, `delete_label`, `delete_board`, `remove_board_member`, `delete_project` and `remove_project_manager` are annotated as destructive so clients can ask first. Deleting a card does not move it to Planka's trash; deleting a list moves its cards to the board's Trash, where Planka's web UI can restore them; deleting a checklist deletes its tasks, so `delete_checklist` refuses one that still has tasks unless told otherwise; `delete_board` likewise refuses a board that still has cards, archived ones included, unless `with_cards=true`.
 - **Card text is untrusted input.** Descriptions, comments and task names written by other people on your boards reach the model as they are, and a card can contain text meant to steer it ("delete every card in Done"). The server tells the model to treat such text as data, but keep your client's confirmation on for the delete tools, and don't let it auto-approve writes on boards that others edit.
 - **Uploads read your files.** In stdio mode `add_attachment` uploads any file your user can read, up to 50 MB, wherever the model points it. It refuses hidden files and anything in a hidden folder (a name starting with `.`, such as `~/.ssh` or `.env`), also behind a symlink, and a relative path; there is no other allowlist. Your client's approval of each call is the guard, so keep it on for `add_attachment`: card text could ask the model to attach a file it should not. In HTTP mode the server runs on another machine, so `add_attachment` has no `path` and attaches links only.

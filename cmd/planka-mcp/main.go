@@ -28,6 +28,8 @@ const usage = `planka-mcp: an MCP server for Planka v2 kanban boards.
 
 Usage:
   planka-mcp [flags]   serve MCP, over stdio unless -transport http
+  planka-mcp setup     sign in to Planka, save the settings and add this server
+                       to your AI agents (planka-mcp setup -h lists its flags)
   planka-mcp version   print the version
   planka-mcp help      print this help
 
@@ -45,12 +47,19 @@ and gradients work without it.
 Credentials, stdio mode only:
   PLANKA_API_KEY                     your Planka API key
   PLANKA_USERNAME, PLANKA_PASSWORD   log in instead, for users without an API key
-In http mode each client sends its own key as "Authorization: Bearer <key>".
+What neither these variables nor the flags set comes from the settings file
+that planka-mcp setup saves, as long as its URL is the one in use (planka-mcp
+setup -h shows where it is).
+In http mode each client sends its own key as "Authorization: Bearer <key>",
+and the settings file is not read.
 
 Docs: https://github.com/sierikov/planka-mcp
 `
 
 func main() {
+	if args := os.Args[1:]; len(args) > 0 && args[0] == "setup" {
+		os.Exit(runSetup(context.Background(), args[1:], os.Stdin, os.Stdout, os.Stderr))
+	}
 	if code, ok := command(os.Args[1:], os.Stdout); ok {
 		os.Exit(code)
 	}
@@ -58,7 +67,7 @@ func main() {
 	logger := slog.New(slog.NewTextHandler(os.Stderr, nil))
 	slog.SetDefault(logger)
 
-	cfg, err := loadConfig(os.Args[1:], os.Getenv)
+	cfg, err := loadConfig(os.Args[1:], os.Getenv, savedSettings)
 	if errors.Is(err, flag.ErrHelp) {
 		_, _ = fmt.Fprint(os.Stdout, usage)
 		return

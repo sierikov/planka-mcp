@@ -5,8 +5,6 @@ import (
 	"fmt"
 	"io"
 	"net/http"
-	"os"
-	"path/filepath"
 	"time"
 
 	"github.com/sierikov/planka-mcp/internal/update"
@@ -71,13 +69,9 @@ func pendingUpdate(checker *update.Checker) (latest string, method update.Method
 	if !ok || !update.Newer(latest, checker.Current) {
 		return "", "", false
 	}
-	exe, err := os.Executable()
+	_, method, err := detectInstall()
 	if err != nil {
 		return "", "", false
 	}
-	if exe, err = filepath.EvalSymlinks(exe); err != nil {
-		return "", "", false
-	}
-	home, _ := os.UserHomeDir() // without a home directory, GOBIN or GOPATH may still say
-	return latest, update.DetectMethod(exe, update.GoBin(os.Getenv, home)), true
+	return latest, method, true
 }

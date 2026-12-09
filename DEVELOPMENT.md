@@ -9,14 +9,20 @@ Go 1.26 (go.mod pins the patch release with its `toolchain` line), [golangci-lin
 ## Layout
 
 ```text
-cmd/planka-mcp        entry point, config, stdio and HTTP transports
+cmd/planka-mcp        entry point, config, stdio and HTTP transports, the setup command
 internal/planka       Planka HTTP client and wire types
 internal/service      name and card resolution, search, write rules
 internal/tools        MCP tool definitions, compact output, error text
+internal/setup        the planka-mcp setup flow: prompts, sign-in check, choice of agents
+internal/agents       adds the server to each AI agent's MCP configuration, with a backup
+internal/config       the settings file setup saves (planka-mcp/config.json)
+internal/atomicfile   atomic file replacement, through symlinks
 e2e                   end-to-end tests against a real Planka (build tag e2e)
 ```
 
-The layers are enforced with `depguard` in `.golangci.yml`: `internal/planka` and `internal/service` do not import the MCP SDK, and `internal/tools` does not import `internal/planka` outside tests.
+The layers are enforced with `depguard` in `.golangci.yml`: `internal/planka` and `internal/service` do not import the MCP SDK, and `internal/tools` does not import `internal/planka` outside tests. `internal/setup` signs in through `internal/planka` and imports neither the services, the tools nor the MCP SDK; `internal/agents`, `internal/config`, `internal/atomicfile` and `internal/update` import none of those layers.
+
+The tests of `internal/agents` and `internal/setup` work in temp directories with fake agents and a fake environment, so they never read or change the agent configurations, or the settings file, of the machine they run on.
 
 ## Make targets
 
@@ -51,7 +57,8 @@ The layers are enforced with `depguard` in `.golangci.yml`: `internal/planka` an
 - the custom field group tools: a project group with fields, a card's group made from it (a value set there, and a change to the project group's fields reaching the card), a board group renamed and its fields moved and deleted, and a project group in use deleted only with `with_values`;
 - a label name the board lacks is refused unless `create_labels` is set;
 - a task that links a card cannot be ticked or renamed, and shows the linked card's current title;
-- two users with different keys over HTTP.
+- two users with different keys over HTTP;
+- `planka-mcp setup` with a username and password typed in, then the server started without any `PLANKA_*` variable, reading what setup saved; with an API key given as flags; and with an account that has not accepted Planka's terms, or a wrong password. Each run gets a home directory of its own and `-agents none`, so it never touches the settings or the agents of the machine.
 
 CI runs them against Planka 2.1.1 and 2.2.1. To run them locally against another version, start it as its own stack next to the default one, then point `make e2e` at its port:
 

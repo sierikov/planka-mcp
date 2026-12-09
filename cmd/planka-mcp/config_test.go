@@ -93,7 +93,7 @@ func TestLoadConfig(t *testing.T) {
 	}
 	for name, tt := range tests {
 		t.Run(name, func(t *testing.T) {
-			got, err := loadConfig(tt.args, env(tt.env))
+			got, err := loadConfig(tt.args, env(tt.env), noSettings)
 			if tt.wantErr != "" {
 				require.Error(t, err)
 				assert.Contains(t, err.Error(), tt.wantErr)
@@ -137,22 +137,22 @@ func TestPlainHTTPWarning(t *testing.T) {
 func TestLoadConfigPublicURL(t *testing.T) {
 	cfg, err := loadConfig(nil, env(map[string]string{
 		"PLANKA_URL": "http://planka:1337", "PLANKA_PUBLIC_URL": " https://planka.example.com ", "PLANKA_API_KEY": "k",
-	}))
+	}), noSettings)
 	require.NoError(t, err)
 	assert.Equal(t, "https://planka.example.com", cfg.PublicURL)
 
-	_, err = loadConfig(nil, env(map[string]string{"PLANKA_URL": "http://p", "PLANKA_PUBLIC_URL": "planka.example.com", "PLANKA_API_KEY": "k"}))
+	_, err = loadConfig(nil, env(map[string]string{"PLANKA_URL": "http://p", "PLANKA_PUBLIC_URL": "planka.example.com", "PLANKA_API_KEY": "k"}), noSettings)
 	require.Error(t, err)
 	assert.Contains(t, err.Error(), `PLANKA_PUBLIC_URL "planka.example.com" is not an http(s) URL`)
 }
 
 // TestLoadConfigUnsplashKey: the key is optional and trimmed.
 func TestLoadConfigUnsplashKey(t *testing.T) {
-	cfg, err := loadConfig(nil, env(map[string]string{"PLANKA_URL": "http://p", "PLANKA_API_KEY": "k", "UNSPLASH_ACCESS_KEY": " abc \n"}))
+	cfg, err := loadConfig(nil, env(map[string]string{"PLANKA_URL": "http://p", "PLANKA_API_KEY": "k", "UNSPLASH_ACCESS_KEY": " abc \n"}), noSettings)
 	require.NoError(t, err)
 	assert.Equal(t, "abc", cfg.UnsplashKey)
 
-	cfg, err = loadConfig(nil, env(map[string]string{"PLANKA_URL": "http://p", "PLANKA_API_KEY": "k"}))
+	cfg, err = loadConfig(nil, env(map[string]string{"PLANKA_URL": "http://p", "PLANKA_API_KEY": "k"}), noSettings)
 	require.NoError(t, err)
 	assert.Empty(t, cfg.UnsplashKey)
 }
@@ -160,7 +160,7 @@ func TestLoadConfigUnsplashKey(t *testing.T) {
 func TestLoadConfigChecksTheURL(t *testing.T) {
 	for _, bad := range []string{"planka.example.com", "ftp://planka.example.com", "https://", "http:///boards"} {
 		t.Run(bad, func(t *testing.T) {
-			_, err := loadConfig(nil, env(map[string]string{"PLANKA_URL": bad, "PLANKA_API_KEY": "k"}))
+			_, err := loadConfig(nil, env(map[string]string{"PLANKA_URL": bad, "PLANKA_API_KEY": "k"}), noSettings)
 			require.Error(t, err)
 			assert.Contains(t, err.Error(), "is not an http(s) URL: use the address you open Planka at")
 		})
@@ -170,10 +170,10 @@ func TestLoadConfigChecksTheURL(t *testing.T) {
 func TestLoadConfigHelpAndExtraArguments(t *testing.T) {
 	ok := env(map[string]string{"PLANKA_URL": "http://p", "PLANKA_API_KEY": "k"})
 
-	_, err := loadConfig([]string{"-url", "http://p", "-h"}, ok)
+	_, err := loadConfig([]string{"-url", "http://p", "-h"}, ok, noSettings)
 	require.ErrorIs(t, err, flag.ErrHelp, "main prints the usage for it")
 
-	_, err = loadConfig([]string{"serve"}, ok)
+	_, err = loadConfig([]string{"serve"}, ok, noSettings)
 	require.EqualError(t, err, `unexpected argument "serve" (see planka-mcp help)`)
 }
 
