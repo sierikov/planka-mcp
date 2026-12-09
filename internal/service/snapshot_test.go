@@ -94,7 +94,7 @@ func TestSnapshotListByNameArchive(t *testing.T) {
 	require.ErrorAs(t, err, &unk)
 	assert.Equal(t, []string{"Open", "In progress", "Ready for release", "Done", "Dropped"}, unk.Valid)
 	assert.Equal(t,
-		`no list "Doing" on board "Planka MCP"; lists: Open, In progress, Ready for release, Done, Dropped`,
+		`no list "Doing" on board "Planka MCP"; valid lists: Open, In progress, Ready for release, Done, Dropped`,
 		err.Error())
 }
 

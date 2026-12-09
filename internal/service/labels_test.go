@@ -149,7 +149,7 @@ func TestUpdateLabelRefusesBeforeWriting(t *testing.T) {
 		"empty name":    {UpdateLabel{Board: "B1", Label: "bug", Name: new(" ")}, false, "label name is empty"},
 		"unknown color": {UpdateLabel{Board: "B1", Label: "bug", Color: new("red")}, false, `unknown label color "red"; colors: muddy-grey`},
 		"no board":      {UpdateLabel{Label: "bug", Color: new("berry-red")}, false, "board is empty"},
-		"unknown label": {UpdateLabel{Board: "B1", Label: "bu", Color: new("berry-red")}, true, `no label "bu" on board "B1"; labels: bug, ui`},
+		"unknown label": {UpdateLabel{Board: "B1", Label: "bu", Color: new("berry-red")}, true, `no label "bu" on board "B1"; valid labels: bug, ui`},
 		"name taken":    {UpdateLabel{Board: "B1", Label: "bug", Name: new("UI")}, true, `already has a label "ui"`},
 	} {
 		t.Run(name, func(t *testing.T) {

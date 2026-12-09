@@ -121,7 +121,7 @@ func TestResolveBoard(t *testing.T) {
 		{name: "unique prefix", ref: "spr", want: BoardRef{ID: "3", Name: "Sprint", Project: "Work"}},
 		{name: "numeric id", ref: "3", want: BoardRef{ID: "3", Name: "Sprint", Project: "Work"}},
 		{name: "unknown id in url", ref: "https://x/boards/99", wantErr: "not found"},
-		{name: "unknown name", ref: "Nope", wantErr: `no board "Nope"; boards: Personal / Inbox, Work / Inbox, Work / Sprint`},
+		{name: "unknown name", ref: "Nope", wantErr: `no board "Nope"; valid boards: Personal / Inbox, Work / Inbox, Work / Sprint`},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {

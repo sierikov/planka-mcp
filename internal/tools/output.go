@@ -373,18 +373,13 @@ type statusCoder interface {
 	StatusCode() int
 }
 
-// errorText renders err for the model. A typed error found inside err gets its
-// hint-rich text; the context err wraps it in (such as "card 5 was created,
-// but: ") is kept, because it says what a failed write had already done. The
-// service's ambiguity and no-match errors already read that way.
+// errorText renders err for the model. The service's own errors already read
+// that way, with the context they are wrapped in (such as "card 5 was created,
+// but: "), which says what a failed write had already done; a missing item and
+// Planka's refusals get a hint.
 func errorText(err error) string {
-	var (
-		unknown *service.UnknownNameError
-		status  statusCoder
-	)
+	var status statusCoder
 	switch {
-	case errors.As(err, &unknown):
-		return inContext(err, unknown, unknownNameText(unknown))
 	case errors.Is(err, service.ErrNotFound):
 		return err.Error() + ": check the ID, or whether your Planka user can see it"
 	case errors.As(err, &status):
@@ -409,35 +404,6 @@ func statusHint(code int) string {
 		return "Planka refused (403): you lack rights on this board, or Planka does not allow this change"
 	}
 	return ""
-}
-
-// inContext puts text, the rendering of inner, in the place of inner's own
-// message in err's, so whatever err adds around inner survives.
-func inContext(err, inner error, text string) string {
-	full := err.Error()
-	if full == inner.Error() {
-		return text
-	}
-	if prefix, ok := strings.CutSuffix(full, inner.Error()); ok {
-		return prefix + text
-	}
-	return full + "; " + text
-}
-
-func unknownNameText(e *service.UnknownNameError) string {
-	text := fmt.Sprintf("no %s %q", e.Kind, e.Name)
-	if e.Scope != "" {
-		text += " on " + e.Scope
-	}
-	valid := "(none)"
-	if len(e.Valid) > 0 {
-		valid = strings.Join(e.Valid, ", ")
-	}
-	text = fmt.Sprintf("%s; valid %ss: %s", text, e.Kind, valid)
-	if e.Hint != "" {
-		text += "; " + e.Hint
-	}
-	return text
 }
 
 func toCustomFieldGroups(groups []service.CustomFieldGroup) []customFieldGroupOut {

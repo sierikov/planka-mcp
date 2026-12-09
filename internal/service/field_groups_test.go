@@ -127,7 +127,7 @@ func TestCreateFieldGroupRefuses(t *testing.T) {
 		{
 			name: "unknown project group", in: CreateFieldGroup{Where: onB1, From: "Nope"},
 			reads: func(f *groupsFixture) { f.boardRead(groupProjects(), writeBoard()) },
-			want:  `no project group "Nope" on project "Work"; project groups: Context; make one with create_custom_field_group project="Work"`,
+			want:  `no project group "Nope" on project "Work"; valid project groups: Context; make one with create_custom_field_group project="Work"`,
 		},
 		{
 			name: "a project group from another", in: CreateFieldGroup{Where: GroupPlace{Project: "Work"}, From: "Context"},
@@ -229,7 +229,7 @@ func TestUpdateFieldGroupRefuses(t *testing.T) {
 		{
 			name: "an unknown field", in: UpdateFieldGroup{Where: onB1, Group: "Interview", Fields: []FieldChange{{Field: "When", Name: new("X")}}},
 			reads: func(f *groupsFixture) { f.boardRead(synthProjects(), fieldBoard()) },
-			want:  `no custom field "When" on group "Interview" on board "B1"; custom fields: Date, Stage`,
+			want:  `no custom field "When" on group "Interview" on board "B1"; valid custom fields: Date, Stage`,
 		},
 		{
 			name: "a project group's name on a board", in: UpdateFieldGroup{Where: onB1, Group: "Context", Name: new("X")},

@@ -124,7 +124,7 @@ func TestCreateListRefusesBeforeWriting(t *testing.T) {
 		"unknown color":     {CreateList{Board: "B1", Name: "X", Color: "green"}, `unknown list color "green"; colors: berry-red, pumpkin-orange`},
 		"after and before":  {CreateList{Board: "B1", Name: "X", Place: ListPlace{After: "Todo", Before: "Doing"}}, "give after or before, not both"},
 		"duplicate name":    {CreateList{Board: "B1", Name: "doing"}, `board "B1" already has a list "Doing" (id b1-doing): pick another name`},
-		"unknown neighbour": {CreateList{Board: "B1", Name: "X", Place: ListPlace{After: "Nope"}}, `no list "Nope" on board "B1"; lists: Todo, Doing`},
+		"unknown neighbour": {CreateList{Board: "B1", Name: "X", Place: ListPlace{After: "Nope"}}, `no list "Nope" on board "B1"; valid lists: Todo, Doing`},
 		"prefix neighbour":  {CreateList{Board: "B1", Name: "X", Place: ListPlace{After: "Do"}}, `no list "Do" on board "B1"`},
 	} {
 		t.Run(name, func(t *testing.T) {

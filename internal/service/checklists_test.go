@@ -93,7 +93,7 @@ func TestChecklistWritesRefuseBeforeWriting(t *testing.T) {
 		"unknown neighbour": {func(s *Tasks) error {
 			_, err := s.CreateChecklist(t.Context(), CreateChecklist{Card: alphaRef, Name: "X", Place: ListPlace{After: "Ste"}})
 			return err
-		}, `no checklist "Ste" on card "Alpha"; checklists: Steps, Later`},
+		}, `no checklist "Ste" on card "Alpha"; valid checklists: Steps, Later`},
 		"nothing to change": {func(s *Tasks) error {
 			_, err := s.UpdateChecklist(t.Context(), UpdateChecklist{Card: alphaRef, Checklist: "Steps"})
 			return err

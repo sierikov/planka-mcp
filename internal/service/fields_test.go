@@ -196,7 +196,7 @@ func TestSetCustomFieldsRefusesBeforeWriting(t *testing.T) {
 		"empty":     {map[string]string{}, false, "fields is empty"},
 		"too long":  {map[string]string{"Stage": strings.Repeat("x", 513)}, false, `the value of "Stage" is longer than 512`},
 		"ambiguous": {map[string]string{"date": "1"}, true, `"date" matches several custom fields: Interview / Date (id gi:fi-date); Offer / Date (id go:fo-date); retry with the id`},
-		"unknown":   {map[string]string{"Dat": "1"}, true, `no custom field "Dat" on card "Alpha"; custom fields: Interview / Date, Interview / Stage, Offer / Date, Notes / Contact`},
+		"unknown":   {map[string]string{"Dat": "1"}, true, `no custom field "Dat" on card "Alpha"; valid custom fields: Interview / Date, Interview / Stage, Offer / Date, Notes / Contact`},
 		"twice":     {map[string]string{"Stage": "1", "Interview / Stage": "2"}, true, `name the same field`},
 		"hint":      {map[string]string{"Servers affected": "1"}, true, `add that group to the card in Planka first`},
 	} {

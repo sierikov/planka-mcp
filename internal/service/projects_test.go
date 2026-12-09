@@ -276,7 +276,7 @@ func TestRemoveProjectManagerRefuses(t *testing.T) {
 		want            string
 	}{
 		"private":     {"Home", "me", nil, `project "Home" is private`},
-		"not manager": {"Work", "bob", nil, `no manager "bob" on project "Work"; managers: Alice, Me Myself`},
+		"not manager": {"Work", "bob", nil, `no manager "bob" on project "Work"; valid managers: Alice, Me Myself`},
 		"last": {"Empty", "me", func(f *projectsFixture) {
 			f.planka.EXPECT().Me(mock.Anything).Return(&planka.User{ID: "u-me", Name: "Me Myself"}, nil).Once()
 		}, `Me Myself is the last manager of project "Empty": add another manager first`},

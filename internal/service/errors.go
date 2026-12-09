@@ -56,7 +56,8 @@ func (e *DescriptionMatchError) Error() string {
 }
 
 // UnknownNameError reports a name that matches nothing; Valid lists the names
-// that would have worked, so the caller can correct itself.
+// that would have worked, so the caller can correct itself. Its text is what
+// the model reads.
 type UnknownNameError struct {
 	Kind, Name, Scope string
 	Valid             []string
@@ -74,7 +75,7 @@ func (e *UnknownNameError) Error() string {
 	if len(e.Valid) > 0 {
 		valid = strings.Join(e.Valid, ", ")
 	}
-	fmt.Fprintf(&b, "; %ss: %s", e.Kind, valid)
+	fmt.Fprintf(&b, "; valid %ss: %s", e.Kind, valid)
 	if e.Hint != "" {
 		b.WriteString("; " + e.Hint)
 	}

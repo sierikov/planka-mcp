@@ -103,7 +103,7 @@ func TestErrorStrings(t *testing.T) {
 		Valid: []string{"Open", "In progress", "Ready for release", "Done", "Dropped"},
 	}
 	assert.Equal(t,
-		`no list "Doing" on board "Planka MCP"; lists: Open, In progress, Ready for release, Done, Dropped`,
+		`no list "Doing" on board "Planka MCP"; valid lists: Open, In progress, Ready for release, Done, Dropped`,
 		unk.Error())
 
 	amb := &AmbiguousError{Kind: "board", Query: "Inbox", Candidates: []Candidate{
