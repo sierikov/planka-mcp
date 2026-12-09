@@ -4,7 +4,7 @@
     "openWorldHint": false,
     "readOnlyHint": false
   },
-  "description": "Use this to tick, untick, rename, reorder or assign tasks on a Planka card, or move them to another checklist of the same card, several in one call (give card to move, reorder or assign). A task that links a card can only be moved or reordered: Planka ticks it when that card moves to a closed list such as Done. Returns the changed tasks, with their checklist when card is given.",
+  "description": "Use this to tick, untick, rename, reorder or assign tasks on a Planka card, or move them to another checklist of the same card, several in one call. A task that links a card can only be moved or reordered: Planka ticks it when that card moves to a closed list such as Done. Returns the changed tasks with their checklists.",
   "inputSchema": {
     "additionalProperties": false,
     "properties": {
@@ -13,7 +13,7 @@
         "type": "string"
       },
       "card": {
-        "description": "the card the tasks are on (ID, URL or title); needed to move, reorder or assign tasks",
+        "description": "the card the tasks are on: card ID, card URL, or title (or part of it)",
         "type": "string"
       },
       "items": {
@@ -79,6 +79,7 @@
       }
     },
     "required": [
+      "card",
       "items"
     ],
     "type": "object"

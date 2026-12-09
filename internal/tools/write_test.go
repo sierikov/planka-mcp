@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"testing"
-	"time"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/stretchr/testify/assert"
@@ -223,24 +222,21 @@ func TestWriteErrorsAreToolResults(t *testing.T) {
 
 func TestAddCommentOutput(t *testing.T) {
 	comments := NewMockCommentService(t)
-	comments.EXPECT().Add(mock.Anything, service.CardRef{Ref: "readme", Board: "B"}, "started").Return(&service.Comment{
-		ID: "m1", Author: "Ann", Text: "started", Created: time.Date(2026, 10, 17, 9, 5, 0, 0, time.Local),
-	}, nil)
+	comments.EXPECT().Add(mock.Anything, service.CardRef{Ref: "readme", Board: "B"}, "started").
+		Return(&service.AddedComment{ID: "m1", Card: "Write README"}, nil)
 
 	res := call(t, connect(t, Deps{Comments: comments}), "add_comment", map[string]any{"card": "readme", "board": "B", "text": "started"})
 	assert.False(t, res.IsError, resultText(t, res))
-	assert.JSONEq(t, `{"id":"m1","author":"Ann","date":"2026-10-17 09:05","text":"started"}`, resultText(t, res))
+	assert.JSONEq(t, `{"id":"m1","card":"Write README"}`, resultText(t, res))
 }
 
-func TestUpdateCommentOutputHasNoAuthor(t *testing.T) {
+func TestUpdateCommentOutputIsTheID(t *testing.T) {
 	comments := NewMockCommentService(t)
-	comments.EXPECT().Update(mock.Anything, "m1", "edited").Return(&service.Comment{
-		ID: "m1", Text: "edited", Created: time.Date(2026, 10, 17, 0, 0, 0, 0, time.Local),
-	}, nil)
+	comments.EXPECT().Update(mock.Anything, "m1", "edited").Return(nil)
 
 	res := call(t, connect(t, Deps{Comments: comments}), "update_comment", map[string]any{"comment_id": "m1", "text": "edited"})
 	assert.False(t, res.IsError, resultText(t, res))
-	assert.JSONEq(t, `{"id":"m1","date":"2026-10-17","text":"edited"}`, resultText(t, res))
+	assert.JSONEq(t, `{"id":"m1"}`, resultText(t, res))
 }
 
 func TestDeleteCommentAndTaskOutput(t *testing.T) {
@@ -254,9 +250,9 @@ func TestDeleteCommentAndTaskOutput(t *testing.T) {
 	assert.False(t, res.IsError, resultText(t, res))
 	assert.JSONEq(t, `{"deleted":"m1"}`, resultText(t, res))
 
-	res = call(t, session, "delete_task", map[string]any{"task_id": "t1"})
+	res = call(t, session, "delete_task", map[string]any{"task_ids": []string{"t1"}})
 	assert.False(t, res.IsError, resultText(t, res))
-	assert.JSONEq(t, `{"deleted":"t1"}`, resultText(t, res))
+	assert.JSONEq(t, `{"deleted":["t1"]}`, resultText(t, res))
 }
 
 func TestAddTasksOutput(t *testing.T) {
@@ -293,7 +289,7 @@ func TestAddTasksRejectsEmptyItems(t *testing.T) {
 
 func TestUpdateTasksOutput(t *testing.T) {
 	tasks := NewMockTaskService(t)
-	tasks.EXPECT().Update(mock.Anything, service.CardRef{}, []service.TaskUpdate{
+	tasks.EXPECT().Update(mock.Anything, service.CardRef{Ref: "c1"}, []service.TaskUpdate{
 		{ID: "t1", Completed: new(true)},
 		{ID: "t2", Name: new("renamed")},
 	}).Return([]service.Task{
@@ -302,7 +298,7 @@ func TestUpdateTasksOutput(t *testing.T) {
 	}, nil)
 
 	res := call(t, connect(t, Deps{Tasks: tasks}), "update_tasks", map[string]any{
-		"items": []map[string]any{{"task_id": "t1", "completed": true}, {"task_id": "t2", "name": "renamed"}},
+		"card": "c1", "items": []map[string]any{{"task_id": "t1", "completed": true}, {"task_id": "t2", "name": "renamed"}},
 	})
 	assert.False(t, res.IsError, resultText(t, res))
 	assert.JSONEq(t, `[{"id":"t1","name":"one","done":true},{"id":"t2","name":"renamed"}]`, resultText(t, res))

@@ -185,17 +185,11 @@ func TestToolOutputSizes(t *testing.T) {
 			tasks.EXPECT().Add(mock.Anything, mock.Anything, mock.Anything, mock.Anything).Return(sizeTaskList(100, 40), nil)
 			return Deps{Tasks: tasks}
 		}, askedAnswerChars, 0},
-		{"update_tasks 50 tasks", "update_tasks", map[string]any{"items": []map[string]any{{"task_id": "t", "completed": true}}}, func(t *testing.T) Deps {
+		{"update_tasks 50 tasks", "update_tasks", map[string]any{"card": "c", "items": []map[string]any{{"task_id": "t", "completed": true}}}, func(t *testing.T) Deps {
 			t.Helper()
 			tasks := NewMockTaskService(t)
 			tasks.EXPECT().Update(mock.Anything, mock.Anything, mock.Anything).Return(sizeTaskList(50, 0).Tasks, nil)
 			return Deps{Tasks: tasks}
-		}, defaultAnswerChars, 0},
-		{"add_comment 4k", "add_comment", map[string]any{"card": "c", "text": "x"}, func(t *testing.T) Deps {
-			t.Helper()
-			comments := NewMockCommentService(t)
-			comments.EXPECT().Add(mock.Anything, mock.Anything, mock.Anything).Return(&sizeComments(1, 4000)[0], nil)
-			return Deps{Comments: comments}
 		}, defaultAnswerChars, 0},
 		{"update_card", "update_card", map[string]any{"card": "c", "title": "x"}, func(t *testing.T) Deps {
 			t.Helper()

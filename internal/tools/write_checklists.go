@@ -14,7 +14,7 @@ import (
 )
 
 type addCommentInput struct {
-	Card  string `json:"card" jsonschema:"card ID, card URL, or title (or part of it); a match in the description alone is refused"`
+	Card  string `json:"card" jsonschema:"card ID, card URL, or title (or part of it)"`
 	Board string `json:"board,omitempty" jsonschema:"board to look on when card is a title (ID, URL or name)"`
 	Text  string `json:"text" jsonschema:"comment text (markdown)"`
 }
@@ -30,11 +30,11 @@ type deleteCommentInput struct {
 
 type newTaskInput struct {
 	Name string `json:"name,omitempty" jsonschema:"task text; give either name or link"`
-	Link string `json:"link,omitempty" jsonschema:"card ID, URL or title to link as the task, instead of a name; a match in the description alone is refused"`
+	Link string `json:"link,omitempty" jsonschema:"card ID, URL or title to link as the task, instead of a name"`
 }
 
 type addTasksInput struct {
-	Card     string         `json:"card" jsonschema:"card ID, card URL, or title (or part of it); a match in the description alone is refused"`
+	Card     string         `json:"card" jsonschema:"card ID, card URL, or title (or part of it)"`
 	Board    string         `json:"board,omitempty" jsonschema:"board to look on when card is a title (ID, URL or name)"`
 	TaskList string         `json:"task_list,omitempty" jsonschema:"checklist name (default Tasks); created when the card lacks it"`
 	Items    []newTaskInput `json:"items" jsonschema:"tasks to append, in order; each has a name or a link"`
@@ -52,14 +52,13 @@ type taskChangeInput struct {
 }
 
 type updateTasksInput struct {
-	Card  string            `json:"card,omitempty" jsonschema:"the card the tasks are on (ID, URL or title); needed to move, reorder or assign tasks"`
+	Card  string            `json:"card" jsonschema:"the card the tasks are on: card ID, card URL, or title (or part of it)"`
 	Board string            `json:"board,omitempty" jsonschema:"board to look on when card is a title (ID, URL or name)"`
 	Items []taskChangeInput `json:"items" jsonschema:"tasks to change, applied in order; each has a task_id and at least one change"`
 }
 
 type deleteTaskInput struct {
-	TaskID  string   `json:"task_id,omitempty" jsonschema:"ID of the task to delete, from get_card"`
-	TaskIDs []string `json:"task_ids,omitempty" jsonschema:"IDs of several tasks to delete in one call, instead of task_id"`
+	TaskIDs []string `json:"task_ids" jsonschema:"IDs of the tasks to delete, from get_card"`
 }
 
 // registerChecklistWriteTools adds the tools that change comments and checklist tasks.
@@ -68,15 +67,14 @@ func registerChecklistWriteTools(server *mcp.Server, comments CommentService, ta
 		Name:  "add_comment",
 		Title: "Add comment",
 		Description: "Use this to comment on a Planka card, for example a summary of the work done on it. " +
-			"Returns the comment (id, author, date, text).",
+			"Returns the comment's id and the title of the card it went on.",
 		Annotations: additive,
 	}, addComment(comments))
 
 	addTool(server, &mcp.Tool{
-		Name:  "update_comment",
-		Title: "Edit comment",
-		Description: "Use this to edit the text of a comment on a Planka card; it replaces the old text. " +
-			"Returns the comment (id, date, text) without its author.",
+		Name:        "update_comment",
+		Title:       "Edit comment",
+		Description: "Use this to edit the text of a comment on a Planka card; it replaces the old text. Returns the comment's id.",
 		Annotations: idempotent,
 	}, updateComment(comments))
 
@@ -99,9 +97,9 @@ func registerChecklistWriteTools(server *mcp.Server, comments CommentService, ta
 		Name:  "update_tasks",
 		Title: "Update tasks",
 		Description: "Use this to tick, untick, rename, reorder or assign tasks on a Planka card, or move them to another checklist of the same card, " +
-			"several in one call (give card to move, reorder or assign). " +
+			"several in one call. " +
 			"A task that links a card can only be moved or reordered: Planka ticks it when that card moves to a closed list such as Done. " +
-			"Returns the changed tasks, with their checklist when card is given.",
+			"Returns the changed tasks with their checklists.",
 		Annotations: idempotent,
 		InputSchema: taskChangeSchema(),
 	}, updateTasks(tasks))
@@ -109,7 +107,7 @@ func registerChecklistWriteTools(server *mcp.Server, comments CommentService, ta
 	addTool(server, &mcp.Tool{
 		Name:  "delete_task",
 		Title: "Delete task",
-		Description: "Use this to remove tasks from the checklists of a Planka card for good: one with task_id, or several with task_ids. " +
+		Description: "Use this to remove tasks from the checklists of a Planka card for good, one or several in one call. " +
 			"Returns the deleted tasks' ids.",
 		Annotations: destructive,
 	}, deleteTask(tasks))
@@ -121,17 +119,16 @@ func addComment(comments CommentService) func(context.Context, *mcp.CallToolRequ
 		if err != nil {
 			return errorResult(err)
 		}
-		return jsonResult(toCommentOut(*comment))
+		return jsonResult(commentRefOut{ID: comment.ID, Card: comment.Card})
 	}
 }
 
 func updateComment(comments CommentService) func(context.Context, *mcp.CallToolRequest, updateCommentInput) (*mcp.CallToolResult, any, error) {
 	return func(ctx context.Context, _ *mcp.CallToolRequest, in updateCommentInput) (*mcp.CallToolResult, any, error) {
-		comment, err := comments.Update(ctx, in.CommentID, in.Text)
-		if err != nil {
+		if err := comments.Update(ctx, in.CommentID, in.Text); err != nil {
 			return errorResult(err)
 		}
-		return jsonResult(toCommentOut(*comment))
+		return jsonResult(commentRefOut{ID: strings.TrimSpace(in.CommentID)})
 	}
 }
 
@@ -209,16 +206,8 @@ func updateTasks(tasks TaskService) func(context.Context, *mcp.CallToolRequest, 
 
 func deleteTask(tasks TaskService) func(context.Context, *mcp.CallToolRequest, deleteTaskInput) (*mcp.CallToolResult, any, error) {
 	return func(ctx context.Context, _ *mcp.CallToolRequest, in deleteTaskInput) (*mcp.CallToolResult, any, error) {
-		switch {
-		case in.TaskID != "" && len(in.TaskIDs) > 0:
-			return errorResult(errors.New("give task_id or task_ids, not both"))
-		case in.TaskID != "":
-			if err := tasks.Delete(ctx, []string{in.TaskID}); err != nil {
-				return errorResult(err)
-			}
-			return jsonResult(deletedOut{Deleted: in.TaskID})
-		case len(in.TaskIDs) == 0:
-			return errorResult(errors.New("give task_id, or task_ids for several tasks"))
+		if len(in.TaskIDs) == 0 {
+			return errorResult(errors.New("give task_ids, the IDs of the tasks to delete"))
 		}
 		if err := tasks.Delete(ctx, in.TaskIDs); err != nil {
 			return errorResult(err)
@@ -227,7 +216,14 @@ func deleteTask(tasks TaskService) func(context.Context, *mcp.CallToolRequest, d
 	}
 }
 
-// deletedTasksOut confirms the tasks delete_task removed with task_ids.
+// commentRefOut confirms a comment add_comment or update_comment wrote, without
+// its text, which the model has just written itself.
+type commentRefOut struct {
+	ID   string `json:"id"`
+	Card string `json:"card,omitempty"`
+}
+
+// deletedTasksOut confirms the tasks delete_task removed.
 type deletedTasksOut struct {
 	Deleted []string `json:"deleted"`
 }

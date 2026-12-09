@@ -37,7 +37,7 @@ func TestChecklistTools(t *testing.T) {
 	one, two, three := added.Tasks[0].ID, added.Tasks[1].ID, added.Tasks[2].ID
 
 	// Tick one, then move one and two to Later in order, and put three first, assigned to me.
-	callInto[[]task](t, s, "update_tasks", map[string]any{"items": []map[string]any{{"task_id": one, "completed": true}}})
+	callInto[[]task](t, s, "update_tasks", map[string]any{"card": card, "items": []map[string]any{{"task_id": one, "completed": true}}})
 	moved := callInto[[]task](t, s, "update_tasks", map[string]any{"card": card, "items": []map[string]any{
 		{"task_id": one, "checklist": "Later"}, {"task_id": two, "checklist": "later"}, {"task_id": three, "position": "top", "assignee": "me"},
 	}})

@@ -29,7 +29,9 @@ func TestStdioPasswordLogin(t *testing.T) {
 
 	text, isError := call(t, user, "add_comment", map[string]any{"card": cardID, "text": "written with a password login"})
 	require.False(t, isError, text)
-	assert.Contains(t, text, "E2E pw "+id, "the comment is written as the logged-in user")
+	comments := callInto[commentsResult](t, user, "list_comments", map[string]any{"card": cardID})
+	require.Len(t, comments.Comments, 1)
+	assert.Contains(t, comments.Comments[0].Author, "E2E pw "+id, "the comment is written as the logged-in user")
 }
 
 // TestStdioWrongPasswordIsReported checks that a refused login comes back as a tool error that

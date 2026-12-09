@@ -193,8 +193,9 @@ type (
 		Title   string `json:"title"`
 	}
 	comment struct {
-		ID   string `json:"id"`
-		Text string `json:"text"`
+		ID     string `json:"id"`
+		Author string `json:"author"`
+		Text   string `json:"text"`
 	}
 	customFieldGroup struct {
 		Group  string `json:"group"`

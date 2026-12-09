@@ -400,14 +400,15 @@ func TestAddTasksReadBackFailureSaysItemsWereAdded(t *testing.T) {
 
 func TestUpdateTasksBatch(t *testing.T) {
 	f := newTasksFixture(t)
+	f.lockedCard(twoLists(), nil)
 	f.api.EXPECT().UpdateTask(mock.Anything, "t1", planka.UpdateTaskRequest{IsCompleted: ptr(true)}).
-		Return(&planka.Task{ID: "t1", Name: ptr("One"), IsCompleted: true}, nil).Once()
+		Return(&planka.Task{ID: "t1", TaskListID: "tl1", Name: ptr("One"), IsCompleted: true}, nil).Once()
 	f.api.EXPECT().UpdateTask(mock.Anything, "t2", planka.UpdateTaskRequest{Name: ptr("Two!")}). // trimmed
-													Return(&planka.Task{ID: "t2", Name: ptr("Two!")}, nil).Once()
+													Return(&planka.Task{ID: "t2", TaskListID: "tl1", Name: ptr("Two!")}, nil).Once()
 	f.api.EXPECT().UpdateTask(mock.Anything, "t3", planka.UpdateTaskRequest{Name: ptr("Three"), IsCompleted: ptr(false)}).
-		Return(&planka.Task{ID: "t3", LinkedCardID: ptr("c2"), Name: ptr("Three")}, nil).Once()
+		Return(&planka.Task{ID: "t3", TaskListID: "tl2", Name: ptr("Three")}, nil).Once()
 
-	got, err := f.tasks.Update(t.Context(), CardRef{}, []TaskUpdate{
+	got, err := f.tasks.Update(t.Context(), alphaRef, []TaskUpdate{
 		{ID: " t1 ", Completed: ptr(true)},
 		{ID: "t2\n", Name: ptr("  Two!\n")},
 		{ID: "t3", Name: ptr("Three"), Completed: ptr(false)},
@@ -415,9 +416,9 @@ func TestUpdateTasksBatch(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.Equal(t, []Task{
-		{ID: "t1", Name: "One", Completed: true},
-		{ID: "t2", Name: "Two!"},
-		{ID: "t3", Name: "Three", Linked: &CardSummary{ID: "c2", Title: "Three"}},
+		{ID: "t1", Name: "One", Completed: true, Checklist: "Steps"},
+		{ID: "t2", Name: "Two!", Checklist: "Steps"},
+		{ID: "t3", Name: "Three", Checklist: "Later"},
 	}, got)
 }
 
@@ -430,19 +431,22 @@ func TestUpdateTasksValidatesEveryItemBeforeAnyWrite(t *testing.T) {
 		"nothing to do": {ID: "t2"},
 		"empty name":    {ID: "t2", Name: ptr(" ")},
 	} {
-		_, err := f.tasks.Update(t.Context(), CardRef{}, []TaskUpdate{ok, bad})
+		_, err := f.tasks.Update(t.Context(), alphaRef, []TaskUpdate{ok, bad})
 		require.ErrorContains(t, err, "item 2", name)
 	}
-	_, err := f.tasks.Update(t.Context(), CardRef{}, nil)
+	_, err := f.tasks.Update(t.Context(), alphaRef, nil)
 	require.ErrorContains(t, err, "no items")
+	_, err = f.tasks.Update(t.Context(), CardRef{Ref: " "}, []TaskUpdate{ok})
+	require.ErrorContains(t, err, "card is empty")
 }
 
 func TestUpdateTasksPartialFailureSaysWhichWereApplied(t *testing.T) {
 	f := newTasksFixture(t)
+	f.lockedCard(twoLists(), nil)
 	f.api.EXPECT().UpdateTask(mock.Anything, "t1", mock.Anything).Return(&planka.Task{ID: "t1"}, nil).Once()
 	f.api.EXPECT().UpdateTask(mock.Anything, "t2", mock.Anything).Return(nil, errors.New("boom")).Once()
 
-	_, err := f.tasks.Update(t.Context(), CardRef{}, []TaskUpdate{
+	_, err := f.tasks.Update(t.Context(), alphaRef, []TaskUpdate{
 		{ID: "t1", Completed: ptr(true)}, {ID: "t2", Completed: ptr(true)}, {ID: "t3", Completed: ptr(true)},
 	})
 
@@ -453,9 +457,10 @@ func TestUpdateTasksPartialFailureSaysWhichWereApplied(t *testing.T) {
 
 func TestUpdateTasksFirstFailureIsNotAPartialApply(t *testing.T) {
 	f := newTasksFixture(t)
+	f.lockedCard(twoLists(), nil)
 	f.api.EXPECT().UpdateTask(mock.Anything, "t1", mock.Anything).Return(nil, &planka.APIError{Status: 404}).Once()
 
-	_, err := f.tasks.Update(t.Context(), CardRef{}, []TaskUpdate{{ID: "t1", Completed: ptr(true)}})
+	_, err := f.tasks.Update(t.Context(), alphaRef, []TaskUpdate{{ID: "t1", Completed: ptr(true)}})
 
 	require.ErrorIs(t, err, ErrNotFound)
 	assert.NotContains(t, err.Error(), "applied")
@@ -463,9 +468,10 @@ func TestUpdateTasksFirstFailureIsNotAPartialApply(t *testing.T) {
 
 func TestUpdateTasksExplainsARefusal(t *testing.T) {
 	f := newTasksFixture(t)
+	f.lockedCard(twoLists(), nil)
 	f.api.EXPECT().UpdateTask(mock.Anything, "t1", mock.Anything).Return(nil, &planka.APIError{Status: 403}).Once()
 
-	_, err := f.tasks.Update(t.Context(), CardRef{}, []TaskUpdate{{ID: "t1", Completed: ptr(true)}})
+	_, err := f.tasks.Update(t.Context(), alphaRef, []TaskUpdate{{ID: "t1", Completed: ptr(true)}})
 
 	require.Error(t, err)
 	assert.Contains(t, err.Error(), "task t1")
@@ -477,10 +483,11 @@ func TestUpdateTasksExplainsARefusal(t *testing.T) {
 
 func TestUpdateTasksExplainsARefusalAfterAPartialApply(t *testing.T) {
 	f := newTasksFixture(t)
+	f.lockedCard(twoLists(), nil)
 	f.api.EXPECT().UpdateTask(mock.Anything, "t1", mock.Anything).Return(&planka.Task{ID: "t1"}, nil).Once()
 	f.api.EXPECT().UpdateTask(mock.Anything, "t2", mock.Anything).Return(nil, &planka.APIError{Status: 403}).Once()
 
-	_, err := f.tasks.Update(t.Context(), CardRef{}, []TaskUpdate{{ID: "t1", Completed: ptr(true)}, {ID: "t2", Completed: ptr(true)}})
+	_, err := f.tasks.Update(t.Context(), alphaRef, []TaskUpdate{{ID: "t1", Completed: ptr(true)}, {ID: "t2", Completed: ptr(true)}})
 
 	require.ErrorContains(t, err, "applied: t1")
 	assert.ErrorContains(t, err, "links a card")

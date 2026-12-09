@@ -4,8 +4,6 @@ import (
 	"context"
 	"errors"
 	"strings"
-
-	"github.com/sierikov/planka-mcp/internal/planka"
 )
 
 // Comments adds, changes and deletes comments on cards. Reading them is
@@ -21,13 +19,15 @@ func NewComments(cards *Cards, api CommentsWriteAPI) *Comments {
 	return &Comments{cards: cards, api: api}
 }
 
+// AddedComment is a comment Add posted: its ID, and the title of the card it
+// went on, so a title that matched another card than meant shows.
+type AddedComment struct {
+	ID, Card string
+}
+
 // Add posts a comment on a card. The text is sent as given; empty or
-// whitespace-only text is an error. The comment comes back with the author's
-// name: the key's own user, found on the card's board or, when the user is not
-// a member of it, through Me. If that lookup fails the author is empty and the
-// call still succeeds: the comment was posted, and an error would invite a
-// retry that posts it twice.
-func (c *Comments) Add(ctx context.Context, ref CardRef, text string) (*Comment, error) {
+// whitespace-only text is an error.
+func (c *Comments) Add(ctx context.Context, ref CardRef, text string) (*AddedComment, error) {
 	if strings.TrimSpace(text) == "" {
 		return nil, errors.New("comment text is empty")
 	}
@@ -39,27 +39,21 @@ func (c *Comments) Add(ctx context.Context, ref CardRef, text string) (*Comment,
 	if err != nil {
 		return nil, notFound("card", id, err)
 	}
-	out := toComment(cm)
-	out.Author = c.author(ctx, snap, cm.UserID)
-	return &out, nil
+	return &AddedComment{ID: cm.ID, Card: snap.cards[id].Name}, nil
 }
 
 // Update replaces the text of a comment, found by its ID. Empty or
 // whitespace-only text is an error.
-func (c *Comments) Update(ctx context.Context, id, text string) (*Comment, error) {
+func (c *Comments) Update(ctx context.Context, id, text string) error {
 	id = strings.TrimSpace(id)
 	if id == "" {
-		return nil, errors.New("comment ID is empty")
+		return errors.New("comment ID is empty")
 	}
 	if strings.TrimSpace(text) == "" {
-		return nil, errors.New("comment text is empty")
+		return errors.New("comment text is empty")
 	}
-	cm, err := c.api.UpdateComment(ctx, id, text)
-	if err != nil {
-		return nil, notFound("comment", id, err)
-	}
-	out := toComment(cm)
-	return &out, nil
+	_, err := c.api.UpdateComment(ctx, id, text)
+	return notFound("comment", id, err)
 }
 
 // Delete deletes a comment, found by its ID.
@@ -69,22 +63,4 @@ func (c *Comments) Delete(ctx context.Context, id string) error {
 		return errors.New("comment ID is empty")
 	}
 	return notFound("comment", id, c.api.DeleteComment(ctx, id))
-}
-
-// author names the user with the given ID: from the board's users, else Me.
-// It is empty when Me fails.
-func (c *Comments) author(ctx context.Context, snap *boardSnapshot, userID string) string {
-	if u, ok := snap.users[userID]; ok {
-		return userName(u)
-	}
-	me, err := c.cards.users.Me(ctx)
-	if err != nil {
-		return ""
-	}
-	return userName(*me)
-}
-
-// toComment converts an API comment; the author is left for the caller.
-func toComment(cm *planka.Comment) Comment {
-	return Comment{ID: cm.ID, Text: cm.Text, Created: cm.CreatedAt}
 }

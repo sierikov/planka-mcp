@@ -16,7 +16,7 @@ type newFieldInput struct {
 type createFieldGroupInput struct {
 	Project string          `json:"project,omitempty" jsonschema:"project ID or name, for a project group: boards and cards of the project can have groups made from it"`
 	Board   string          `json:"board,omitempty" jsonschema:"board ID, URL or name, for a board group: every card of the board has its fields; with card, the board to look on for the card"`
-	Card    string          `json:"card,omitempty" jsonschema:"card ID, card URL, or title (or part of it), for one card's own group; a match in the description alone is refused"`
+	Card    string          `json:"card,omitempty" jsonschema:"card ID, card URL, or title (or part of it), for one card's own group"`
 	Name    string          `json:"name,omitempty" jsonschema:"the group's name; it must differ from the other groups there (a card's group also from its board's). With from it defaults to the project group's name"`
 	From    string          `json:"from,omitempty" jsonschema:"for a board or card group: a project group of the board's project (name or ID) to make it from; the new group has that group's fields, and changes to them reach it"`
 	Fields  []newFieldInput `json:"fields,omitempty" jsonschema:"the group's fields, in order; not with from"`
@@ -35,7 +35,7 @@ type fieldChangeInput struct {
 type updateFieldGroupInput struct {
 	Project   string             `json:"project,omitempty" jsonschema:"project ID or name, for a project group: boards and cards of the project can have groups made from it"`
 	Board     string             `json:"board,omitempty" jsonschema:"board ID, URL or name, for a board group: every card of the board has its fields; with card, the board to look on for the card"`
-	Card      string             `json:"card,omitempty" jsonschema:"card ID, card URL, or title (or part of it), for one card's own group; a match in the description alone is refused"`
+	Card      string             `json:"card,omitempty" jsonschema:"card ID, card URL, or title (or part of it), for one card's own group"`
 	Group     string             `json:"group" jsonschema:"the group to change, by exact name or ID"`
 	Name      *string            `json:"name,omitempty" jsonschema:"new name; it must differ from the other groups there"`
 	After     string             `json:"after,omitempty" jsonschema:"move a board or card group right after this group there (exact name or ID)"`
@@ -47,7 +47,7 @@ type updateFieldGroupInput struct {
 type deleteFieldGroupInput struct {
 	Project    string   `json:"project,omitempty" jsonschema:"project ID or name, for a project group: boards and cards of the project can have groups made from it"`
 	Board      string   `json:"board,omitempty" jsonschema:"board ID, URL or name, for a board group: every card of the board has its fields; with card, the board to look on for the card"`
-	Card       string   `json:"card,omitempty" jsonschema:"card ID, card URL, or title (or part of it), for one card's own group; a match in the description alone is refused"`
+	Card       string   `json:"card,omitempty" jsonschema:"card ID, card URL, or title (or part of it), for one card's own group"`
 	Group      string   `json:"group" jsonschema:"the group to delete, or whose fields to delete, by exact name or ID"`
 	Fields     []string `json:"fields,omitempty" jsonschema:"delete only these fields of the group (exact names or IDs) and keep the group"`
 	WithValues bool     `json:"with_values,omitempty" jsonschema:"also delete what is filled in: the values on cards and, for a project group, the groups made from it (default false: a delete that would take any of it is refused)"`

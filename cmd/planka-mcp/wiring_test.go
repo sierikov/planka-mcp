@@ -197,14 +197,12 @@ func TestWiringWorkOnTicketFlow(t *testing.T) {
 	assert.Equal(t, cardID, moved.Card.ID)
 
 	var comment struct {
-		ID     string `json:"id"`
-		Author string `json:"author"`
-		Text   string `json:"text"`
+		ID   string `json:"id"`
+		Card string `json:"card"`
 	}
 	require.NoError(t, json.Unmarshal([]byte(callText(t, session, "add_comment", map[string]any{"card": "readme", "text": "started"})), &comment))
 	assert.Equal(t, "9001", comment.ID)
-	assert.Equal(t, "started", comment.Text)
-	assert.NotEmpty(t, comment.Author, "the author is resolved to a name")
+	assert.NotEmpty(t, comment.Card, "the comment names the card it went on")
 
 	callText(t, session, "move_card", map[string]any{"card": "readme", "list": "Done"})
 

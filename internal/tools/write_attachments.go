@@ -11,7 +11,7 @@ import (
 )
 
 type addAttachmentInput struct {
-	Card  string `json:"card" jsonschema:"card ID, card URL, or title (or part of it); a match in the description alone is refused"`
+	Card  string `json:"card" jsonschema:"card ID, card URL, or title (or part of it)"`
 	Board string `json:"board,omitempty" jsonschema:"board to look on when card is a title (ID, URL or name)"`
 	Path  string `json:"path,omitempty" jsonschema:"full path of a file on this computer, or one starting with ~/; give path or url"`
 	URL   string `json:"url,omitempty" jsonschema:"an http or https link to attach"`
@@ -19,7 +19,7 @@ type addAttachmentInput struct {
 }
 
 type updateAttachmentInput struct {
-	Card       string  `json:"card" jsonschema:"card ID, card URL, or title (or part of it); a match in the description alone is refused"`
+	Card       string  `json:"card" jsonschema:"card ID, card URL, or title (or part of it)"`
 	Board      string  `json:"board,omitempty" jsonschema:"board to look on when card is a title (ID, URL or name)"`
 	Attachment string  `json:"attachment" jsonschema:"the attachment to change, by exact name or ID"`
 	Name       *string `json:"name,omitempty" jsonschema:"new name, at most 128 characters"`
@@ -27,7 +27,7 @@ type updateAttachmentInput struct {
 }
 
 type deleteAttachmentInput struct {
-	Card       string `json:"card" jsonschema:"card ID, card URL, or title (or part of it); a match in the description alone is refused"`
+	Card       string `json:"card" jsonschema:"card ID, card URL, or title (or part of it)"`
 	Board      string `json:"board,omitempty" jsonschema:"board to look on when card is a title (ID, URL or name)"`
 	Attachment string `json:"attachment" jsonschema:"the attachment to delete, by exact name or ID"`
 }

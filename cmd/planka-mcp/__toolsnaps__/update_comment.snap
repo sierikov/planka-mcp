@@ -4,7 +4,7 @@
     "openWorldHint": false,
     "readOnlyHint": false
   },
-  "description": "Use this to edit the text of a comment on a Planka card; it replaces the old text. Returns the comment (id, date, text) without its author.",
+  "description": "Use this to edit the text of a comment on a Planka card; it replaces the old text. Returns the comment's id.",
   "inputSchema": {
     "additionalProperties": false,
     "properties": {

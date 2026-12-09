@@ -1,7 +1,6 @@
 package service
 
 import (
-	"errors"
 	"net/http"
 	"testing"
 	"time"
@@ -37,34 +36,7 @@ func TestAddCommentResolvesTextRef(t *testing.T) {
 	got, err := f.comments.Add(t.Context(), alphaRef, "  Looks good\n")
 
 	require.NoError(t, err)
-	assert.Equal(t, &Comment{ID: "cm1", Author: "Alice", Text: "  Looks good\n", Created: at}, got)
-}
-
-func TestAddCommentAuthorFallsBackToMe(t *testing.T) {
-	f := newCommentsFixture(t)
-	f.serve(writeBoard())
-	f.api.EXPECT().CreateComment(mock.Anything, "c1", "hi").
-		Return(&planka.Comment{ID: "cm1", UserID: "u-gone", Text: "hi"}, nil).Once()
-	f.users.EXPECT().Me(mock.Anything).Return(&planka.User{ID: "u-gone", Name: "Gone Admin", Username: "gone"}, nil).Once()
-
-	got, err := f.comments.Add(t.Context(), alphaRef, "hi")
-
-	require.NoError(t, err)
-	assert.Equal(t, "Gone Admin", got.Author)
-}
-
-func TestAddCommentWhenMeFailsReturnsTheCommentWithoutAuthor(t *testing.T) {
-	f := newCommentsFixture(t)
-	f.serve(writeBoard())
-	f.api.EXPECT().CreateComment(mock.Anything, "c1", "hi").
-		Return(&planka.Comment{ID: "cm1", UserID: "u-gone", Text: "hi"}, nil).Once()
-	f.users.EXPECT().Me(mock.Anything).Return(nil, errors.New("boom")).Once()
-
-	got, err := f.comments.Add(t.Context(), alphaRef, "hi")
-
-	// The comment exists: an error would invite a retry and a duplicate.
-	require.NoError(t, err)
-	assert.Equal(t, &Comment{ID: "cm1", Text: "hi"}, got)
+	assert.Equal(t, &AddedComment{ID: "cm1", Card: "Alpha"}, got)
 }
 
 func TestAddCommentEmptyTextIsErrorBeforeAnyCall(t *testing.T) {
@@ -91,20 +63,14 @@ func TestUpdateComment(t *testing.T) {
 	f.api.EXPECT().UpdateComment(mock.Anything, "cm1", "edited").
 		Return(&planka.Comment{ID: "cm1", Text: "edited"}, nil).Once()
 
-	got, err := f.comments.Update(t.Context(), " cm1\n", "edited")
-
-	require.NoError(t, err)
-	assert.Equal(t, "cm1", got.ID)
-	assert.Equal(t, "edited", got.Text)
+	require.NoError(t, f.comments.Update(t.Context(), " cm1\n", "edited"))
 }
 
 func TestUpdateCommentValidates(t *testing.T) {
 	f := newCommentsFixture(t)
 
-	_, err := f.comments.Update(t.Context(), "cm1", " ")
-	require.ErrorContains(t, err, "comment text is empty")
-	_, err = f.comments.Update(t.Context(), "", "x")
-	require.ErrorContains(t, err, "comment ID is empty")
+	require.ErrorContains(t, f.comments.Update(t.Context(), "cm1", " "), "comment text is empty")
+	require.ErrorContains(t, f.comments.Update(t.Context(), "", "x"), "comment ID is empty")
 }
 
 func TestUpdateCommentNotFound(t *testing.T) {
@@ -112,9 +78,7 @@ func TestUpdateCommentNotFound(t *testing.T) {
 	f.api.EXPECT().UpdateComment(mock.Anything, "cm9", "x").
 		Return(nil, &planka.APIError{Status: http.StatusNotFound}).Once()
 
-	_, err := f.comments.Update(t.Context(), "cm9", "x")
-
-	assert.ErrorIs(t, err, ErrNotFound)
+	assert.ErrorIs(t, f.comments.Update(t.Context(), "cm9", "x"), ErrNotFound)
 }
 
 func TestDeleteComment(t *testing.T) {

@@ -26,43 +26,24 @@ type TaskUpdate struct {
 	Assignee                *string
 }
 
-// placesOrAssigns says the update moves, reorders or assigns the task, which
-// needs its card.
+// placesOrAssigns says the update moves, reorders or assigns the task.
 func (u TaskUpdate) placesOrAssigns() bool {
 	return u.Checklist != "" || u.Position != "" || u.After != "" || u.Before != "" || u.Assignee != nil
 }
 
-// Update changes tasks in order and returns them as Planka answered. Moving,
-// reordering and assigning need card, the card the tasks are on: Planka finds
-// a task's checklists and board only through its card. With card, the board's
-// write lock is held, every move is planned on the card as the earlier items
-// leave it, and the result names each task's checklist. Every item is checked
+// Update changes tasks on card in order and returns them as Planka answered,
+// each with its checklist. The board's write lock is held, and every move is
+// planned on the card as the earlier items leave it. Every item is checked
 // before the first write.
 func (t *Tasks) Update(ctx context.Context, card CardRef, items []TaskUpdate) ([]Task, error) {
-	ids, err := checkTaskUpdates(items, strings.TrimSpace(card.Ref) != "")
+	if strings.TrimSpace(card.Ref) == "" {
+		return nil, errors.New("card is empty: give the card the tasks are on")
+	}
+	ids, err := checkTaskUpdates(items)
 	if err != nil {
 		return nil, err
 	}
 	reqs := make([]planka.UpdateTaskRequest, len(items))
-	if strings.TrimSpace(card.Ref) == "" {
-		for i, it := range items {
-			reqs[i] = taskFields(it)
-		}
-		got, err := t.applyTaskUpdates(ctx, ids, reqs)
-		if err != nil {
-			return nil, err
-		}
-		plain := taskView{
-			link:   func(cardID, name string) *CardSummary { return &CardSummary{ID: cardID, Title: name} },
-			person: func(id string) string { return id },
-		}
-		out := make([]Task, len(got))
-		for i, g := range got {
-			out[i] = toTask(g, plain)
-		}
-		return out, nil
-	}
-
 	_, snap, cr, unlock, err := t.lockChecklists(ctx, card)
 	if err != nil {
 		return nil, err
@@ -88,8 +69,8 @@ func (t *Tasks) Update(ctx context.Context, card CardRef, items []TaskUpdate) ([
 }
 
 // checkTaskUpdates checks the items without reading anything and returns
-// their trimmed IDs. withCard says a card was given.
-func checkTaskUpdates(items []TaskUpdate, withCard bool) ([]string, error) {
+// their trimmed IDs.
+func checkTaskUpdates(items []TaskUpdate) ([]string, error) {
 	if len(items) == 0 {
 		return nil, errors.New("no items to update")
 	}
@@ -99,7 +80,7 @@ func checkTaskUpdates(items []TaskUpdate, withCard bool) ([]string, error) {
 		if ids[i] == "" {
 			return nil, fmt.Errorf("item %d: task ID is empty", i+1)
 		}
-		if err := checkTaskUpdate(it, withCard); err != nil {
+		if err := checkTaskUpdate(it); err != nil {
 			return nil, fmt.Errorf("item %d (%s): %w", i+1, ids[i], err)
 		}
 	}
@@ -107,7 +88,7 @@ func checkTaskUpdates(items []TaskUpdate, withCard bool) ([]string, error) {
 }
 
 // checkTaskUpdate checks one item of checkTaskUpdates.
-func checkTaskUpdate(it TaskUpdate, withCard bool) error {
+func checkTaskUpdate(it TaskUpdate) error {
 	places := 0
 	for _, p := range []string{it.Position, it.After, it.Before} {
 		if p != "" {
@@ -123,13 +104,11 @@ func checkTaskUpdate(it TaskUpdate, withCard bool) error {
 		return errors.New("give one of position, after and before")
 	case it.Position != "" && !slices.Contains(Positions, it.Position):
 		return fmt.Errorf("unknown position %q: use %s", it.Position, orList(Positions))
-	case it.placesOrAssigns() && !withCard:
-		return errors.New("moving, reordering or assigning a task needs card, the card the task is on")
 	}
 	return nil
 }
 
-// taskFields is the part of an update that needs no card: the name and the tick.
+// taskFields is the part of an update that is copied as given: the name and the tick.
 func taskFields(it TaskUpdate) planka.UpdateTaskRequest {
 	req := planka.UpdateTaskRequest{IsCompleted: it.Completed}
 	if it.Name != nil {

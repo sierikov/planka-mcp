@@ -49,7 +49,7 @@ What makes this server different from the other Planka MCP servers:
 | `update_tasks` | Tick, untick, rename, reorder or assign tasks, or move them to another checklist of the same card, several in one call | write (idempotent) |
 | `delete_card` | Delete a card. **Permanent**: it does not go to Planka's trash; use `move_card` with `list=archive` to keep it | destructive |
 | `delete_comment` | Delete a comment | destructive |
-| `delete_task` | Delete one checklist task, or several with `task_ids` | destructive |
+| `delete_task` | Delete checklist tasks, one or several in one call | destructive |
 | `create_list` | Add a list (a column) to a board, last or right after or before another one; `closed` makes it a done list, `color` picks one of Planka's ten colours | write |
 | `update_list` | Rename, recolour or move a list, make it closed or active, sort its cards by name, due date or creation date, or archive every card in a closed list | write (idempotent) |
 | `delete_list` | Delete a list. Planka moves its cards to the board's Trash, where they can be restored | destructive |

@@ -152,7 +152,7 @@ func TestCreateCardChecklistAndComments(t *testing.T) {
 	assert.False(t, write.Done)
 
 	ticked := callInto[[]task](t, s, "update_tasks", map[string]any{
-		"items": []map[string]any{{"task_id": write.ID, "completed": true}},
+		"card": card, "items": []map[string]any{{"task_id": write.ID, "completed": true}},
 	})
 	require.Len(t, ticked, 1)
 	assert.Equal(t, write.ID, ticked[0].ID)
@@ -164,13 +164,12 @@ func TestCreateCardChecklistAndComments(t *testing.T) {
 
 	edited := callInto[comment](t, s, "update_comment", map[string]any{"comment_id": first.ID, "text": "First draft is up; **review** it."})
 	assert.Equal(t, first.ID, edited.ID)
-	assert.Equal(t, "First draft is up; **review** it.", edited.Text)
 
 	gone := callInto[deletedOut](t, s, "delete_comment", map[string]any{"comment_id": second.ID})
 	assert.Equal(t, second.ID, gone.Deleted)
 
-	goneTask := callInto[deletedOut](t, s, "delete_task", map[string]any{"task_id": schedule.ID})
-	assert.Equal(t, schedule.ID, goneTask.Deleted)
+	goneTask := callInto[struct{ Deleted []string }](t, s, "delete_task", map[string]any{"task_ids": []string{schedule.ID}})
+	assert.Equal(t, []string{schedule.ID}, goneTask.Deleted)
 
 	comments := callInto[commentsResult](t, s, "list_comments", map[string]any{"card": card})
 	require.Len(t, comments.Comments, 1, "the deleted comment is gone")
@@ -315,7 +314,7 @@ func TestLinkTaskFollowsItsCard(t *testing.T) {
 	require.Len(t, list.Tasks, 1)
 	linkTask := list.Tasks[0].ID
 
-	text, isError := call(t, s, "update_tasks", map[string]any{"items": []map[string]any{{"task_id": linkTask, "completed": true}}})
+	text, isError := call(t, s, "update_tasks", map[string]any{"card": parent, "items": []map[string]any{{"task_id": linkTask, "completed": true}}})
 	assert.True(t, isError, text)
 	assert.Contains(t, text, "links a card", text)
 

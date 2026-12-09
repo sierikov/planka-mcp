@@ -9,7 +9,7 @@ import (
 )
 
 type createChecklistInput struct {
-	Card               string `json:"card" jsonschema:"card ID, card URL, or title (or part of it); a match in the description alone is refused"`
+	Card               string `json:"card" jsonschema:"card ID, card URL, or title (or part of it)"`
 	Board              string `json:"board,omitempty" jsonschema:"board to look on when card is a title (ID, URL or name)"`
 	Name               string `json:"name" jsonschema:"the new checklist's name; it must differ from the card's other checklists"`
 	After              string `json:"after,omitempty" jsonschema:"put it right after this checklist (exact name or ID); without after or before it goes last"`
@@ -19,7 +19,7 @@ type createChecklistInput struct {
 }
 
 type updateChecklistInput struct {
-	Card               string  `json:"card" jsonschema:"card ID, card URL, or title (or part of it); a match in the description alone is refused"`
+	Card               string  `json:"card" jsonschema:"card ID, card URL, or title (or part of it)"`
 	Board              string  `json:"board,omitempty" jsonschema:"board to look on when card is a title (ID, URL or name)"`
 	Checklist          string  `json:"checklist" jsonschema:"the checklist to change, by exact name or ID"`
 	Name               *string `json:"name,omitempty" jsonschema:"new name"`
@@ -30,7 +30,7 @@ type updateChecklistInput struct {
 }
 
 type deleteChecklistInput struct {
-	Card      string `json:"card" jsonschema:"card ID, card URL, or title (or part of it); a match in the description alone is refused"`
+	Card      string `json:"card" jsonschema:"card ID, card URL, or title (or part of it)"`
 	Board     string `json:"board,omitempty" jsonschema:"board to look on when card is a title (ID, URL or name)"`
 	Checklist string `json:"checklist" jsonschema:"the checklist to delete, by exact name or ID"`
 	WithTasks bool   `json:"with_tasks,omitempty" jsonschema:"also delete the tasks still in it (default false: a checklist with tasks is refused)"`

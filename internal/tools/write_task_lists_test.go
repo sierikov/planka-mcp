@@ -103,7 +103,7 @@ func TestUpdateTasksPositionIsAnEnum(t *testing.T) {
 	assert.True(t, bad.IsError)
 }
 
-func TestDeleteTaskTakesOneOrSeveral(t *testing.T) {
+func TestDeleteTaskTakesTaskIDs(t *testing.T) {
 	tasks := NewMockTaskService(t)
 	tasks.EXPECT().Delete(mock.Anything, []string{"t1", "t2"}).Return(nil)
 	session := connect(t, Deps{Tasks: tasks})
@@ -112,11 +112,7 @@ func TestDeleteTaskTakesOneOrSeveral(t *testing.T) {
 	assert.False(t, res.IsError, resultText(t, res))
 	assert.JSONEq(t, `{"deleted":["t1","t2"]}`, resultText(t, res))
 
-	res = call(t, session, "delete_task", map[string]any{"task_id": "t1", "task_ids": []string{"t2"}})
+	res = call(t, session, "delete_task", map[string]any{"task_ids": []string{}})
 	assert.True(t, res.IsError)
-	assert.Equal(t, "give task_id or task_ids, not both", resultText(t, res))
-
-	res = call(t, session, "delete_task", map[string]any{})
-	assert.True(t, res.IsError)
-	assert.Equal(t, "give task_id, or task_ids for several tasks", resultText(t, res))
+	assert.Equal(t, "give task_ids, the IDs of the tasks to delete", resultText(t, res))
 }

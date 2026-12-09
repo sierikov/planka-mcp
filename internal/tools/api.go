@@ -29,8 +29,8 @@ type CardService interface {
 
 // CommentService adds, changes and deletes comments.
 type CommentService interface {
-	Add(ctx context.Context, ref service.CardRef, text string) (*service.Comment, error)
-	Update(ctx context.Context, id, text string) (*service.Comment, error)
+	Add(ctx context.Context, ref service.CardRef, text string) (*service.AddedComment, error)
+	Update(ctx context.Context, id, text string) error
 	Delete(ctx context.Context, id string) error
 }
 

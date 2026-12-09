@@ -14,7 +14,7 @@ import (
 const maxDiffChars = 4000
 
 type editDescriptionInput struct {
-	Card    string                 `json:"card" jsonschema:"card ID, card URL, or title (or part of it); a match in the description alone is refused"`
+	Card    string                 `json:"card" jsonschema:"card ID, card URL, or title (or part of it)"`
 	Board   string                 `json:"board,omitempty" jsonschema:"board to look on when card is a title (ID, URL or name)"`
 	Version string                 `json:"version,omitempty" jsonschema:"the description_version get_card gave; the edit is refused if the description changed since"`
 	Edits   []descriptionEditInput `json:"edits" jsonschema:"the changes, each found in the description as it is now; if one fails nothing is written"`

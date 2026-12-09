@@ -22,7 +22,7 @@
         "type": "string"
       },
       "card": {
-        "description": "card ID, card URL, or title (or part of it), for one card's own group; a match in the description alone is refused",
+        "description": "card ID, card URL, or title (or part of it), for one card's own group",
         "type": "string"
       },
       "fields": {

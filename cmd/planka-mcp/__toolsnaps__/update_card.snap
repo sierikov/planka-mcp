@@ -33,7 +33,7 @@
         "type": "string"
       },
       "card": {
-        "description": "card ID, card URL, or title (or part of it); a match in the description alone is refused",
+        "description": "card ID, card URL, or title (or part of it)",
         "type": "string"
       },
       "create_labels": {

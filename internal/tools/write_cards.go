@@ -25,7 +25,7 @@ type createCardInput struct {
 }
 
 type moveCardInput struct {
-	Card     string `json:"card" jsonschema:"card ID, card URL, or title (or part of it); a match in the description alone is refused"`
+	Card     string `json:"card" jsonschema:"card ID, card URL, or title (or part of it)"`
 	Board    string `json:"board,omitempty" jsonschema:"board to look for the card on when card is a title (ID, URL or name); it is not the destination"`
 	List     string `json:"list" jsonschema:"destination list, by name on the destination board, or archive"`
 	ToBoard  string `json:"to_board,omitempty" jsonschema:"destination board when moving across boards (default: the card's own board)"`
@@ -33,7 +33,7 @@ type moveCardInput struct {
 }
 
 type updateCardInput struct {
-	Card            string   `json:"card" jsonschema:"card ID, card URL, or title (or part of it); a match in the description alone is refused"`
+	Card            string   `json:"card" jsonschema:"card ID, card URL, or title (or part of it)"`
 	Board           string   `json:"board,omitempty" jsonschema:"board to look on when card is a title (ID, URL or name)"`
 	Title           *string  `json:"title,omitempty" jsonschema:"new title"`
 	Description     *string  `json:"description,omitempty" jsonschema:"new description (markdown); it replaces the whole text, and an empty string clears it"`
@@ -69,7 +69,7 @@ func (in *updateCardInput) UnmarshalJSON(data []byte) error {
 }
 
 type deleteCardInput struct {
-	Card  string `json:"card" jsonschema:"card ID, card URL, or title (or part of it); a match in the description alone is refused"`
+	Card  string `json:"card" jsonschema:"card ID, card URL, or title (or part of it)"`
 	Board string `json:"board,omitempty" jsonschema:"board to look on when card is a title (ID, URL or name)"`
 }
 

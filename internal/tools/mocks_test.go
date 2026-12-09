@@ -836,23 +836,23 @@ func (_m *MockCommentService) EXPECT() *MockCommentService_Expecter {
 }
 
 // Add provides a mock function for the type MockCommentService
-func (_mock *MockCommentService) Add(ctx context.Context, ref service.CardRef, text string) (*service.Comment, error) {
+func (_mock *MockCommentService) Add(ctx context.Context, ref service.CardRef, text string) (*service.AddedComment, error) {
 	ret := _mock.Called(ctx, ref, text)
 
 	if len(ret) == 0 {
 		panic("no return value specified for Add")
 	}
 
-	var r0 *service.Comment
+	var r0 *service.AddedComment
 	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(context.Context, service.CardRef, string) (*service.Comment, error)); ok {
+	if returnFunc, ok := ret.Get(0).(func(context.Context, service.CardRef, string) (*service.AddedComment, error)); ok {
 		return returnFunc(ctx, ref, text)
 	}
-	if returnFunc, ok := ret.Get(0).(func(context.Context, service.CardRef, string) *service.Comment); ok {
+	if returnFunc, ok := ret.Get(0).(func(context.Context, service.CardRef, string) *service.AddedComment); ok {
 		r0 = returnFunc(ctx, ref, text)
 	} else {
 		if ret.Get(0) != nil {
-			r0 = ret.Get(0).(*service.Comment)
+			r0 = ret.Get(0).(*service.AddedComment)
 		}
 	}
 	if returnFunc, ok := ret.Get(1).(func(context.Context, service.CardRef, string) error); ok {
@@ -899,12 +899,12 @@ func (_c *MockCommentService_Add_Call) Run(run func(ctx context.Context, ref ser
 	return _c
 }
 
-func (_c *MockCommentService_Add_Call) Return(comment *service.Comment, err error) *MockCommentService_Add_Call {
-	_c.Call.Return(comment, err)
+func (_c *MockCommentService_Add_Call) Return(addedComment *service.AddedComment, err error) *MockCommentService_Add_Call {
+	_c.Call.Return(addedComment, err)
 	return _c
 }
 
-func (_c *MockCommentService_Add_Call) RunAndReturn(run func(ctx context.Context, ref service.CardRef, text string) (*service.Comment, error)) *MockCommentService_Add_Call {
+func (_c *MockCommentService_Add_Call) RunAndReturn(run func(ctx context.Context, ref service.CardRef, text string) (*service.AddedComment, error)) *MockCommentService_Add_Call {
 	_c.Call.Return(run)
 	return _c
 }
@@ -967,31 +967,20 @@ func (_c *MockCommentService_Delete_Call) RunAndReturn(run func(ctx context.Cont
 }
 
 // Update provides a mock function for the type MockCommentService
-func (_mock *MockCommentService) Update(ctx context.Context, id string, text string) (*service.Comment, error) {
+func (_mock *MockCommentService) Update(ctx context.Context, id string, text string) error {
 	ret := _mock.Called(ctx, id, text)
 
 	if len(ret) == 0 {
 		panic("no return value specified for Update")
 	}
 
-	var r0 *service.Comment
-	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(context.Context, string, string) (*service.Comment, error)); ok {
-		return returnFunc(ctx, id, text)
-	}
-	if returnFunc, ok := ret.Get(0).(func(context.Context, string, string) *service.Comment); ok {
+	var r0 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, string, string) error); ok {
 		r0 = returnFunc(ctx, id, text)
 	} else {
-		if ret.Get(0) != nil {
-			r0 = ret.Get(0).(*service.Comment)
-		}
+		r0 = ret.Error(0)
 	}
-	if returnFunc, ok := ret.Get(1).(func(context.Context, string, string) error); ok {
-		r1 = returnFunc(ctx, id, text)
-	} else {
-		r1 = ret.Error(1)
-	}
-	return r0, r1
+	return r0
 }
 
 // MockCommentService_Update_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'Update'
@@ -1030,12 +1019,12 @@ func (_c *MockCommentService_Update_Call) Run(run func(ctx context.Context, id s
 	return _c
 }
 
-func (_c *MockCommentService_Update_Call) Return(comment *service.Comment, err error) *MockCommentService_Update_Call {
-	_c.Call.Return(comment, err)
+func (_c *MockCommentService_Update_Call) Return(err error) *MockCommentService_Update_Call {
+	_c.Call.Return(err)
 	return _c
 }
 
-func (_c *MockCommentService_Update_Call) RunAndReturn(run func(ctx context.Context, id string, text string) (*service.Comment, error)) *MockCommentService_Update_Call {
+func (_c *MockCommentService_Update_Call) RunAndReturn(run func(ctx context.Context, id string, text string) error) *MockCommentService_Update_Call {
 	_c.Call.Return(run)
 	return _c
 }

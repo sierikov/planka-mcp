@@ -240,7 +240,6 @@ func TestUpdateTasksRefusesBeforeWriting(t *testing.T) {
 		items []TaskUpdate
 		want  string
 	}{
-		"move without card": {nil, []TaskUpdate{{ID: "t1", Checklist: "Later"}}, "item 1 (t1): moving, reordering or assigning a task needs card"},
 		"two places":        {nil, []TaskUpdate{{ID: "t1", Position: "top", After: "t2"}}, "give one of position, after and before"},
 		"unknown position":  {nil, []TaskUpdate{{ID: "t1", Position: "middle"}}, `unknown position "middle": use top or bottom`},
 		"not on the card":   {twoLists(), []TaskUpdate{{ID: "t1", Position: "top"}, {ID: "x9", Position: "top"}}, `item 2: task x9 is not on card "Alpha"`},
@@ -252,14 +251,11 @@ func TestUpdateTasksRefusesBeforeWriting(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			f := newTasksFixture(t)
-			card := alphaRef
-			if tc.card == nil {
-				card = CardRef{}
-			} else {
+			if tc.card != nil { // nil: refused before anything is read
 				f.lockedCard(tc.card, nil)
 			}
 
-			_, err := f.tasks.Update(t.Context(), card, tc.items)
+			_, err := f.tasks.Update(t.Context(), alphaRef, tc.items)
 
 			require.ErrorContains(t, err, tc.want)
 		})

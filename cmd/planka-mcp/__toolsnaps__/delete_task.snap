@@ -5,16 +5,12 @@
     "openWorldHint": false,
     "readOnlyHint": false
   },
-  "description": "Use this to remove tasks from the checklists of a Planka card for good: one with task_id, or several with task_ids. Returns the deleted tasks' ids.",
+  "description": "Use this to remove tasks from the checklists of a Planka card for good, one or several in one call. Returns the deleted tasks' ids.",
   "inputSchema": {
     "additionalProperties": false,
     "properties": {
-      "task_id": {
-        "description": "ID of the task to delete, from get_card",
-        "type": "string"
-      },
       "task_ids": {
-        "description": "IDs of several tasks to delete in one call, instead of task_id",
+        "description": "IDs of the tasks to delete, from get_card",
         "items": {
           "type": "string"
         },
@@ -24,6 +20,9 @@
         ]
       }
     },
+    "required": [
+      "task_ids"
+    ],
     "type": "object"
   },
   "name": "delete_task",

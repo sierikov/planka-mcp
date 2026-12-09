@@ -109,8 +109,8 @@ func TestToolDescriptionsAndSchemas(t *testing.T) {
 		"update_comment": {"comment_id", "text"},
 		"delete_comment": {"comment_id"},
 		"add_tasks":      {"card", "items"},
-		"update_tasks":   {"items"},
-		"delete_task":    nil,
+		"update_tasks":   {"card", "items"},
+		"delete_task":    {"task_ids"},
 
 		"create_checklist": {"card", "name"},
 		"update_checklist": {"card", "checklist"},
@@ -178,7 +178,7 @@ func TestToolDescriptionsAndSchemas(t *testing.T) {
 }
 
 func TestServerInstructions(t *testing.T) {
-	assert.LessOrEqual(t, strings.Count(instructions, "\n")+1, 12)
+	assert.LessOrEqual(t, strings.Count(instructions, "\n")+1, 10)
 	for _, want := range []string{"list_boards", "get_card", "move_card", "add_comment", "include_archived",
 		"lists, labels and people are given by name", "or by ID", "candidates with their IDs: retry with one of the IDs"} {
 		assert.Contains(t, instructions, want)
