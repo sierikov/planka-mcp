@@ -126,11 +126,7 @@ func (s *boardSnapshot) archiveList() *planka.List {
 // kanbanListByName finds a kanban list by ID, or else by name; see matchName
 // for the rules.
 func (s *boardSnapshot) kanbanListByName(name string) (planka.List, error) {
-	lists := s.kanbanLists()
-	if l, ok := byID(name, lists, listID); ok {
-		return l, nil
-	}
-	return matchName("list", name, s.scope(), lists, listLabel, listID)
+	return matchName("list", name, s.scope(), s.kanbanLists(), listLabel, listID)
 }
 
 // listByName finds a list by name. Besides the kanban lists it accepts the
@@ -149,11 +145,7 @@ func (s *boardSnapshot) listByName(name string) (planka.List, error) {
 
 // labelByName finds a label by ID, or else by its display name.
 func (s *boardSnapshot) labelByName(name string) (planka.Label, error) {
-	labels := s.sortedLabels()
-	if l, ok := byID(name, labels, labelID); ok {
-		return l, nil
-	}
-	return matchName("label", name, s.scope(), labels, labelName, labelID)
+	return matchName("label", name, s.scope(), s.sortedLabels(), labelName, labelID)
 }
 
 // userByName finds a user by ID, username or full name, in that order. "me"
@@ -167,9 +159,6 @@ func (s *boardSnapshot) userByName(name, meID string) (planka.User, error) {
 		return planka.User{ID: meID}, nil
 	}
 	users := s.resp.Included.Users
-	if u, ok := byID(name, users, userID); ok {
-		return u, nil
-	}
 	for _, u := range users {
 		if q != "" && normalize(u.Username) == q {
 			return u, nil

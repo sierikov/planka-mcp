@@ -22,58 +22,90 @@ func jsLen(s string) int {
 	return n
 }
 
-// findMatches returns the indexes of the names that match query: the exact
-// matches when there are any, otherwise the prefix matches. An empty query
-// matches nothing.
-func findMatches(query string, names []string) []int {
+// exactMatches returns the indexes of the names that are query, case and
+// surrounding space ignored. An empty query matches nothing.
+func exactMatches(query string, names []string) []int {
 	q := normalize(query)
 	if q == "" {
 		return nil
 	}
-	var exact, prefix []int
+	var found []int
 	for i, n := range names {
-		switch nn := normalize(n); {
-		case nn == q:
-			exact = append(exact, i)
-		case strings.HasPrefix(nn, q):
-			prefix = append(prefix, i)
+		if normalize(n) == q {
+			found = append(found, i)
 		}
 	}
-	if len(exact) > 0 {
-		return exact
-	}
-	return prefix
+	return found
 }
 
-// matchName finds the one item whose name matches query. The match ignores
-// case and surrounding space; an exact match beats a prefix match. No match is
-// an UnknownNameError that lists every name, several equal matches an
-// AmbiguousError. scope says where the items live, for example `board "X"`.
-// id, when not nil, gives each candidate of an AmbiguousError its ID, so the
-// caller can retry with it.
-func matchName[T any](kind, query, scope string, items []T, name, id func(T) string) (T, error) {
+// findMatches returns the indexes of the names that match query: the exact
+// matches when there are any, otherwise the prefix matches. An empty query
+// matches nothing.
+func findMatches(query string, names []string) []int {
+	if found := exactMatches(query, names); len(found) > 0 {
+		return found
+	}
+	q := normalize(query)
+	if q == "" {
+		return nil
+	}
+	var found []int
+	for i, n := range names {
+		if strings.HasPrefix(normalize(n), q) {
+			found = append(found, i)
+		}
+	}
+	return found
+}
+
+// matchName finds the one item ref names: the item whose ID it is, or else the
+// one whose name matches, case and surrounding space ignored, an exact match
+// beating a prefix. No match is an UnknownNameError that lists every name,
+// several equal matches an AmbiguousError. scope says where the items live,
+// for example `board "X"`. id, when not nil, gives each candidate of an
+// AmbiguousError its ID, so the caller can retry with it.
+func matchName[T any](kind, ref, scope string, items []T, name, id func(T) string) (T, error) {
+	return pickName(kind, ref, scope, items, name, id, findMatches)
+}
+
+// exactName is matchName without prefixes: only a whole name matches. Writes
+// use it, so that a short name never picks the wrong thing to change, and a
+// name that is not there can be told apart and created.
+func exactName[T any](kind, ref, scope string, items []T, name, id func(T) string) (T, error) {
+	return pickName(kind, ref, scope, items, name, id, exactMatches)
+}
+
+// pickName is matchName and exactName, with the name matching given as match.
+func pickName[T any](kind, ref, scope string, items []T, name, id func(T) string, match func(string, []string) []int) (T, error) {
+	var zero T
+	ref = strings.TrimSpace(ref)
+	if ref == "" {
+		return zero, fmt.Errorf("%s is empty: give its name or ID", kind)
+	}
+	if id != nil {
+		if it, ok := byID(ref, items, id); ok {
+			return it, nil
+		}
+	}
 	names := make([]string, len(items))
 	for i, it := range items {
 		names[i] = name(it)
 	}
-	found := findMatches(query, names)
+	found := match(ref, names)
 	switch len(found) {
 	case 0:
-		var zero T
-		return zero, &UnknownNameError{Kind: kind, Name: query, Scope: scope, Valid: names}
+		return zero, &UnknownNameError{Kind: kind, Name: ref, Scope: scope, Valid: names}
 	case 1:
 		return items[found[0]], nil
-	default:
-		cands := make([]Candidate, len(found))
-		for i, idx := range found {
-			cands[i] = Candidate{Label: names[idx]}
-			if id != nil {
-				cands[i].ID = id(items[idx])
-			}
-		}
-		var zero T
-		return zero, &AmbiguousError{Kind: kind, Query: query, Candidates: cands}
 	}
+	cands := make([]Candidate, len(found))
+	for i, idx := range found {
+		cands[i] = Candidate{Label: names[idx]}
+		if id != nil {
+			cands[i].ID = id(items[idx])
+		}
+	}
+	return zero, &AmbiguousError{Kind: kind, Query: ref, Candidates: cands}
 }
 
 // uniqueName refuses name when an item other than skip, the one being renamed,

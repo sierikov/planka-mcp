@@ -222,30 +222,9 @@ func cardScope(cr *planka.CardResponse) string {
 }
 
 // exactChecklist finds the checklist a write targets: by ID, or by its exact
-// name, case and surrounding space ignored. A prefix does not count.
+// name. A prefix does not count.
 func exactChecklist(cr *planka.CardResponse, lists []planka.TaskList, ref string) (planka.TaskList, error) {
-	if strings.TrimSpace(ref) == "" {
-		return planka.TaskList{}, errors.New("checklist is empty: give its name or ID")
-	}
-	if l, ok := byID(ref, lists, taskListID); ok {
-		return l, nil
-	}
-	found, err := findTaskList(lists, ref)
-	switch {
-	case err != nil:
-		var amb *AmbiguousError
-		if errors.As(err, &amb) {
-			amb.Kind = "checklist"
-		}
-		return planka.TaskList{}, err
-	case found != nil:
-		return *found, nil
-	}
-	names := make([]string, len(lists))
-	for i, l := range lists {
-		names[i] = l.Name
-	}
-	return planka.TaskList{}, &UnknownNameError{Kind: "checklist", Name: strings.TrimSpace(ref), Scope: cardScope(cr), Valid: names}
+	return exactName("checklist", ref, cardScope(cr), lists, taskListName, taskListID)
 }
 
 func taskListID(l planka.TaskList) string   { return l.ID }

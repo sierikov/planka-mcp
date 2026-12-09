@@ -23,7 +23,6 @@ func TestMatchName(t *testing.T) {
 		{name: "two exact matches are ambiguous", query: "done", items: []string{"Done", "Open", "DONE"}, wantErr: &AmbiguousError{}},
 		{name: "two prefix matches are ambiguous", query: "bug", items: []string{"bugfix", "bugs"}, wantErr: &AmbiguousError{}},
 		{name: "a miss is an unknown name", query: "Doing", items: []string{"Open", "Done"}, wantErr: &UnknownNameError{}},
-		{name: "an empty query is an unknown name", query: "  ", items: []string{"Open"}, wantErr: &UnknownNameError{}},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
@@ -48,10 +47,32 @@ func TestMatchName(t *testing.T) {
 	}
 }
 
+func TestMatchNameRefusesAnEmptyQuery(t *testing.T) {
+	_, err := matchName("list", "  ", `board "B"`, []string{"Open"}, func(s string) string { return s }, nil)
+
+	require.EqualError(t, err, "list is empty: give its name or ID")
+}
+
 type named struct{ id, name string }
 
 func namedName(n named) string { return n.name }
 func namedID(n named) string   { return n.id }
+
+func TestExactNameTakesWholeNamesAndIDs(t *testing.T) {
+	items := []named{{"11", "Ready for release"}, {"12", "2026"}}
+
+	_, err := exactName("list", "ready", "", items, namedName, namedID)
+	var unk *UnknownNameError
+	require.ErrorAs(t, err, &unk, "a prefix is no match")
+
+	got, err := exactName("list", " 11 ", "", items, namedName, namedID)
+	require.NoError(t, err)
+	assert.Equal(t, "Ready for release", got.name, "an ID wins")
+
+	got, err = exactName("list", "2026", "", items, namedName, namedID)
+	require.NoError(t, err)
+	assert.Equal(t, "12", got.id, "a number that is no ID is still a name")
+}
 
 func TestUniqueName(t *testing.T) {
 	items := []named{{"1", "Done"}, {"2", "Open"}}

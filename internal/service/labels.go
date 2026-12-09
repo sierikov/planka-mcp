@@ -272,24 +272,10 @@ func checkLabelColor(color string) error {
 	return nil
 }
 
-// targetLabel finds the label a label write targets with exactLabel: by ID,
-// or by its exact name (an unnamed label by its colour). No match is an
-// UnknownNameError that lists the board's labels.
+// targetLabel finds the label a label write targets: by ID, or by its exact
+// name (an unnamed label by its colour).
 func targetLabel(snap *boardSnapshot, ref string) (planka.Label, error) {
-	ref = strings.TrimSpace(ref)
-	if ref == "" {
-		return planka.Label{}, errors.New("label is empty: give its name or ID")
-	}
-	l, ok, err := exactLabel(snap, ref)
-	if err != nil || ok {
-		return l, err
-	}
-	labels := snap.sortedLabels()
-	names := make([]string, len(labels))
-	for i, l := range labels {
-		names[i] = labelName(l)
-	}
-	return planka.Label{}, &UnknownNameError{Kind: "label", Name: ref, Scope: snap.scope(), Valid: names}
+	return exactName("label", ref, snap.scope(), snap.sortedLabels(), labelName, labelID)
 }
 
 // ownName is a label's own name, empty for a label shown by its colour, so

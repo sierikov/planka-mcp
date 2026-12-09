@@ -94,16 +94,16 @@ func planLabels(snap *boardSnapshot, have, add, remove []string, create bool) (a
 func planLabelAdds(snap *boardSnapshot, have, add []string, create bool) ([]labelAdd, error) {
 	var adds []labelAdd
 	for _, name := range add {
-		if strings.TrimSpace(name) == "" {
-			return nil, errors.New("label name is empty")
-		}
-		l, found, err := exactLabel(snap, name)
+		l, err := exactName("label", name, snap.scope(), snap.sortedLabels(), labelName, labelID)
+		var unknown *UnknownNameError
+		missing := errors.As(err, &unknown)
 		switch {
-		case err != nil:
+		case missing && !create:
+			unknown.Hint = "set create_labels to create it"
 			return nil, err
-		case !found && !create:
-			return nil, unknownLabel(snap, strings.TrimSpace(name))
-		case !found:
+		case err != nil && !missing:
+			return nil, err
+		case missing:
 			name = strings.TrimSpace(name)
 			if !slices.ContainsFunc(adds, func(a labelAdd) bool { return normalize(a.create) == normalize(name) }) {
 				adds = append(adds, labelAdd{create: name})
@@ -113,33 +113,6 @@ func planLabelAdds(snap *boardSnapshot, have, add []string, create bool) ([]labe
 		}
 	}
 	return adds, nil
-}
-
-// exactLabel finds the label whose ID is name, or else whose display name
-// equals name. Two labels of that name are an AmbiguousError that lists their
-// IDs.
-func exactLabel(snap *boardSnapshot, name string) (planka.Label, bool, error) {
-	labels := snap.sortedLabels()
-	if l, ok := byID(name, labels, labelID); ok {
-		return l, true, nil
-	}
-	var found []planka.Label
-	for _, l := range labels {
-		if normalize(labelName(l)) == normalize(name) {
-			found = append(found, l)
-		}
-	}
-	switch len(found) {
-	case 0:
-		return planka.Label{}, false, nil
-	case 1:
-		return found[0], true, nil
-	}
-	cands := make([]Candidate, len(found))
-	for i, l := range found {
-		cands[i] = Candidate{ID: l.ID, Label: labelName(l)}
-	}
-	return planka.Label{}, false, &AmbiguousError{Kind: "label", Query: name, Candidates: cands}
 }
 
 // members is the board's view restricted to the users who are members of it.
@@ -257,15 +230,4 @@ func appliedNote(fields bool, created []string) string {
 		return ""
 	}
 	return " (" + strings.Join(parts, "; ") + ")"
-}
-
-// unknownLabel reports a label name the board lacks, listing the board's
-// labels and how to create it.
-func unknownLabel(snap *boardSnapshot, name string) error {
-	labels := snap.sortedLabels()
-	valid := make([]string, len(labels))
-	for i, l := range labels {
-		valid[i] = labelName(l)
-	}
-	return &UnknownNameError{Kind: "label", Name: name, Scope: snap.scope(), Valid: valid, Hint: "set create_labels to create it"}
 }

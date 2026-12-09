@@ -37,8 +37,8 @@ type TaskInput struct {
 }
 
 // Add appends tasks to a checklist of a card, at the bottom and in order, and
-// returns the checklist as it is afterwards. The checklist is found by its
-// name, exactly but ignoring case ("Tasks" when taskList is empty); a missing
+// returns the checklist as it is afterwards. The checklist is found by its ID
+// or its exact name, case ignored ("Tasks" when taskList is empty); a missing
 // one is created at the bottom of the card's checklists. The card and every
 // item are resolved before the first write, so a bad item changes nothing.
 func (t *Tasks) Add(ctx context.Context, ref CardRef, taskList string, items []TaskInput) (*TaskList, error) {
@@ -62,19 +62,12 @@ func (t *Tasks) Add(ctx context.Context, ref CardRef, taskList string, items []T
 	if err != nil {
 		return nil, notFound("card", id, err)
 	}
-	list, err := findTaskList(cur.Included.TaskLists, listName)
+	list, created, err := t.checklistFor(ctx, cur, listName)
 	if err != nil {
 		return nil, err
 	}
-
-	created := list == nil
 	var taken []float64
-	if created {
-		req := planka.CreateTaskListRequest{Name: listName, Position: bottomPosition(taskListPositions(cur.Included.TaskLists))}
-		if list, err = t.api.CreateTaskList(ctx, id, req); err != nil {
-			return nil, err
-		}
-	} else {
+	if !created {
 		taken = taskPositions(cur.Included.Tasks, list.ID)
 	}
 	if err := t.addAll(ctx, list, created, bottomPosition(taken), items, links); err != nil {
@@ -94,6 +87,19 @@ func (t *Tasks) Add(ctx context.Context, ref CardRef, taskList string, items []T
 		}
 	}
 	return out, nil
+}
+
+// checklistFor finds the checklist called name on the card cur, or, when there
+// is none, creates it below the card's other checklists. created says which.
+func (t *Tasks) checklistFor(ctx context.Context, cur *planka.CardResponse, name string) (list *planka.TaskList, created bool, err error) {
+	found, err := exactChecklist(cur, cur.Included.TaskLists, name)
+	var unknown *UnknownNameError
+	if !errors.As(err, &unknown) {
+		return &found, false, err
+	}
+	req := planka.CreateTaskListRequest{Name: name, Position: bottomPosition(taskListPositions(cur.Included.TaskLists))}
+	list, err = t.api.CreateTaskList(ctx, cur.Item.ID, req)
+	return list, true, err
 }
 
 // checklistOf is the checklist list as the card cr holds it. A task that
@@ -234,29 +240,6 @@ func (t *Tasks) linkID(ctx context.Context, link, parentID, boardID string) (str
 		}
 	}
 	return id, nil
-}
-
-// findTaskList returns the checklist called name, ignoring case, or nil if
-// there is none. No prefix matching: a missing checklist gets created, so a
-// near miss must not pass for a hit. Two with the same name are ambiguous.
-func findTaskList(lists []planka.TaskList, name string) (*planka.TaskList, error) {
-	var found []planka.TaskList
-	for _, tl := range lists {
-		if normalize(tl.Name) == normalize(name) {
-			found = append(found, tl)
-		}
-	}
-	switch len(found) {
-	case 0:
-		return nil, nil
-	case 1:
-		return &found[0], nil
-	}
-	cands := make([]Candidate, len(found))
-	for i, tl := range found {
-		cands[i] = Candidate{ID: tl.ID, Label: tl.Name}
-	}
-	return nil, &AmbiguousError{Kind: "task list", Query: name, Candidates: cands}
 }
 
 // taskView is what converting a task needs besides the task: link summarises

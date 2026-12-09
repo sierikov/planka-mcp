@@ -230,37 +230,11 @@ func coverPatch(target planka.Attachment, cover string, want *bool) (planka.Upda
 	return patch, nil
 }
 
-// exactAttachment finds the attachment a write targets: by ID, or by its exact
-// name, case and surrounding space ignored. A prefix does not count, and two
-// attachments of the same name are an AmbiguousError.
+// exactAttachment finds the attachment a write or read targets: by ID, or by
+// its exact name. A prefix does not count.
 func exactAttachment(cr *planka.CardResponse, ref string) (planka.Attachment, error) {
-	ref = strings.TrimSpace(ref)
-	if ref == "" {
-		return planka.Attachment{}, errors.New("attachment is empty: give its name or ID")
-	}
-	all := cr.Included.Attachments
-	if at, ok := byID(ref, all, func(at planka.Attachment) string { return at.ID }); ok {
-		return at, nil
-	}
-	var found []planka.Attachment
-	names := make([]string, len(all))
-	for i, at := range all {
-		names[i] = at.Name
-		if normalize(at.Name) == normalize(ref) {
-			found = append(found, at)
-		}
-	}
-	switch len(found) {
-	case 0:
-		return planka.Attachment{}, &UnknownNameError{Kind: "attachment", Name: ref, Scope: cardScope(cr), Valid: names}
-	case 1:
-		return found[0], nil
-	}
-	cands := make([]Candidate, len(found))
-	for i, at := range found {
-		cands[i] = Candidate{ID: at.ID, Label: at.Name}
-	}
-	return planka.Attachment{}, &AmbiguousError{Kind: "attachment", Query: ref, Candidates: cands}
+	return exactName("attachment", ref, cardScope(cr), cr.Included.Attachments,
+		func(a planka.Attachment) string { return a.Name }, func(a planka.Attachment) string { return a.ID })
 }
 
 // attachmentName trims name, or takes fallback when it is empty, and checks

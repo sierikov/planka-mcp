@@ -418,14 +418,7 @@ func newBoardLists(active []string, closed string) ([]boardList, error) {
 
 // pickProject finds a project by ID or name among those the user can see.
 func pickProject(resp *planka.ProjectsResponse, ref string) (planka.Project, error) {
-	if strings.TrimSpace(ref) == "" {
-		return planka.Project{}, errors.New("project is empty: give its name or ID")
-	}
-	if p, ok := byID(ref, resp.Items, func(p planka.Project) string { return p.ID }); ok {
-		return p, nil
-	}
-	return matchName("project", strings.TrimSpace(ref), "", resp.Items,
-		func(p planka.Project) string { return p.Name }, func(p planka.Project) string { return p.ID })
+	return matchName("project", ref, "", resp.Items, nameOf, idOf)
 }
 
 // managerOnly explains Planka refusing a write only a project manager may

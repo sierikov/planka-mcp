@@ -363,35 +363,11 @@ func checkListColor(color string, allowNone bool) error {
 	return fmt.Errorf("unknown list color %q; colors: %s", color, valid)
 }
 
-// exactList finds the list a write targets: by ID, or by its exact name, case
-// and surrounding space ignored. A prefix, which reads accept, does not count:
-// a write must not hit the wrong list.
+// exactList finds the list a write targets: by ID, or by its exact name. A
+// prefix, which reads accept, does not count: a write must not hit the wrong
+// list.
 func exactList(snap *boardSnapshot, ref string) (planka.List, error) {
-	lists := snap.kanbanLists()
-	if l, ok := byID(ref, lists, listID); ok {
-		return l, nil
-	}
-	var found []planka.List
-	for _, l := range lists {
-		if normalize(listLabel(l)) == normalize(ref) {
-			found = append(found, l)
-		}
-	}
-	switch len(found) {
-	case 1:
-		return found[0], nil
-	case 0:
-		names := make([]string, len(lists))
-		for i, l := range lists {
-			names[i] = listLabel(l)
-		}
-		return planka.List{}, &UnknownNameError{Kind: "list", Name: strings.TrimSpace(ref), Scope: snap.scope(), Valid: names}
-	}
-	cands := make([]Candidate, len(found))
-	for i, l := range found {
-		cands[i] = Candidate{ID: l.ID, Label: listLabel(l)}
-	}
-	return planka.List{}, &AmbiguousError{Kind: "list", Query: ref, Candidates: cands}
+	return exactName("list", ref, snap.scope(), snap.kanbanLists(), listLabel, listID)
 }
 
 // listPosition is the position that puts a list where place says among the

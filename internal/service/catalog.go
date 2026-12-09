@@ -125,34 +125,20 @@ func pickBoard(refs []BoardRef, ref string) (BoardRef, error) {
 func boardLabel(b BoardRef) string { return b.Project + " / " + b.Name }
 
 // boardByName matches ref against "Project / Board" labels exactly, then
-// against board names. Several equal matches are an AmbiguousError.
+// against board names. Several equal matches are an AmbiguousError whose
+// candidates show their project.
 func boardByName(refs []BoardRef, ref string) (BoardRef, error) {
-	labels := make([]string, len(refs))
 	names := make([]string, len(refs))
 	for i, b := range refs {
-		labels[i], names[i] = boardLabel(b), b.Name
+		names[i] = b.Name
 	}
-	var found []int
-	for i, l := range labels {
-		if normalize(l) == normalize(ref) {
-			found = append(found, i)
+	labelThenName := func(ref string, labels []string) []int {
+		if found := exactMatches(ref, labels); len(found) > 0 {
+			return found
 		}
+		return findMatches(ref, names)
 	}
-	if len(found) == 0 {
-		found = findMatches(ref, names)
-	}
-	switch len(found) {
-	case 0:
-		return BoardRef{}, &UnknownNameError{Kind: "board", Name: ref, Valid: labels}
-	case 1:
-		return refs[found[0]], nil
-	default:
-		cands := make([]Candidate, len(found))
-		for i, idx := range found {
-			cands[i] = Candidate{ID: refs[idx].ID, Label: labels[idx]}
-		}
-		return BoardRef{}, &AmbiguousError{Kind: "board", Query: ref, Candidates: cands}
-	}
+	return pickName("board", ref, "", refs, boardLabel, func(b BoardRef) string { return b.ID }, labelThenName)
 }
 
 // groupBoards groups the boards by project, in project order, each project's
