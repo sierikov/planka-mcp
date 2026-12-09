@@ -1,11 +1,9 @@
 package planka
 
 import (
-	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
-	"io"
 	"net/http"
 	"strings"
 	"sync"
@@ -82,41 +80,26 @@ func (c *Client) dropSession(token string) {
 
 // login posts the credentials to Planka and returns the new session token.
 func (c *Client) login(ctx context.Context) (string, error) {
-	body, err := json.Marshal(map[string]string{
+	req, err := c.newRequest(ctx, credential{}, http.MethodPost, loginPath, nil, map[string]string{
 		"emailOrUsername": c.session.username,
 		"password":        c.session.password,
 	})
 	if err != nil {
-		return "", fmt.Errorf("encoding login: %w", err)
-	}
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, c.baseURL+loginPath, bytes.NewReader(body))
-	if err != nil {
 		return "", err
 	}
-	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("Accept", "application/json")
-
-	resp, err := c.httpClient.Do(req)
+	a, err := c.exchange(c.httpClient, req, 0)
 	if err != nil {
 		return "", fmt.Errorf("logging in to Planka: %w", err)
 	}
-	defer func() { _ = resp.Body.Close() }()
-	if resp.StatusCode >= http.StatusMultipleChoices && resp.StatusCode < http.StatusBadRequest {
-		return "", redirectError(req, resp)
-	}
-	respBody, err := io.ReadAll(resp.Body)
-	if err != nil {
-		return "", fmt.Errorf("logging in to Planka: reading response: %w", err)
-	}
-	if resp.StatusCode < http.StatusOK || resp.StatusCode >= http.StatusMultipleChoices {
-		return "", loginRefusal(resp.StatusCode, respBody)
+	if !a.ok() {
+		return "", loginRefusal(a.status, a.body)
 	}
 	var out struct {
 		Item string `json:"item"`
 	}
-	if err := json.Unmarshal(respBody, &out); err != nil || out.Item == "" {
+	if err := json.Unmarshal(a.body, &out); err != nil || out.Item == "" {
 		// Not echoed: an answer in an unknown shape may still carry a token.
-		return "", fmt.Errorf("logging in to Planka: unexpected answer (HTTP %d, %d bytes)", resp.StatusCode, len(respBody))
+		return "", fmt.Errorf("logging in to Planka: unexpected answer (HTTP %d, %d bytes)", a.status, len(a.body))
 	}
 	return out.Item, nil
 }

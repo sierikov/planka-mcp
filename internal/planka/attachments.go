@@ -5,7 +5,6 @@ import (
 	"cmp"
 	"context"
 	"fmt"
-	"io"
 	"mime/multipart"
 	"net/http"
 	"net/textproto"
@@ -144,26 +143,12 @@ func (c *Client) fetch(ctx context.Context, cred credential, path string, limit 
 	} else {
 		req.Header.Set(cred.header, cred.value)
 	}
-	resp, err := c.uploadClient.Do(req) // a large file may take long
+	a, err := c.exchange(c.uploadClient, req, limit) // a large file may take long
 	if err != nil {
-		return nil, c.unreachable(fmt.Errorf("request failed: %w", err))
+		return nil, err
 	}
-	defer func() { _ = resp.Body.Close() }()
-	switch {
-	case resp.StatusCode >= http.StatusMultipleChoices && resp.StatusCode < http.StatusBadRequest:
-		return nil, c.redirected(req, resp)
-	case resp.StatusCode < http.StatusOK || resp.StatusCode >= http.StatusMultipleChoices:
-		body, _ := io.ReadAll(io.LimitReader(resp.Body, maxErrorBody))
-		return nil, &APIError{Status: resp.StatusCode, Body: truncate(string(body))}
-	case resp.ContentLength > limit:
-		return nil, &FileTooLargeError{Limit: limit}
+	if !a.ok() {
+		return nil, &APIError{Status: a.status, Body: truncate(string(a.body))}
 	}
-	data, err := io.ReadAll(io.LimitReader(resp.Body, limit+1))
-	if err != nil {
-		return nil, c.unreachable(fmt.Errorf("reading the file: %w", err))
-	}
-	if int64(len(data)) > limit {
-		return nil, &FileTooLargeError{Limit: limit}
-	}
-	return &FileContent{Data: data, ContentType: resp.Header.Get("Content-Type")}, nil
+	return &FileContent{Data: a.body, ContentType: a.header.Get("Content-Type")}, nil
 }

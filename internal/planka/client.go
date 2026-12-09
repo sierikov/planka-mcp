@@ -245,7 +245,9 @@ func (c *Client) newRequest(ctx context.Context, cred credential, method, path s
 	if err != nil {
 		return nil, err
 	}
-	req.Header.Set(cred.header, cred.value)
+	if cred.header != "" {
+		req.Header.Set(cred.header, cred.value)
+	}
 	req.Header.Set("Accept", "application/json")
 	if contentType != "" {
 		req.Header.Set("Content-Type", contentType)
@@ -295,34 +297,67 @@ func (c *Client) send(ctx context.Context, cred credential, method, path string,
 	if err != nil {
 		return err
 	}
-
 	h := c.httpClient
 	if b, ok := body.(rawBody); ok && b.upload {
 		h = c.uploadClient
 	}
-	resp, err := h.Do(req)
+	a, err := c.exchange(h, req, 0)
 	if err != nil {
-		return c.unreachable(fmt.Errorf("request failed: %w", err))
+		return err
 	}
-	defer func() { _ = resp.Body.Close() }()
-
-	if resp.StatusCode >= http.StatusMultipleChoices && resp.StatusCode < http.StatusBadRequest {
-		return c.redirected(req, resp)
-	}
-	respBody, err := io.ReadAll(resp.Body)
-	if err != nil {
-		return c.unreachable(fmt.Errorf("reading response: %w", err))
-	}
-	if resp.StatusCode < http.StatusOK || resp.StatusCode >= http.StatusMultipleChoices {
-		return &APIError{Status: resp.StatusCode, Body: truncate(string(respBody))}
+	if !a.ok() {
+		return &APIError{Status: a.status, Body: truncate(string(a.body))}
 	}
 	if out == nil {
 		return nil
 	}
-	if err := json.Unmarshal(respBody, out); err != nil {
+	if err := json.Unmarshal(a.body, out); err != nil {
 		return fmt.Errorf("decoding response: %w", err)
 	}
 	return nil
+}
+
+// answer is what Planka answered a request with.
+type answer struct {
+	status int
+	header http.Header
+	body   []byte
+}
+
+// ok says the status is a success.
+func (a *answer) ok() bool {
+	return a.status >= http.StatusOK && a.status < http.StatusMultipleChoices
+}
+
+// exchange sends req through h and reads the answer, whatever its status. A
+// redirect is an error: following it would send the credentials to wherever it
+// points. With limit > 0, a successful answer longer than limit bytes is a
+// *FileTooLargeError, told from Content-Length without reading it when Planka
+// sends one.
+func (c *Client) exchange(h *http.Client, req *http.Request, limit int64) (*answer, error) {
+	resp, err := h.Do(req)
+	if err != nil {
+		return nil, c.unreachable(fmt.Errorf("request failed: %w", err))
+	}
+	defer func() { _ = resp.Body.Close() }()
+	if resp.StatusCode >= http.StatusMultipleChoices && resp.StatusCode < http.StatusBadRequest {
+		return nil, c.redirected(req, resp)
+	}
+	a := &answer{status: resp.StatusCode, header: resp.Header}
+	r := io.Reader(resp.Body)
+	if limit > 0 {
+		if a.ok() && resp.ContentLength > limit {
+			return nil, &FileTooLargeError{Limit: limit}
+		}
+		r = io.LimitReader(resp.Body, limit+1)
+	}
+	if a.body, err = io.ReadAll(r); err != nil {
+		return nil, c.unreachable(fmt.Errorf("reading response: %w", err))
+	}
+	if limit > 0 && a.ok() && int64(len(a.body)) > limit {
+		return nil, &FileTooLargeError{Limit: limit}
+	}
+	return a, nil
 }
 
 // redirected is the error for a 3xx answer, which the client never follows:
