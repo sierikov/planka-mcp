@@ -152,3 +152,55 @@ func TestAttachmentSizeMayBeAString(t *testing.T) {
 	assert.Equal(t, "2048", a.Data.Size.String())
 	assert.Nil(t, a.Data.Image)
 }
+
+func TestDownloadAttachmentWithAnAPIKey(t *testing.T) {
+	c, srv := newTestClient(t, map[string]any{
+		"GET /attachments/a1/download/cv en.pdf": plankatest.File{ContentType: "application/pdf", Data: []byte("%PDF-1.4 data")},
+	})
+
+	// Planka names its own address in the URL, which may differ from the client's.
+	f, err := c.DownloadAttachment(t.Context(), "a1", "https://planka.internal.example.com/attachments/a1/download/cv%20en.pdf", 1<<20)
+
+	require.NoError(t, err)
+	assert.Equal(t, "%PDF-1.4 data", string(f.Data))
+	assert.Equal(t, "application/pdf", f.ContentType)
+	assert.Equal(t, "GET /attachments/a1/download/cv en.pdf", srv.Last().Method+" "+srv.Last().Path, "asked at the client's own base URL")
+	assert.Equal(t, plankatest.APIKey, srv.Last().APIKey)
+}
+
+func TestDownloadAttachmentSendsALoginAsTheAccessTokenCookie(t *testing.T) {
+	srv := loginServer(t, map[string]any{
+		"GET /attachments/a1/download/notes.txt": plankatest.File{ContentType: "text/plain", Data: []byte("hello")},
+	})
+	c := NewClient(srv.URL, WithLogin("ann", "pw"))
+	_, err := c.Me(t.Context())
+	require.NoError(t, err)
+	srv.ExpireSessions()
+
+	f, err := c.DownloadAttachment(t.Context(), "a1", srv.URL+"/attachments/a1/download/notes.txt", 1<<20)
+
+	require.NoError(t, err, "a 401 logs in again, as for any other request")
+	assert.Equal(t, "hello", string(f.Data))
+	assert.Equal(t, "session-2", srv.Last().Cookie)
+	assert.Empty(t, srv.Last().Bearer)
+}
+
+func TestDownloadAttachmentRefusesWhatItCannotServe(t *testing.T) {
+	c, _ := newTestClient(t, map[string]any{
+		"GET /attachments/a1/download/big.bin": plankatest.File{ContentType: "application/octet-stream", Data: make([]byte, 2048)},
+	})
+
+	_, err := c.DownloadAttachment(t.Context(), "a1", "https://planka.example.com/attachments/a1/download/big.bin", 1024)
+	var tooLarge *FileTooLargeError
+	require.ErrorAs(t, err, &tooLarge)
+
+	for _, u := range []string{
+		"https://planka.example.com/attachments/a2/download/other.txt", // another attachment's file
+		"https://planka.example.com/attachments/a1/download/",
+		"https://planka.example.com/attachments/a1/download/x/../../y",
+		"https://example.com/docs",
+	} {
+		_, err := c.DownloadAttachment(t.Context(), "a1", u, 1024)
+		assert.ErrorContains(t, err, "no download address", u)
+	}
+}

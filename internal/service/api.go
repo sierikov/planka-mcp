@@ -87,6 +87,7 @@ type AttachmentsAPI interface {
 	CreateLinkAttachment(ctx context.Context, cardID, name, url string) (*planka.Attachment, error)
 	UpdateAttachment(ctx context.Context, id, name string) (*planka.Attachment, error)
 	DeleteAttachment(ctx context.Context, id string) error
+	DownloadAttachment(ctx context.Context, id, fileURL string, limit int64) (*planka.FileContent, error)
 }
 
 // BoardLabelsAPI creates, changes and deletes board labels.

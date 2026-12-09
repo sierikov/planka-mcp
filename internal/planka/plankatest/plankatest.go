@@ -45,6 +45,15 @@ type Recorded struct {
 	APIKey      string
 	// Bearer is the token of an "Authorization: Bearer" header, if any.
 	Bearer string
+	// Cookie is the request's accessToken cookie, if any.
+	Cookie string
+}
+
+// File is a route value answered as raw bytes, the way Planka serves an
+// attachment's file.
+type File struct {
+	ContentType string
+	Data        []byte
 }
 
 // loginPath is Planka's login route; it is the one route served without
@@ -134,6 +143,7 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request) {
 		ContentType: r.Header.Get("Content-Type"),
 		APIKey:      r.Header.Get("X-Api-Key"),
 		Bearer:      bearer(r),
+		Cookie:      accessCookie(r),
 	})
 	s.mu.Unlock()
 
@@ -174,6 +184,11 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request) {
 		write(w, reply)
 		return
 	}
+	if f, isFile := resp.(File); isFile {
+		w.Header().Set("Content-Type", f.ContentType)
+		_, _ = w.Write(f.Data)
+		return
+	}
 	write(w, Reply{Status: http.StatusOK, Body: resp})
 }
 
@@ -186,14 +201,29 @@ func bearer(r *http.Request) string {
 	return token
 }
 
-// authenticated reports whether r carries an accepted API key or a live session token.
+// accessCookie returns the request's accessToken cookie, or "".
+func accessCookie(r *http.Request) string {
+	c, err := r.Cookie("accessToken")
+	if err != nil {
+		return ""
+	}
+	return c.Value
+}
+
+// authenticated reports whether r carries an accepted API key or a live session
+// token. Like Planka, it takes a session's token for an attachment's file only
+// as the accessToken cookie, and elsewhere only as a Bearer header.
 func (s *Server) authenticated(r *http.Request) bool {
 	if s.keys[r.Header.Get("X-Api-Key")] {
 		return true
 	}
+	token := bearer(r)
+	if strings.HasPrefix(r.URL.Path, "/attachments/") {
+		token = accessCookie(r)
+	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	return s.sessions[bearer(r)]
+	return s.sessions[token]
 }
 
 // serveLogin answers Planka's login: a new session token for the WithLogin

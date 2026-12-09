@@ -204,6 +204,15 @@ func TestToolOutputSizes(t *testing.T) {
 			cards.EXPECT().Delete(mock.Anything, mock.Anything).Return(&card, nil)
 			return Deps{Cards: cards}
 		}, defaultAnswerChars, 0},
+		{"read_attachment 20k chars", "read_attachment", map[string]any{"card": "c", "attachment": "a"}, func(t *testing.T) Deps {
+			t.Helper()
+			attachments := NewMockAttachmentService(t)
+			attachments.EXPECT().Read(mock.Anything, mock.Anything, mock.Anything, mock.Anything).Return(&service.AttachmentContent{
+				Attachment: service.Attachment{ID: sizeID(1), Name: "notes.md"}, Kind: service.ContentText,
+				Text: sizeText(service.AttachmentChars), Total: 3 * service.AttachmentChars, Next: service.AttachmentChars,
+			}, nil)
+			return Deps{Attachments: attachments}
+		}, askedAnswerChars, 0},
 		{"search_backgrounds 12 photos", "search_backgrounds", map[string]any{"project": "p", "search": "x"}, sizeBackgroundDeps, defaultAnswerChars, 0},
 	}
 	for _, tc := range cases {

@@ -50,6 +50,10 @@
       "description": "Page through the comments of a card"
     },
     {
+      "name": "read_attachment",
+      "description": "Read a file attached to a card: text, an image, or any other file as it is"
+    },
+    {
       "name": "create_card",
       "description": "Create a card on a board, with labels, assignees and a due date"
     },

@@ -262,18 +262,27 @@ func (c *Client) newRequest(ctx context.Context, cred credential, method, path s
 // and repeats the request once. Planka did not apply a request it answered 401,
 // so repeating a write is safe.
 func (c *Client) do(ctx context.Context, method, path string, query url.Values, body, out any) error {
+	return c.authorized(ctx, func(cred credential) error {
+		return c.send(ctx, cred, method, path, query, body, out)
+	})
+}
+
+// authorized runs one request with the request's credential, as do describes:
+// a 401 to a login session logs in again and runs it once more. request must
+// return Planka's *APIError unwrapped.
+func (c *Client) authorized(ctx context.Context, request func(credential) error) error {
 	cred, err := c.credential(ctx)
 	if err != nil {
 		return err
 	}
-	err = c.send(ctx, cred, method, path, query, body, out)
-	if apiErr, ok := err.(*APIError); cred.session && ok && apiErr.Status == http.StatusUnauthorized { //nolint:errorlint // send returns *APIError unwrapped
+	err = request(cred)
+	if apiErr, ok := err.(*APIError); cred.session && ok && apiErr.Status == http.StatusUnauthorized { //nolint:errorlint // request returns *APIError unwrapped
 		c.dropSession(strings.TrimPrefix(cred.value, "Bearer "))
 		if cred, err = c.credential(ctx); err != nil {
 			return err
 		}
-		err = c.send(ctx, cred, method, path, query, body, out)
-		if apiErr, ok := err.(*APIError); ok && apiErr.Status == http.StatusUnauthorized { //nolint:errorlint // send returns *APIError unwrapped
+		err = request(cred)
+		if apiErr, ok := err.(*APIError); ok && apiErr.Status == http.StatusUnauthorized { //nolint:errorlint // request returns *APIError unwrapped
 			return errSessionRejected
 		}
 	}
@@ -298,12 +307,7 @@ func (c *Client) send(ctx context.Context, cred credential, method, path string,
 	defer func() { _ = resp.Body.Close() }()
 
 	if resp.StatusCode >= http.StatusMultipleChoices && resp.StatusCode < http.StatusBadRequest {
-		err := redirectError(req, resp)
-		if c.remote {
-			slog.Default().Warn("Planka answered with a redirect", "error", err)
-			return errRemoteRedirect
-		}
-		return err
+		return c.redirected(req, resp)
 	}
 	respBody, err := io.ReadAll(resp.Body)
 	if err != nil {
@@ -319,6 +323,18 @@ func (c *Client) send(ctx context.Context, cred credential, method, path string,
 		return fmt.Errorf("decoding response: %w", err)
 	}
 	return nil
+}
+
+// redirected is the error for a 3xx answer, which the client never follows:
+// the redirect explained for a local caller, and without Planka's address for
+// remote ones.
+func (c *Client) redirected(req *http.Request, resp *http.Response) error {
+	err := redirectError(req, resp)
+	if c.remote {
+		slog.Default().Warn("Planka answered with a redirect", "error", err)
+		return errRemoteRedirect
+	}
+	return err
 }
 
 // unreachable is err, a request that got no answer: as it is for a local

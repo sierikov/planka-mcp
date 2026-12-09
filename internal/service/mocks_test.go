@@ -2580,6 +2580,86 @@ func (_c *MockAttachmentsAPI_DeleteAttachment_Call) RunAndReturn(run func(ctx co
 	return _c
 }
 
+// DownloadAttachment provides a mock function for the type MockAttachmentsAPI
+func (_mock *MockAttachmentsAPI) DownloadAttachment(ctx context.Context, id string, fileURL string, limit int64) (*planka.FileContent, error) {
+	ret := _mock.Called(ctx, id, fileURL, limit)
+
+	if len(ret) == 0 {
+		panic("no return value specified for DownloadAttachment")
+	}
+
+	var r0 *planka.FileContent
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, string, string, int64) (*planka.FileContent, error)); ok {
+		return returnFunc(ctx, id, fileURL, limit)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, string, string, int64) *planka.FileContent); ok {
+		r0 = returnFunc(ctx, id, fileURL, limit)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).(*planka.FileContent)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, string, string, int64) error); ok {
+		r1 = returnFunc(ctx, id, fileURL, limit)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockAttachmentsAPI_DownloadAttachment_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'DownloadAttachment'
+type MockAttachmentsAPI_DownloadAttachment_Call struct {
+	*mock.Call
+}
+
+// DownloadAttachment is a helper method to define mock.On call
+//   - ctx context.Context
+//   - id string
+//   - fileURL string
+//   - limit int64
+func (_e *MockAttachmentsAPI_Expecter) DownloadAttachment(ctx any, id any, fileURL any, limit any) *MockAttachmentsAPI_DownloadAttachment_Call {
+	return &MockAttachmentsAPI_DownloadAttachment_Call{Call: _e.mock.On("DownloadAttachment", ctx, id, fileURL, limit)}
+}
+
+func (_c *MockAttachmentsAPI_DownloadAttachment_Call) Run(run func(ctx context.Context, id string, fileURL string, limit int64)) *MockAttachmentsAPI_DownloadAttachment_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 string
+		if args[1] != nil {
+			arg1 = args[1].(string)
+		}
+		var arg2 string
+		if args[2] != nil {
+			arg2 = args[2].(string)
+		}
+		var arg3 int64
+		if args[3] != nil {
+			arg3 = args[3].(int64)
+		}
+		run(
+			arg0,
+			arg1,
+			arg2,
+			arg3,
+		)
+	})
+	return _c
+}
+
+func (_c *MockAttachmentsAPI_DownloadAttachment_Call) Return(fileContent *planka.FileContent, err error) *MockAttachmentsAPI_DownloadAttachment_Call {
+	_c.Call.Return(fileContent, err)
+	return _c
+}
+
+func (_c *MockAttachmentsAPI_DownloadAttachment_Call) RunAndReturn(run func(ctx context.Context, id string, fileURL string, limit int64) (*planka.FileContent, error)) *MockAttachmentsAPI_DownloadAttachment_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
 // UpdateAttachment provides a mock function for the type MockAttachmentsAPI
 func (_mock *MockAttachmentsAPI) UpdateAttachment(ctx context.Context, id string, name string) (*planka.Attachment, error) {
 	ret := _mock.Called(ctx, id, name)

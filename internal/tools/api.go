@@ -51,11 +51,13 @@ type ListService interface {
 	Delete(ctx context.Context, board, list string) (*service.DeletedList, error)
 }
 
-// AttachmentService adds, changes and deletes the files and links on cards.
+// AttachmentService adds, changes, deletes and reads the files and links on
+// cards.
 type AttachmentService interface {
 	Add(ctx context.Context, in service.AddAttachment) (*service.Attachment, error)
 	Update(ctx context.Context, in service.UpdateAttachment) (*service.Attachment, error)
 	Delete(ctx context.Context, card service.CardRef, attachment string) (*service.Attachment, error)
+	Read(ctx context.Context, card service.CardRef, attachment string, offset int) (*service.AttachmentContent, error)
 }
 
 // LabelService creates, changes and deletes the labels of a board.

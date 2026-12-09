@@ -4,9 +4,13 @@ import (
 	"bytes"
 	"cmp"
 	"context"
+	"fmt"
+	"io"
 	"mime/multipart"
 	"net/http"
 	"net/textproto"
+	"net/url"
+	"strings"
 )
 
 // FileUpload is a file to attach to a card. Name is the attachment's title,
@@ -28,8 +32,8 @@ func (c *Client) CreateFileAttachment(ctx context.Context, cardID string, f File
 }
 
 // CreateLinkAttachment attaches a link to a card.
-func (c *Client) CreateLinkAttachment(ctx context.Context, cardID, name, url string) (*Attachment, error) {
-	body := map[string]string{"type": AttachmentLink, "name": name, "url": url}
+func (c *Client) CreateLinkAttachment(ctx context.Context, cardID, name, link string) (*Attachment, error) {
+	body := map[string]string{"type": AttachmentLink, "name": name, "url": link}
 	return send[Attachment](ctx, c, http.MethodPost, "/api/cards/"+pathParam(cardID)+"/attachments", body)
 }
 
@@ -79,4 +83,87 @@ func multipartForm(fields [][2]string, file *FileUpload) (rawBody, error) {
 		return rawBody{}, err
 	}
 	return rawBody{contentType: w.FormDataContentType(), data: buf.Bytes()}, nil
+}
+
+// FileContent is the content of a file attachment, with the type Planka gave
+// it.
+type FileContent struct {
+	Data        []byte
+	ContentType string
+}
+
+// FileTooLargeError is a file larger than DownloadAttachment reads.
+type FileTooLargeError struct {
+	Limit int64
+}
+
+func (e *FileTooLargeError) Error() string {
+	return fmt.Sprintf("the file is larger than %d MB", e.Limit>>20)
+}
+
+// DownloadAttachment reads the file of the attachment id, at most limit bytes:
+// a larger file is a *FileTooLargeError. fileURL is the download address
+// Planka gave for it; only its path from /attachments/ on is used, under the
+// client's own base URL, so the credential goes nowhere else. Planka takes a
+// login session's token for files only as its accessToken cookie.
+func (c *Client) DownloadAttachment(ctx context.Context, id, fileURL string, limit int64) (*FileContent, error) {
+	path, err := attachmentPath(id, fileURL)
+	if err != nil {
+		return nil, err
+	}
+	var file *FileContent
+	err = c.authorized(ctx, func(cred credential) error {
+		file, err = c.fetch(ctx, cred, path, limit)
+		return err
+	})
+	return file, err
+}
+
+// attachmentPath is the path of the attachment id's file, from fileURL, its
+// download address.
+func attachmentPath(id, fileURL string) (string, error) {
+	u, err := url.Parse(fileURL)
+	marker := "/attachments/" + pathParam(id) + "/download/"
+	if err == nil {
+		p := u.EscapedPath()
+		if i := strings.Index(p, marker); i >= 0 && !strings.Contains(p[i+len(marker):], "/") && len(p) > i+len(marker) {
+			return p[i:], nil
+		}
+	}
+	return "", fmt.Errorf("attachment %s has no download address Planka could serve", id)
+}
+
+// fetch reads the file at path with cred, at most limit bytes.
+func (c *Client) fetch(ctx context.Context, cred credential, path string, limit int64) (*FileContent, error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.baseURL+path, http.NoBody)
+	if err != nil {
+		return nil, fmt.Errorf("invalid URL: %w", err)
+	}
+	if cred.session {
+		req.AddCookie(&http.Cookie{Name: "accessToken", Value: strings.TrimPrefix(cred.value, "Bearer ")}) //nolint:gosec // G124: sent with a request; Secure and HttpOnly are for cookies a server sets
+	} else {
+		req.Header.Set(cred.header, cred.value)
+	}
+	resp, err := c.uploadClient.Do(req) // a large file may take long
+	if err != nil {
+		return nil, c.unreachable(fmt.Errorf("request failed: %w", err))
+	}
+	defer func() { _ = resp.Body.Close() }()
+	switch {
+	case resp.StatusCode >= http.StatusMultipleChoices && resp.StatusCode < http.StatusBadRequest:
+		return nil, c.redirected(req, resp)
+	case resp.StatusCode < http.StatusOK || resp.StatusCode >= http.StatusMultipleChoices:
+		body, _ := io.ReadAll(io.LimitReader(resp.Body, maxErrorBody))
+		return nil, &APIError{Status: resp.StatusCode, Body: truncate(string(body))}
+	case resp.ContentLength > limit:
+		return nil, &FileTooLargeError{Limit: limit}
+	}
+	data, err := io.ReadAll(io.LimitReader(resp.Body, limit+1))
+	if err != nil {
+		return nil, c.unreachable(fmt.Errorf("reading the file: %w", err))
+	}
+	if int64(len(data)) > limit {
+		return nil, &FileTooLargeError{Limit: limit}
+	}
+	return &FileContent{Data: data, ContentType: resp.Header.Get("Content-Type")}, nil
 }

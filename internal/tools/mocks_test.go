@@ -1916,6 +1916,86 @@ func (_c *MockAttachmentService_Delete_Call) RunAndReturn(run func(ctx context.C
 	return _c
 }
 
+// Read provides a mock function for the type MockAttachmentService
+func (_mock *MockAttachmentService) Read(ctx context.Context, card service.CardRef, attachment string, offset int) (*service.AttachmentContent, error) {
+	ret := _mock.Called(ctx, card, attachment, offset)
+
+	if len(ret) == 0 {
+		panic("no return value specified for Read")
+	}
+
+	var r0 *service.AttachmentContent
+	var r1 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, service.CardRef, string, int) (*service.AttachmentContent, error)); ok {
+		return returnFunc(ctx, card, attachment, offset)
+	}
+	if returnFunc, ok := ret.Get(0).(func(context.Context, service.CardRef, string, int) *service.AttachmentContent); ok {
+		r0 = returnFunc(ctx, card, attachment, offset)
+	} else {
+		if ret.Get(0) != nil {
+			r0 = ret.Get(0).(*service.AttachmentContent)
+		}
+	}
+	if returnFunc, ok := ret.Get(1).(func(context.Context, service.CardRef, string, int) error); ok {
+		r1 = returnFunc(ctx, card, attachment, offset)
+	} else {
+		r1 = ret.Error(1)
+	}
+	return r0, r1
+}
+
+// MockAttachmentService_Read_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'Read'
+type MockAttachmentService_Read_Call struct {
+	*mock.Call
+}
+
+// Read is a helper method to define mock.On call
+//   - ctx context.Context
+//   - card service.CardRef
+//   - attachment string
+//   - offset int
+func (_e *MockAttachmentService_Expecter) Read(ctx any, card any, attachment any, offset any) *MockAttachmentService_Read_Call {
+	return &MockAttachmentService_Read_Call{Call: _e.mock.On("Read", ctx, card, attachment, offset)}
+}
+
+func (_c *MockAttachmentService_Read_Call) Run(run func(ctx context.Context, card service.CardRef, attachment string, offset int)) *MockAttachmentService_Read_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 service.CardRef
+		if args[1] != nil {
+			arg1 = args[1].(service.CardRef)
+		}
+		var arg2 string
+		if args[2] != nil {
+			arg2 = args[2].(string)
+		}
+		var arg3 int
+		if args[3] != nil {
+			arg3 = args[3].(int)
+		}
+		run(
+			arg0,
+			arg1,
+			arg2,
+			arg3,
+		)
+	})
+	return _c
+}
+
+func (_c *MockAttachmentService_Read_Call) Return(attachmentContent *service.AttachmentContent, err error) *MockAttachmentService_Read_Call {
+	_c.Call.Return(attachmentContent, err)
+	return _c
+}
+
+func (_c *MockAttachmentService_Read_Call) RunAndReturn(run func(ctx context.Context, card service.CardRef, attachment string, offset int) (*service.AttachmentContent, error)) *MockAttachmentService_Read_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
 // Update provides a mock function for the type MockAttachmentService
 func (_mock *MockAttachmentService) Update(ctx context.Context, in service.UpdateAttachment) (*service.Attachment, error) {
 	ret := _mock.Called(ctx, in)

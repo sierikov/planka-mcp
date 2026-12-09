@@ -55,6 +55,7 @@ The tests of `internal/agents` and `internal/setup` work in temp directories wit
 - custom fields from a board's group and from a project's base group, read back by name;
 - several cards with their own groups made from one base group: each card sees only its own, and a field name that is still ambiguous gives each field an id to retry with;
 - the custom field group tools: a project group with fields, a card's group made from it (a value set there, and a change to the project group's fields reaching the card), a board group renamed and its fields moved and deleted, and a project group in use deleted only with `with_values`;
+- `read_attachment` on a text file, a PDF (passed on as it is), an image and a link, with an API key, a password login and over HTTP;
 - a label name the board lacks is refused unless `create_labels` is set;
 - a task that links a card cannot be ticked or renamed, and shows the linked card's current title;
 - two users with different keys over HTTP;
