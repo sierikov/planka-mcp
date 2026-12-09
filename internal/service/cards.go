@@ -85,7 +85,7 @@ func (s *boardSnapshot) overlay(inc planka.BoardIncluded) *boardSnapshot {
 			r.Included.Users = append(r.Included.Users, u)
 		}
 	}
-	return newSnapshot(&r, s.project)
+	return newSnapshot(&r)
 }
 
 // archivedList is the list an archived card shows in. The parentheses keep it
@@ -118,7 +118,7 @@ func (c *Cards) resolve(ctx context.Context, ref CardRef) (string, *boardSnapsho
 	if err != nil {
 		return "", nil, err
 	}
-	snap, err = c.loadSnapshot(ctx, boardID)
+	snap, err = loadSnapshot(ctx, c.api, boardID)
 	return id, snap, err
 }
 
@@ -158,7 +158,7 @@ func (c *Cards) lockBoard(ctx context.Context, boardID string) (*boardSnapshot, 
 	if err != nil {
 		return nil, nil, err
 	}
-	snap, err := c.loadSnapshot(ctx, boardID)
+	snap, err := loadSnapshot(ctx, c.api, boardID)
 	if err != nil {
 		unlock()
 		return nil, nil, err
@@ -255,19 +255,14 @@ func candidate(h hit) Candidate {
 	return Candidate{ID: h.ID, Label: fmt.Sprintf("%s — %s / %s", h.Title, h.Board, h.List)}
 }
 
-// loadSnapshot reads a board and indexes it. The project name comes with it.
-func (c *Cards) loadSnapshot(ctx context.Context, boardID string) (*boardSnapshot, error) {
-	resp, err := c.api.Board(ctx, boardID)
+// loadSnapshot reads a board through api and indexes it. Every board read that
+// a snapshot is made from goes through here.
+func loadSnapshot(ctx context.Context, api BoardsAPI, boardID string) (*boardSnapshot, error) {
+	resp, err := api.Board(ctx, boardID)
 	if err != nil {
 		return nil, err
 	}
-	var project string
-	for _, p := range resp.Included.Projects {
-		if p.ID == resp.Item.ProjectID {
-			project = p.Name
-		}
-	}
-	return newSnapshot(resp, project), nil
+	return newSnapshot(resp), nil
 }
 
 // notFound turns a Planka 404 into ErrNotFound; any other error is unchanged.

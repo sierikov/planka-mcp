@@ -328,7 +328,7 @@ func TestListPositionSkipsListsWithoutOne(t *testing.T) {
 		"before the unpositioned": {Before: "Imported"},
 	} {
 		t.Run(name, func(t *testing.T) {
-			got, err := listPosition(newSnapshot(withList(imported), "P"), place, "")
+			got, err := listPosition(newSnapshot(withList(imported)), place, "")
 
 			require.NoError(t, err)
 			assert.InDelta(t, 2.0+65536, got, 1e-9)

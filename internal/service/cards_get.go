@@ -31,7 +31,7 @@ func (c *Cards) Get(ctx context.Context, ref CardRef, commentsLimit int) (*Card,
 		return nil, notFound("card", id, err)
 	}
 	if snap == nil {
-		if snap, err = c.loadSnapshot(ctx, cr.Item.BoardID); err != nil {
+		if snap, err = loadSnapshot(ctx, c.api, cr.Item.BoardID); err != nil {
 			return nil, err
 		}
 	}
@@ -376,7 +376,7 @@ func (l *linker) summary(ctx context.Context, id, taskName string) *CardSummary 
 	boardID := cr.Item.BoardID
 	snap, seen := l.boards[boardID]
 	if !seen {
-		snap, _ = l.cards.loadSnapshot(ctx, boardID)
+		snap, _ = loadSnapshot(ctx, l.cards.api, boardID)
 		l.boards[boardID] = snap
 	}
 	if snap == nil {

@@ -73,6 +73,11 @@ func synthBoard(id, projectID, name string, specs ...spec) *planka.BoardResponse
 	f := func(v float64) *float64 { return &v }
 	s := func(v string) *string { return &v }
 	r := &planka.BoardResponse{Item: planka.Board{ID: id, ProjectID: projectID, Name: name}}
+	for _, p := range synthProjects().Items { // Planka includes the board's project
+		if p.ID == projectID {
+			r.Included.Projects = []planka.Project{p}
+		}
+	}
 	r.Included.Lists = []planka.List{
 		{ID: id + "-doing", BoardID: id, Type: "active", Name: s("Doing"), Position: f(2)},
 		{ID: id + "-todo", BoardID: id, Type: "active", Name: s("Todo"), Position: f(1)},

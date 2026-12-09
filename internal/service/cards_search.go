@@ -170,11 +170,10 @@ func (c *Cards) candidateBoards(ctx context.Context, q SearchQuery) ([]BoardRef,
 // searchBoard fetches a board and finds the matching cards on it, archived
 // ones too when asked. idx is the board's place in the search order.
 func (c *Cards) searchBoard(ctx context.Context, br BoardRef, idx int, f searchFilter) (boardResult, error) {
-	resp, err := c.api.Board(ctx, br.ID)
+	snap, err := loadSnapshot(ctx, c.api, br.ID)
 	if err != nil {
 		return boardResult{}, err
 	}
-	snap := newSnapshot(resp, br.Project)
 	m, err := f.matcherFor(snap)
 	if err != nil {
 		var unknown *UnknownNameError

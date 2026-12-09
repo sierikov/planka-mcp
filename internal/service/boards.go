@@ -112,11 +112,11 @@ func (s *Boards) Create(ctx context.Context, in CreateBoard) (*Board, error) {
 			return nil, fmt.Errorf("board %q (id %s) was created, but creating its list %q failed: %w", name, created.ID, l.name, err)
 		}
 	}
-	board, err := s.cards.api.Board(ctx, created.ID)
+	snap, err := loadSnapshot(ctx, s.cards.api, created.ID)
 	if err != nil {
 		return nil, fmt.Errorf("board %q (id %s) was created, but reading it back failed: %w", name, created.ID, err)
 	}
-	return newSnapshot(board, project.Name).board(), nil
+	return snap.board(), nil
 }
 
 // Rename gives a board a new name, which must differ from the other boards

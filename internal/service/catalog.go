@@ -63,11 +63,10 @@ func (c *Catalog) GetBoard(ctx context.Context, ref, list string) (*Board, error
 	if err != nil {
 		return nil, err
 	}
-	resp, err := c.boards.Board(ctx, br.ID)
+	snap, err := loadSnapshot(ctx, c.boards, br.ID)
 	if err != nil {
 		return nil, err
 	}
-	snap := newSnapshot(resp, br.Project)
 	lists := snap.kanbanLists()
 	if list != "" {
 		l, err := snap.kanbanListByName(list)
@@ -77,8 +76,8 @@ func (c *Catalog) GetBoard(ctx context.Context, ref, list string) (*Board, error
 		lists = []planka.List{l}
 	}
 	b := snap.boardOf(lists)
-	b.FieldGroups = fieldGroupSummaries(boardGroups(resp, projects))
-	b.ProjectFieldGroups = fieldGroupSummaries(projectGroups(projects, resp.Item.ProjectID))
+	b.FieldGroups = fieldGroupSummaries(boardGroups(snap.resp, projects))
+	b.ProjectFieldGroups = fieldGroupSummaries(projectGroups(projects, snap.resp.Item.ProjectID))
 	return b, nil
 }
 

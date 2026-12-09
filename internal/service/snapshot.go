@@ -27,8 +27,16 @@ type boardSnapshot struct {
 	cardTasks map[string][]planka.Task
 }
 
-func newSnapshot(r *planka.BoardResponse, project string) *boardSnapshot {
+// newSnapshot indexes a board response. The project's name comes from the
+// response too: Planka includes the board's project with it.
+func newSnapshot(r *planka.BoardResponse) *boardSnapshot {
 	inc := r.Included
+	var project string
+	for _, p := range inc.Projects {
+		if p.ID == r.Item.ProjectID {
+			project = p.Name
+		}
+	}
 	s := &boardSnapshot{
 		resp:      r,
 		project:   project,

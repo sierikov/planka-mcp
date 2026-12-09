@@ -243,7 +243,7 @@ func (s *Lists) Delete(ctx context.Context, board, ref string) (*DeletedList, er
 // board's lists in order. The write already happened (verb says which), so a
 // failed read says so; otherwise a retry would repeat the write.
 func (s *Lists) written(ctx context.Context, snap *boardSnapshot, id, name string, archived int, verb string) (*ListResult, error) {
-	fresh, err := s.cards.loadSnapshot(ctx, snap.resp.Item.ID)
+	fresh, err := loadSnapshot(ctx, s.cards.api, snap.resp.Item.ID)
 	if err != nil {
 		return nil, fmt.Errorf("list %q (id %s) was %s, but reading the board back failed: %w", name, id, verb, err)
 	}

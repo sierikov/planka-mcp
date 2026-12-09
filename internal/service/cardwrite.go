@@ -224,11 +224,11 @@ func (c *Cards) written(ctx context.Context, snap *boardSnapshot, cardID string,
 
 // readBack reads the board again and returns it with the card on it.
 func (c *Cards) readBack(ctx context.Context, snap *boardSnapshot, cardID string) (*boardSnapshot, error) {
-	resp, err := c.api.Board(ctx, snap.resp.Item.ID)
+	fresh, err := loadSnapshot(ctx, c.api, snap.resp.Item.ID)
 	if err != nil {
 		return nil, err
 	}
-	return c.withCard(ctx, cardID, newSnapshot(resp, snap.project))
+	return c.withCard(ctx, cardID, fresh)
 }
 
 // withCard returns snap, or when the card is not among its cards (an archived

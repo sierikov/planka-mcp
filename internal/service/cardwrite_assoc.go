@@ -158,7 +158,7 @@ func (s *boardSnapshot) members() *boardSnapshot {
 			r.Included.Users = append(r.Included.Users, u)
 		}
 	}
-	return newSnapshot(&r, s.project)
+	return newSnapshot(&r)
 }
 
 // resolveUsers finds the board members the names stand for, each once. "me"

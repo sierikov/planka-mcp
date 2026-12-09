@@ -16,7 +16,7 @@ func fixtureSnapshot(t *testing.T) *boardSnapshot {
 	t.Helper()
 	var resp planka.BoardResponse
 	require.NoError(t, json.Unmarshal(plankatest.Fixture(t, "board"), &resp))
-	return newSnapshot(&resp, "Projects")
+	return newSnapshot(&resp)
 }
 
 func TestSnapshotSummary(t *testing.T) {
@@ -65,7 +65,7 @@ func TestSnapshotKanbanListsFollowPositionOnly(t *testing.T) {
 		{ID: "99", BoardID: "b1", Type: "active", Name: new("Tie, shorter ID"), Position: new(4.0)},
 		{ID: "40", BoardID: "b1", Type: "archive"},
 	}
-	snap := newSnapshot(b, "Work")
+	snap := newSnapshot(b)
 
 	lists := snap.kanbanLists()
 	names := make([]string, 0, len(lists))
@@ -132,7 +132,7 @@ func TestSnapshotIDBeatsName(t *testing.T) {
 	name := "1887856284758180873" // the ID of the list "Open"
 	snap.resp.Included.Lists = append(snap.resp.Included.Lists,
 		planka.List{ID: "999", BoardID: snap.resp.Item.ID, Type: "active", Name: &name, Position: new(500000.0)})
-	snap = newSnapshot(snap.resp, "Projects")
+	snap = newSnapshot(snap.resp)
 
 	l, err := snap.kanbanListByName(name)
 	require.NoError(t, err)
@@ -150,7 +150,7 @@ func TestSnapshotAmbiguousNamesCarryIDs(t *testing.T) {
 		planka.Label{ID: "902", BoardID: snap.resp.Item.ID, Name: &feature, Position: 500000})
 	snap.resp.Included.Users = append(snap.resp.Included.Users,
 		planka.User{ID: "903", Name: "Sam", Username: "sam1"}, planka.User{ID: "904", Name: "Sam", Username: "sam2"})
-	snap = newSnapshot(snap.resp, "Projects")
+	snap = newSnapshot(snap.resp)
 
 	for _, tc := range []struct {
 		kind string
@@ -179,14 +179,14 @@ func TestSnapshotListCalledArchiveBeatsReservedWord(t *testing.T) {
 
 	snap.resp.Included.Lists = append(slices.Clone(base),
 		planka.List{ID: "801", BoardID: snap.resp.Item.ID, Type: "active", Name: &archive, Position: new(400000.0)})
-	got, err := newSnapshot(snap.resp, "Projects").listByName("ARCHIVE")
+	got, err := newSnapshot(snap.resp).listByName("ARCHIVE")
 	require.NoError(t, err)
 	assert.Equal(t, "801", got.ID, "an exact kanban list name wins")
 
 	// A list whose name only starts with the word does not stop it meaning the archive.
 	snap.resp.Included.Lists = append(slices.Clone(base),
 		planka.List{ID: "802", BoardID: snap.resp.Item.ID, Type: "active", Name: &archived, Position: new(400000.0)})
-	got, err = newSnapshot(snap.resp, "Projects").listByName("archive")
+	got, err = newSnapshot(snap.resp).listByName("archive")
 	require.NoError(t, err)
 	assert.Equal(t, "archive", got.Type)
 }
@@ -208,7 +208,7 @@ func TestSnapshotColourOnlyLabel(t *testing.T) {
 	snap := fixtureSnapshot(t)
 	snap.resp.Included.Labels = append(snap.resp.Included.Labels,
 		planka.Label{ID: "l3", Name: nil, Color: "berry-red", Position: 200000})
-	snap = newSnapshot(snap.resp, "Projects")
+	snap = newSnapshot(snap.resp)
 
 	l, err := snap.labelByName("berry-red")
 	require.NoError(t, err)
@@ -244,7 +244,7 @@ func TestSnapshotUsernameBeatsFullName(t *testing.T) {
 		{ID: "u1", Name: "bob", Username: "robert"},
 		{ID: "u2", Name: "Bob Two", Username: "bob"},
 	}
-	snap = newSnapshot(snap.resp, "Projects")
+	snap = newSnapshot(snap.resp)
 
 	u, err := snap.userByName("bob", "me")
 	require.NoError(t, err)
@@ -262,7 +262,7 @@ func TestSnapshotBoardMembers(t *testing.T) {
 func TestSnapshotListNameFallback(t *testing.T) {
 	snap := fixtureSnapshot(t)
 	snap.resp.Included.Cards[0].ListID = "1887856284598797319" // the archive list
-	snap = newSnapshot(snap.resp, "Projects")
+	snap = newSnapshot(snap.resp)
 
 	assert.Equal(t, "archive", snap.summary("1887856285739648016").List)
 	assert.Equal(t, "Write README", snap.summary("1887856285739648016").Title)
