@@ -105,7 +105,7 @@ func (s *Labels) Create(ctx context.Context, in CreateLabel) (*LabelResult, erro
 		return nil, err
 	}
 	defer unlock()
-	if err := uniqueLabelName(snap, name, ""); err != nil {
+	if err := uniqueName("label", name, snap.scope(), snap.resp.Included.Labels, ownName, labelID, ""); err != nil {
 		return nil, err
 	}
 	positions := make([]float64, len(snap.resp.Included.Labels))
@@ -136,7 +136,7 @@ func (s *Labels) Update(ctx context.Context, in UpdateLabel) (*LabelResult, erro
 		return nil, err
 	}
 	if patch.Name.Set {
-		if err := uniqueLabelName(snap, patch.Name.Value, target.ID); err != nil {
+		if err := uniqueName("label", patch.Name.Value, snap.scope(), snap.resp.Included.Labels, ownName, labelID, target.ID); err != nil {
 			return nil, err
 		}
 		if target.Name != nil && *target.Name == patch.Name.Value {
@@ -292,13 +292,11 @@ func targetLabel(snap *boardSnapshot, ref string) (planka.Label, error) {
 	return planka.Label{}, &UnknownNameError{Kind: "label", Name: ref, Scope: snap.scope(), Valid: names}
 }
 
-// uniqueLabelName refuses a name another label on the board has, case
-// ignored; skip is the label being renamed.
-func uniqueLabelName(snap *boardSnapshot, name, skip string) error {
-	for _, l := range snap.resp.Included.Labels {
-		if l.ID != skip && l.Name != nil && normalize(*l.Name) == normalize(name) {
-			return fmt.Errorf("%s already has a label %q (id %s): pick another name", snap.scope(), *l.Name, l.ID)
-		}
+// ownName is a label's own name, empty for a label shown by its colour, so
+// that a new name never clashes with a colour.
+func ownName(l planka.Label) string {
+	if l.Name == nil {
+		return ""
 	}
-	return nil
+	return *l.Name
 }

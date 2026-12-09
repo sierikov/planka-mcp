@@ -62,7 +62,7 @@ func (t *Tasks) CreateChecklist(ctx context.Context, in CreateChecklist) (*Check
 	}
 	defer unlock()
 	lists := sortedChecklists(cr)
-	if err := uniqueChecklistName(cr, lists, name, ""); err != nil {
+	if err := uniqueName("checklist", name, cardScope(cr), lists, taskListName, taskListID, ""); err != nil {
 		return nil, err
 	}
 	pos, err := checklistPosition(cr, lists, in.Place, "")
@@ -172,7 +172,7 @@ func checklistPatch(cr *planka.CardResponse, lists []planka.TaskList, target pla
 	var patch planka.UpdateTaskListRequest
 	if in.Name != nil {
 		if name := strings.TrimSpace(*in.Name); name != target.Name {
-			if err := uniqueChecklistName(cr, lists, name, target.ID); err != nil {
+			if err := uniqueName("checklist", name, cardScope(cr), lists, taskListName, taskListID, target.ID); err != nil {
 				return patch, err
 			}
 			patch.Name = planka.Some(name)
@@ -248,18 +248,8 @@ func exactChecklist(cr *planka.CardResponse, lists []planka.TaskList, ref string
 	return planka.TaskList{}, &UnknownNameError{Kind: "checklist", Name: strings.TrimSpace(ref), Scope: cardScope(cr), Valid: names}
 }
 
-func taskListID(l planka.TaskList) string { return l.ID }
-
-// uniqueChecklistName refuses a name another checklist on the card already
-// has, case ignored; skip is the checklist being renamed.
-func uniqueChecklistName(cr *planka.CardResponse, lists []planka.TaskList, name, skip string) error {
-	for _, l := range lists {
-		if l.ID != skip && normalize(l.Name) == normalize(name) {
-			return fmt.Errorf("%s already has a checklist %q (id %s): pick another name", cardScope(cr), l.Name, l.ID)
-		}
-	}
-	return nil
-}
+func taskListID(l planka.TaskList) string   { return l.ID }
+func taskListName(l planka.TaskList) string { return l.Name }
 
 // checklistPosition is the position that puts a checklist where place says
 // among the card's checklists (see between), leaving out skip, the one being

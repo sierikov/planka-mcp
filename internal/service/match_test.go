@@ -48,6 +48,22 @@ func TestMatchName(t *testing.T) {
 	}
 }
 
+type named struct{ id, name string }
+
+func namedName(n named) string { return n.name }
+func namedID(n named) string   { return n.id }
+
+func TestUniqueName(t *testing.T) {
+	items := []named{{"1", "Done"}, {"2", "Open"}}
+
+	require.NoError(t, uniqueName("list", " done ", `board "B"`, items, namedName, namedID, "1"), "an item keeps its own name")
+	require.NoError(t, uniqueName("list", "Doing", `board "B"`, items, namedName, namedID, ""))
+	require.EqualError(t, uniqueName("list", " DONE", `board "B"`, items, namedName, namedID, ""),
+		`board "B" already has a list "Done" (id 1): pick another name`)
+	require.EqualError(t, uniqueName("project", "open", "", items, namedName, namedID, ""),
+		`a project "Open" (id 2) already exists: pick another name`)
+}
+
 func TestMatchNameCandidatesCarryIDs(t *testing.T) {
 	type rec struct{ id, name string }
 	items := []rec{{"1", "Done"}, {"2", "Open"}, {"3", "done"}}

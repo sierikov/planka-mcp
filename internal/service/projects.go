@@ -86,7 +86,7 @@ func (s *Projects) Create(ctx context.Context, in CreateProject) (*ProjectResult
 	if err != nil {
 		return nil, err
 	}
-	if err := uniqueProjectName(resp, name, ""); err != nil {
+	if err := uniqueName("project", name, "", resp.Items, nameOf, idOf, ""); err != nil {
 		return nil, err
 	}
 	req := planka.CreateProjectRequest{Type: kind, Name: name}
@@ -140,7 +140,7 @@ func projectPatch(resp *planka.ProjectsResponse, p planka.Project, in UpdateProj
 		if err != nil {
 			return patch, err
 		}
-		if err := uniqueProjectName(resp, name, p.ID); err != nil {
+		if err := uniqueName("project", name, "", resp.Items, nameOf, idOf, p.ID); err != nil {
 			return patch, err
 		}
 		if name != p.Name {
@@ -361,16 +361,9 @@ func managerNames(resp *planka.ProjectsResponse, projectID string) []string {
 	return out
 }
 
-// uniqueProjectName refuses a name another visible project has, case
-// ignored; skip is the project being renamed.
-func uniqueProjectName(resp *planka.ProjectsResponse, name, skip string) error {
-	for _, p := range resp.Items {
-		if p.ID != skip && normalize(p.Name) == normalize(name) {
-			return fmt.Errorf("a project %q (id %s) already exists: pick another name", p.Name, p.ID)
-		}
-	}
-	return nil
-}
+// nameOf and idOf are how projects are matched by name and told apart.
+func nameOf(p planka.Project) string { return p.Name }
+func idOf(p planka.Project) string   { return p.ID }
 
 // projectName trims a project name and checks it is not empty or too long.
 func projectName(name string) (string, error) {

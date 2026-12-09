@@ -1,6 +1,7 @@
 package service
 
 import (
+	"fmt"
 	"net/url"
 	"strings"
 	"unicode/utf16"
@@ -73,6 +74,23 @@ func matchName[T any](kind, query, scope string, items []T, name, id func(T) str
 		var zero T
 		return zero, &AmbiguousError{Kind: kind, Query: query, Candidates: cands}
 	}
+}
+
+// uniqueName refuses name when an item other than skip, the one being renamed,
+// already has it, case and surrounding space ignored: two of one name would
+// make every later reference to them ambiguous. scope says where, for example
+// `board "X"`; it is empty for projects, which are Planka-wide.
+func uniqueName[T any](kind, name, scope string, items []T, itemName, id func(T) string, skip string) error {
+	for _, it := range items {
+		if id(it) == skip || normalize(itemName(it)) != normalize(name) {
+			continue
+		}
+		if scope == "" {
+			return fmt.Errorf("a %s %q (id %s) already exists: pick another name", kind, itemName(it), id(it))
+		}
+		return fmt.Errorf("%s already has a %s %q (id %s): pick another name", scope, kind, itemName(it), id(it))
+	}
+	return nil
 }
 
 // byID finds the item whose ID is ref. Only a purely numeric ref, as Planka's

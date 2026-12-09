@@ -112,7 +112,7 @@ func (s *Lists) Create(ctx context.Context, in CreateList) (*ListResult, error) 
 		return nil, err
 	}
 	defer unlock()
-	if err := uniqueListName(snap, name, ""); err != nil {
+	if err := uniqueName("list", name, snap.scope(), snap.kanbanLists(), listLabel, listID, ""); err != nil {
 		return nil, err
 	}
 	pos, err := listPosition(snap, in.Place, "")
@@ -299,7 +299,7 @@ func listPatch(snap *boardSnapshot, list planka.List, in UpdateList) (planka.Upd
 	var patch planka.UpdateListRequest
 	if in.Name != nil {
 		if name := strings.TrimSpace(*in.Name); name != listLabel(list) {
-			if err := uniqueListName(snap, name, list.ID); err != nil {
+			if err := uniqueName("list", name, snap.scope(), snap.kanbanLists(), listLabel, listID, list.ID); err != nil {
 				return patch, err
 			}
 			patch.Name = planka.Some(name)
@@ -361,18 +361,6 @@ func checkListColor(color string, allowNone bool) error {
 		valid += ", or " + NoColor + " to clear it"
 	}
 	return fmt.Errorf("unknown list color %q; colors: %s", color, valid)
-}
-
-// uniqueListName refuses a name another list on the board already has, case
-// ignored; skip is the list being renamed. Two lists of one name would make
-// every later reference to it ambiguous.
-func uniqueListName(snap *boardSnapshot, name, skip string) error {
-	for _, l := range snap.kanbanLists() {
-		if l.ID != skip && normalize(listLabel(l)) == normalize(name) {
-			return fmt.Errorf("%s already has a list %q (id %s): pick another name", snap.scope(), listLabel(l), l.ID)
-		}
-	}
-	return nil
 }
 
 // exactList finds the list a write targets: by ID, or by its exact name, case
