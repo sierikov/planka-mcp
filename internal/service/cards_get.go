@@ -46,7 +46,7 @@ func (c *Cards) Get(ctx context.Context, ref CardRef, commentsLimit int) (*Card,
 
 	item := cr.Item
 	out := &Card{
-		CardSummary:  cardSummary(snap.overlay(cardOverlay(cr)), id),
+		CardSummary:  snap.overlay(cardOverlay(cr)).summary(id),
 		Project:      snap.project,
 		Type:         item.Type,
 		Description:  deref(item.Description),
@@ -365,7 +365,7 @@ func (l *linker) summary(ctx context.Context, id, taskName string) *CardSummary 
 			continue
 		}
 		if _, ok := snap.cards[id]; ok {
-			s := cardSummary(snap, id)
+			s := snap.summary(id)
 			return &s
 		}
 	}
@@ -382,6 +382,6 @@ func (l *linker) summary(ctx context.Context, id, taskName string) *CardSummary 
 	if snap == nil {
 		return fallback
 	}
-	s := cardSummary(snap.overlay(cardOverlay(cr)), id)
+	s := snap.overlay(cardOverlay(cr)).summary(id)
 	return &s
 }

@@ -197,6 +197,18 @@ func listLabel(l planka.List) string {
 	return l.Type
 }
 
+// shownList is the list a card is shown in: the list's name, except that an
+// archived card shows in "(archived)" and a card in the trash in "Trash".
+func shownList(l planka.List) string {
+	switch l.Type {
+	case archiveWord:
+		return archivedList
+	case "trash":
+		return "Trash"
+	}
+	return listLabel(l)
+}
+
 // labelName is a label's display name: its name, or its colour for a label
 // that has no name.
 func labelName(l planka.Label) string {
@@ -230,7 +242,7 @@ func (s *boardSnapshot) summary(cardID string) CardSummary {
 		CommentsTotal: c.CommentsTotal,
 	}
 	if l, ok := s.lists[c.ListID]; ok {
-		out.List = listLabel(l)
+		out.List = shownList(l)
 	}
 	labels := make([]planka.Label, 0, len(s.cardLabel[c.ID]))
 	for _, id := range s.cardLabel[c.ID] {

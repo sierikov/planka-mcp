@@ -162,19 +162,18 @@ func (c *Cards) Update(ctx context.Context, in UpdateCard) (*WriteResult, error)
 		return nil, err
 	}
 	defer unlock()
-	cur, err := c.withCard(ctx, id, snap)
+	snap, err = c.withCard(ctx, id, snap) // an archived card is not on the board
 	if err != nil {
 		return nil, err
 	}
 	plan, err := c.planAssociations(ctx, snap, id, assocInput{
 		addLabels: in.AddLabels, removeLabels: in.RemoveLabels, createLabels: in.CreateLabels,
 		addUsers: in.AddAssignees, removeUsers: in.RemoveAssignees,
-		onCard: cur,
 	})
 	if err != nil {
 		return nil, err
 	}
-	if patch, err = c.withStopwatch(patch, in.Stopwatch, cur.cards[id].Stopwatch); err != nil {
+	if patch, err = c.withStopwatch(patch, in.Stopwatch, snap.cards[id].Stopwatch); err != nil {
 		return nil, err
 	}
 
@@ -204,7 +203,7 @@ func (c *Cards) Delete(ctx context.Context, ref CardRef) (*CardSummary, error) {
 	if err != nil {
 		return nil, err
 	}
-	out := cardSummary(cur, id)
+	out := cur.summary(id)
 	if err := c.api.DeleteCard(ctx, id); err != nil {
 		return nil, err
 	}
@@ -219,7 +218,7 @@ func (c *Cards) written(ctx context.Context, snap *boardSnapshot, cardID string,
 	if err != nil {
 		return nil, fmt.Errorf("card %s was %s, but reading it back failed: %w", cardID, verb, err)
 	}
-	return &WriteResult{Card: cardSummary(fresh, cardID), CreatedLabels: created}, nil
+	return &WriteResult{Card: fresh.summary(cardID), CreatedLabels: created}, nil
 }
 
 // readBack reads the board again and returns it with the card on it.

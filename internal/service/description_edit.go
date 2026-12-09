@@ -55,7 +55,7 @@ func (c *Cards) EditDescription(ctx context.Context, in EditDescription) (*Edite
 	if err != nil {
 		return nil, err
 	}
-	out := &EditedDescription{Card: cardSummary(snap.overlay(cardOverlay(cr)), id), Version: current}
+	out := &EditedDescription{Card: snap.overlay(cardOverlay(cr)).summary(id), Version: current}
 	if updated == old {
 		return out, nil
 	}

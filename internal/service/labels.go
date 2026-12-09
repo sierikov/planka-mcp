@@ -211,7 +211,7 @@ func (s *Labels) labelCards(ctx context.Context, snap *boardSnapshot, labelID st
 				CardMemberships: page.Included.CardMemberships, Users: page.Included.Users,
 			})
 			for _, c := range page.Items {
-				cards = append(cards, cardSummary(view, c.ID))
+				cards = append(cards, view.summary(c.ID))
 			}
 			if len(page.Items) < plankaCardsPage {
 				break

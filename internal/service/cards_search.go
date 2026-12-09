@@ -264,7 +264,7 @@ func (f searchFilter) scan(view, owner *boardSnapshot, boardIdx int, m boardMatc
 			rank = archiveRank
 		}
 		hits = append(hits, hit{
-			CardSummary: cardSummary(view, card.ID), snap: owner,
+			CardSummary: view.summary(card.ID), snap: owner,
 			tier: tier, board: boardIdx, list: rank, pos: card.Position,
 			listChangedAt: card.ListChangedAt,
 		})

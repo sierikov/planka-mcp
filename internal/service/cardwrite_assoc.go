@@ -10,15 +10,12 @@ import (
 	"github.com/sierikov/planka-mcp/internal/planka"
 )
 
-// assocInput names the labels and assignees a write adds and removes. onCard,
-// when set, is a snapshot that holds the card, so that what is already there
-// is not added again. createLabels lets added label names the board lacks be
-// created.
+// assocInput names the labels and assignees a write adds and removes.
+// createLabels lets added label names the board lacks be created.
 type assocInput struct {
 	addLabels, removeLabels []string
 	createLabels            bool
 	addUsers, removeUsers   []string
-	onCard                  *boardSnapshot
 }
 
 // labelAdd is a label to attach: an existing one, or a name to create first.
@@ -36,13 +33,11 @@ type assocPlan struct {
 }
 
 // planAssociations resolves every label and assignee name on the board and
-// drops what would change nothing. It writes nothing. cardID is empty for a
-// card that does not exist yet.
+// drops what would change nothing: snap holds the card, archived or not, so
+// what it already has is not added again. It writes nothing. cardID is empty
+// for a card that does not exist yet.
 func (c *Cards) planAssociations(ctx context.Context, snap *boardSnapshot, cardID string, in assocInput) (assocPlan, error) {
-	var haveLabels, haveUsers []string
-	if in.onCard != nil {
-		haveLabels, haveUsers = in.onCard.cardLabel[cardID], in.onCard.cardUser[cardID]
-	}
+	haveLabels, haveUsers := snap.cardLabel[cardID], snap.cardUser[cardID]
 	adds, removes, err := planLabels(snap, haveLabels, in.addLabels, in.removeLabels, in.createLabels)
 	if err != nil {
 		return assocPlan{}, err

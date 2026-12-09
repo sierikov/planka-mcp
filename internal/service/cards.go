@@ -92,21 +92,6 @@ func (s *boardSnapshot) overlay(inc planka.BoardIncluded) *boardSnapshot {
 // apart from a kanban list called "Archive".
 const archivedList = "(archived)"
 
-// cardSummary is snap.summary, except that an archived card shows in the list
-// "(archived)" and a card in the trash in "Trash".
-func cardSummary(snap *boardSnapshot, id string) CardSummary {
-	out := snap.summary(id)
-	if c, ok := snap.cards[id]; ok {
-		switch snap.lists[c.ListID].Type {
-		case archiveWord:
-			out.List = archivedList
-		case "trash":
-			out.List = "Trash"
-		}
-	}
-	return out
-}
-
 // resolve turns a write's card reference into the card's ID and the snapshot
 // of its board. A write that plans from the board uses lockCard instead.
 func (c *Cards) resolve(ctx context.Context, ref CardRef) (string, *boardSnapshot, error) {

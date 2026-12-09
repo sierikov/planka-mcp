@@ -116,7 +116,7 @@ func boardView(cr *planka.CardResponse, snap *boardSnapshot) taskView {
 	return taskView{
 		link: func(cardID, name string) *CardSummary {
 			if _, ok := snap.cards[cardID]; ok {
-				s := cardSummary(snap, cardID)
+				s := snap.summary(cardID)
 				return &s
 			}
 			return &CardSummary{ID: cardID, Title: name}

@@ -259,12 +259,12 @@ func TestSnapshotBoardMembers(t *testing.T) {
 	assert.Equal(t, "Projects", b.Project)
 }
 
-func TestSnapshotListNameFallback(t *testing.T) {
+func TestSnapshotSummaryNamesTheArchive(t *testing.T) {
 	snap := fixtureSnapshot(t)
-	snap.resp.Included.Cards[0].ListID = "1887856284598797319" // the archive list
+	snap.resp.Included.Cards[0].ListID = "1887856284598797319" // the archive list, which has no name
 	snap = newSnapshot(snap.resp)
 
-	assert.Equal(t, "archive", snap.summary("1887856285739648016").List)
+	assert.Equal(t, archivedList, snap.summary("1887856285739648016").List)
 	assert.Equal(t, "Write README", snap.summary("1887856285739648016").Title)
 	assert.Equal(t, CardSummary{ID: "missing"}, snap.summary("missing"))
 }
