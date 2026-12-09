@@ -151,7 +151,7 @@ func (t *Tasks) addAll(
 			}
 			note := fmt.Sprintf("%d of %d items were added", i, len(items))
 			if created {
-				note = fmt.Sprintf("task list %q was created; %s", list.Name, note)
+				note = fmt.Sprintf("checklist %q was created; %s", list.Name, note)
 			}
 			return fmt.Errorf("%s, but item %d failed: %w", note, i+1, err)
 		}

@@ -210,7 +210,7 @@ type (
 		cardLine
 		Description  string             `json:"description"`
 		Stopwatch    string             `json:"stopwatch"`
-		TaskLists    []taskList         `json:"task_lists"`
+		Checklists   []taskList         `json:"checklists"`
 		CustomFields []customFieldGroup `json:"custom_fields"`
 		Comments     []comment          `json:"comments"`
 	}

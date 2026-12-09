@@ -31,7 +31,7 @@ func TestChecklistTools(t *testing.T) {
 	assert.Contains(t, text, `already has a checklist "Later"`)
 
 	added := callInto[taskList](t, s, "add_tasks", map[string]any{
-		"card": card, "task_list": "Steps", "items": []map[string]any{{"name": "one"}, {"name": "two"}, {"name": "three"}},
+		"card": card, "checklist": "Steps", "items": []map[string]any{{"name": "one"}, {"name": "two"}, {"name": "three"}},
 	})
 	require.Len(t, added.Tasks, 3)
 	one, two, three := added.Tasks[0].ID, added.Tasks[1].ID, added.Tasks[2].ID
@@ -45,8 +45,8 @@ func TestChecklistTools(t *testing.T) {
 
 	got := read()
 	assert.Equal(t, env.url+"/cards/"+card, got.URL)
-	require.Len(t, got.TaskLists, 3)
-	firstList, steps, later := got.TaskLists[0], got.TaskLists[1], got.TaskLists[2]
+	require.Len(t, got.Checklists, 3)
+	firstList, steps, later := got.Checklists[0], got.Checklists[1], got.Checklists[2]
 	require.NotNil(t, firstList.ShowOnFrontOfCard)
 	assert.False(t, *firstList.ShowOnFrontOfCard)
 	assert.Equal(t, "Later", later.Name)
@@ -71,14 +71,14 @@ func TestChecklistTools(t *testing.T) {
 	callInto[deletedChecklist](t, s, "delete_checklist", map[string]any{"card": card, "checklist": "First"})
 
 	more := callInto[taskList](t, s, "add_tasks", map[string]any{
-		"card": card, "task_list": "Steps", "items": []map[string]any{{"name": "four"}, {"name": "five"}},
+		"card": card, "checklist": "Steps", "items": []map[string]any{{"name": "four"}, {"name": "five"}},
 	})
 	require.Len(t, more.Tasks, 3)
 	callInto[struct{ Deleted []string }](t, s, "delete_task", map[string]any{"task_ids": []string{more.Tasks[1].ID, more.Tasks[2].ID}})
 	got = read()
-	require.Len(t, got.TaskLists, 1)
-	require.Len(t, got.TaskLists[0].Tasks, 1)
-	assert.Equal(t, "three", got.TaskLists[0].Tasks[0].Name)
+	require.Len(t, got.Checklists, 1)
+	require.Len(t, got.Checklists[0].Tasks, 1)
+	assert.Equal(t, "three", got.Checklists[0].Tasks[0].Name)
 }
 
 // TestSearchByDueDate: overdue finds a card past its due date and not done;

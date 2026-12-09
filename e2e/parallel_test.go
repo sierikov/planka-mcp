@@ -52,8 +52,8 @@ func TestParallelWritesOnOneBoard(t *testing.T) {
 	assert.Equal(t, 1, release, "the label is created once: %v", board.Labels)
 
 	got := callInto[cardDetail](t, s, "get_card", map[string]any{"card": card})
-	require.Len(t, got.TaskLists, 1, "one Tasks checklist")
-	assert.Len(t, got.TaskLists[0].Tasks, n)
+	require.Len(t, got.Checklists, 1, "one Tasks checklist")
+	assert.Len(t, got.Checklists[0].Tasks, n)
 }
 
 // callFromGoroutine runs a tool that must succeed, from a goroutine the test

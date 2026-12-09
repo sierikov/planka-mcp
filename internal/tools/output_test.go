@@ -79,7 +79,7 @@ func TestCardOutShape(t *testing.T) {
 	require.NoError(t, err)
 	assert.JSONEq(t, `{"id":"1","title":"T","board":"B","list":"L","project":"P","type":"project","description":"desc",
 		"stopwatch":"1h 30m (running)",
-		"task_lists":[{"id":"tl1","name":"Tasks","tasks":[{"id":"t1","name":"a","done":true,"assignee":"Ann"},
+		"checklists":[{"id":"tl1","name":"Tasks","tasks":[{"id":"t1","name":"a","done":true,"assignee":"Ann"},
 			{"id":"t2","name":"b","link":{"id":"9","title":"Child","list":"Open"}}]},
 			{"id":"tl2","name":"Later","show_on_front_of_card":false,"hide_completed_tasks":true}],
 		"attachments":[{"name":"f.txt","url":"http://x/f.txt"}],

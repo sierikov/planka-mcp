@@ -34,10 +34,10 @@ type newTaskInput struct {
 }
 
 type addTasksInput struct {
-	Card     string         `json:"card" jsonschema:"card ID, card URL, or title (or part of it)"`
-	Board    string         `json:"board,omitempty" jsonschema:"board to look on when card is a title (ID, URL or name)"`
-	TaskList string         `json:"task_list,omitempty" jsonschema:"checklist name (default Tasks); created when the card lacks it"`
-	Items    []newTaskInput `json:"items" jsonschema:"tasks to append, in order; each has a name or a link"`
+	Card      string         `json:"card" jsonschema:"card ID, card URL, or title (or part of it)"`
+	Board     string         `json:"board,omitempty" jsonschema:"board to look on when card is a title (ID, URL or name)"`
+	Checklist string         `json:"checklist,omitempty" jsonschema:"checklist to add to, by exact name or ID (default Tasks); a name the card lacks is created"`
+	Items     []newTaskInput `json:"items" jsonschema:"tasks to append, in order; each has a name or a link"`
 }
 
 type taskChangeInput struct {
@@ -150,7 +150,7 @@ func addTasks(tasks TaskService) func(context.Context, *mcp.CallToolRequest, add
 		for i, it := range in.Items {
 			items[i] = service.TaskInput{Name: it.Name, Link: it.Link}
 		}
-		list, err := tasks.Add(ctx, service.CardRef{Ref: in.Card, Board: in.Board}, in.TaskList, items)
+		list, err := tasks.Add(ctx, service.CardRef{Ref: in.Card, Board: in.Board}, in.Checklist, items)
 		if err != nil {
 			return errorResult(err)
 		}

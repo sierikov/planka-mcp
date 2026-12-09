@@ -93,7 +93,7 @@ type cardOut struct {
 	DescriptionOutline []outlineOut          `json:"description_outline,omitempty"`
 	DescriptionVersion string                `json:"description_version,omitempty"`
 	Stopwatch          string                `json:"stopwatch,omitempty"`
-	TaskLists          []taskListOut         `json:"task_lists,omitempty"`
+	Checklists         []taskListOut         `json:"checklists,omitempty"`
 	Attachments        []attachmentOut       `json:"attachments,omitempty"`
 	CustomFields       []customFieldGroupOut `json:"custom_fields,omitempty"`
 	// CommentsTotal is always present in the full card, so 0 says there are
@@ -269,7 +269,7 @@ func toCardOut(c *service.Card) cardOut {
 	}
 	out.CommentsTotal = c.CommentsTotal
 	for _, tl := range c.TaskLists {
-		out.TaskLists = append(out.TaskLists, toTaskListOut(tl))
+		out.Checklists = append(out.Checklists, toTaskListOut(tl))
 	}
 	for _, a := range c.Attachments {
 		out.Attachments = append(out.Attachments, toAttachmentOut(a))

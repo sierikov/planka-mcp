@@ -17,6 +17,10 @@
         "description": "card ID, card URL, or title (or part of it)",
         "type": "string"
       },
+      "checklist": {
+        "description": "checklist to add to, by exact name or ID (default Tasks); a name the card lacks is created",
+        "type": "string"
+      },
       "items": {
         "description": "tasks to append, in order; each has a name or a link",
         "items": {
@@ -37,10 +41,6 @@
           "null",
           "array"
         ]
-      },
-      "task_list": {
-        "description": "checklist name (default Tasks); created when the card lacks it",
-        "type": "string"
       }
     },
     "required": [

@@ -380,7 +380,7 @@ func TestAddTasksListCreatedThenItemFailsSaysSo(t *testing.T) {
 
 	_, err := f.tasks.Add(t.Context(), alphaRef, "", []TaskInput{{Name: "a"}})
 
-	require.ErrorContains(t, err, `task list "Tasks" was created`)
+	require.ErrorContains(t, err, `checklist "Tasks" was created`)
 	assert.ErrorContains(t, err, "0 of 1 items were added")
 }
 

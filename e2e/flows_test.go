@@ -78,10 +78,10 @@ func TestFlowFillInTicket(t *testing.T) {
 	assert.Equal(t, due, filled.Due)
 	assert.Equal(t, []string{me}, filled.Assignees)
 	assert.Contains(t, filled.Stopwatch, "(running)")
-	require.Len(t, filled.TaskLists, 1)
-	require.Len(t, filled.TaskLists[0].Tasks, 2)
-	assert.Equal(t, "Draft the install section", filled.TaskLists[0].Tasks[0].Name)
-	linked := filled.TaskLists[0].Tasks[1]
+	require.Len(t, filled.Checklists, 1)
+	require.Len(t, filled.Checklists[0].Tasks, 2)
+	assert.Equal(t, "Draft the install section", filled.Checklists[0].Tasks[0].Name)
+	linked := filled.Checklists[0].Tasks[1]
 	assert.Equal(t, "Research search API", linked.Name)
 	require.NotNil(t, linked.Link, "the second task is a link to a card")
 	assert.Equal(t, research, linked.Link.ID)
@@ -179,10 +179,10 @@ func TestCreateCardChecklistAndComments(t *testing.T) {
 
 	detail := callInto[cardDetail](t, s, "get_card", map[string]any{"card": card})
 	assert.Equal(t, "Nightly, to the NAS.", detail.Description)
-	require.Len(t, detail.TaskLists, 1)
-	require.Len(t, detail.TaskLists[0].Tasks, 1, "the deleted task is gone")
-	assert.Equal(t, write.ID, detail.TaskLists[0].Tasks[0].ID)
-	assert.True(t, detail.TaskLists[0].Tasks[0].Done)
+	require.Len(t, detail.Checklists, 1)
+	require.Len(t, detail.Checklists[0].Tasks, 1, "the deleted task is gone")
+	assert.Equal(t, write.ID, detail.Checklists[0].Tasks[0].ID)
+	assert.True(t, detail.Checklists[0].Tasks[0].Done)
 	require.Len(t, detail.Comments, 1)
 	assert.Equal(t, first.ID, detail.Comments[0].ID)
 
@@ -320,8 +320,8 @@ func TestLinkTaskFollowsItsCard(t *testing.T) {
 
 	callInto[writeResult](t, s, "update_card", map[string]any{"card": child, "title": "Child after rename"})
 	got := callInto[cardDetail](t, s, "get_card", map[string]any{"card": parent})
-	require.Len(t, got.TaskLists, 1)
-	assert.Equal(t, "Child after rename", got.TaskLists[0].Tasks[0].Name)
+	require.Len(t, got.Checklists, 1)
+	assert.Equal(t, "Child after rename", got.Checklists[0].Tasks[0].Name)
 }
 
 // TestArchiveAndDelete archives a card, checks searches see it only when asked, then deletes it for good.

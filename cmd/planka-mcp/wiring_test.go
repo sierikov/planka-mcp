@@ -77,8 +77,8 @@ func TestWiringSearchAndGetCard(t *testing.T) {
 	assert.Equal(t, "Open", search.Cards[0].List)
 
 	var card struct {
-		Title     string `json:"title"`
-		TaskLists []struct {
+		Title      string `json:"title"`
+		Checklists []struct {
 			Tasks []struct {
 				Name string `json:"name"`
 				Link *struct {
@@ -86,13 +86,13 @@ func TestWiringSearchAndGetCard(t *testing.T) {
 					List string `json:"list"`
 				} `json:"link"`
 			} `json:"tasks"`
-		} `json:"task_lists"`
+		} `json:"checklists"`
 	}
 	require.NoError(t, json.Unmarshal([]byte(callText(t, session, "get_card", map[string]any{"card": "readme"})), &card))
 	assert.Equal(t, "Write README", card.Title)
-	require.Len(t, card.TaskLists, 1)
-	require.Len(t, card.TaskLists[0].Tasks, 3)
-	linked := card.TaskLists[0].Tasks[2]
+	require.Len(t, card.Checklists, 1)
+	require.Len(t, card.Checklists[0].Tasks, 3)
+	linked := card.Checklists[0].Tasks[2]
 	assert.Equal(t, "Research search API", linked.Name)
 	require.NotNil(t, linked.Link, "the task is a linked card")
 	assert.Equal(t, "In progress", linked.Link.List)

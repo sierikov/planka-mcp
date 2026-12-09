@@ -265,7 +265,7 @@ func TestAddTasksOutput(t *testing.T) {
 	}}, nil)
 
 	res := call(t, connect(t, Deps{Tasks: tasks}), "add_tasks", map[string]any{
-		"card": "research", "task_list": "Steps",
+		"card": "research", "checklist": "Steps",
 		"items": []map[string]any{{"name": "step 1"}, {"link": "readme"}},
 	})
 	assert.False(t, res.IsError, resultText(t, res))
@@ -313,7 +313,7 @@ func TestAddTasksFlagsANewChecklist(t *testing.T) {
 		Return(&service.TaskList{ID: "tl9", Name: "Taks", ShowOnFrontOfCard: true, Tasks: []service.Task{{ID: "t1", Name: "Write"}}, Created: true, Others: []string{"Tasks"}}, nil)
 
 	res := call(t, connect(t, Deps{Tasks: tasks}), "add_tasks", map[string]any{
-		"card": "c1", "task_list": "Taks", "items": []map[string]any{{"name": "Write"}},
+		"card": "c1", "checklist": "Taks", "items": []map[string]any{{"name": "Write"}},
 	})
 
 	assert.False(t, res.IsError, resultText(t, res))
