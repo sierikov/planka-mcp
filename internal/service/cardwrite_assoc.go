@@ -178,7 +178,7 @@ func (c *Cards) resolveUsers(ctx context.Context, snap *boardSnapshot, names []s
 		if normalize(name) == "me" {
 			if *me == nil {
 				var err error
-				if *me, err = c.users.Me(ctx); err != nil {
+				if *me, err = c.api.Me(ctx); err != nil {
 					return nil, err
 				}
 			}
@@ -217,7 +217,7 @@ func (c *Cards) applyAssociations(ctx context.Context, snap *boardSnapshot, card
 			continue
 		}
 		pos := bottomPosition(positions)
-		l, err := c.labels.CreateLabel(ctx, snap.resp.Item.ID, add.create, labelColorFor(add.create), pos)
+		l, err := c.api.CreateLabel(ctx, snap.resp.Item.ID, add.create, labelColorFor(add.create), pos)
 		if err != nil {
 			return created, fmt.Errorf("create label %q: %w", add.create, err)
 		}
@@ -226,22 +226,22 @@ func (c *Cards) applyAssociations(ctx context.Context, snap *boardSnapshot, card
 		p.labelAdds[i].label = *l
 	}
 	for _, add := range p.labelAdds {
-		if err := c.labels.AddCardLabel(ctx, cardID, add.label.ID); err != nil {
+		if err := c.api.AddCardLabel(ctx, cardID, add.label.ID); err != nil {
 			return created, fmt.Errorf("add label %q: %w", labelName(add.label), err)
 		}
 	}
 	for _, l := range p.labelRemoves {
-		if err := c.labels.RemoveCardLabel(ctx, cardID, l.ID); err != nil {
+		if err := c.api.RemoveCardLabel(ctx, cardID, l.ID); err != nil {
 			return created, fmt.Errorf("remove label %q: %w", labelName(l), err)
 		}
 	}
 	for _, u := range p.userAdds {
-		if err := c.members.AddCardMember(ctx, cardID, u.ID); err != nil {
+		if err := c.api.AddCardMember(ctx, cardID, u.ID); err != nil {
 			return created, fmt.Errorf("assign %q: %w", userName(u), err)
 		}
 	}
 	for _, u := range p.userRemoves {
-		if err := c.members.RemoveCardMember(ctx, cardID, u.ID); err != nil {
+		if err := c.api.RemoveCardMember(ctx, cardID, u.ID); err != nil {
 			return created, fmt.Errorf("unassign %q: %w", userName(u), err)
 		}
 	}

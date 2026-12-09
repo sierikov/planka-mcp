@@ -37,7 +37,7 @@ func memberBoard() *planka.BoardResponse {
 // lockedBoard expects the reads of a board write on B1 found by name.
 func (f *boardsFixture) lockedBoard(b *planka.BoardResponse) {
 	f.projects.EXPECT().Projects(mock.Anything).Return(synthProjects(), nil)
-	f.boards.EXPECT().Board(mock.Anything, "b1").Return(b, nil).Once()
+	f.planka.EXPECT().Board(mock.Anything, "b1").Return(b, nil).Once()
 }
 
 func TestCreateBoardWithListsGoesLastInItsProject(t *testing.T) {
@@ -52,7 +52,7 @@ func TestCreateBoardWithListsGoesLastInItsProject(t *testing.T) {
 		f.lists.EXPECT().CreateList(mock.Anything, "b9", l).Return(&planka.List{ID: "l" + string(rune('1'+i))}, nil).Once()
 	}
 	created := synthBoard("b9", "pw", "Roadmap")
-	f.boards.EXPECT().Board(mock.Anything, "b9").Return(created, nil).Once()
+	f.planka.EXPECT().Board(mock.Anything, "b9").Return(created, nil).Once()
 
 	got, err := f.admin.Create(t.Context(), CreateBoard{Project: "work", Name: " Roadmap ", Lists: []string{"Todo", "Doing"}, ClosedList: "Done"})
 
@@ -133,7 +133,7 @@ func TestRenameBoardRefusesAClashInItsProject(t *testing.T) {
 func TestDeleteBoardWithCardsIsRefused(t *testing.T) {
 	f := newBoardsFixture(t)
 	f.lockedBoard(writeBoard())
-	f.cards.EXPECT().ListCards(mock.Anything, "b1-arch", planka.CardQuery{}).Return(&planka.CardsResponse{Items: []planka.Card{{ID: "c9"}}}, nil).Once()
+	f.planka.EXPECT().ListCards(mock.Anything, "b1-arch", planka.CardQuery{}).Return(&planka.CardsResponse{Items: []planka.Card{{ID: "c9"}}}, nil).Once()
 
 	_, err := f.admin.Delete(t.Context(), "B1", false)
 
@@ -145,7 +145,7 @@ func TestDeleteBoardWithCardsIsRefused(t *testing.T) {
 func TestDeleteBoardWithCards(t *testing.T) {
 	f := newBoardsFixture(t)
 	f.lockedBoard(writeBoard())
-	f.cards.EXPECT().ListCards(mock.Anything, "b1-arch", planka.CardQuery{}).Return(&planka.CardsResponse{Items: fullPage()}, nil).Once()
+	f.planka.EXPECT().ListCards(mock.Anything, "b1-arch", planka.CardQuery{}).Return(&planka.CardsResponse{Items: fullPage()}, nil).Once()
 	f.api.EXPECT().DeleteBoard(mock.Anything, "b1").Return(nil).Once()
 
 	got, err := f.admin.Delete(t.Context(), "B1", true)
@@ -157,7 +157,7 @@ func TestDeleteBoardWithCards(t *testing.T) {
 func TestDeleteEmptyBoard(t *testing.T) {
 	f := newBoardsFixture(t)
 	f.lockedBoard(synthBoard("b1", "pw", "B1"))
-	f.cards.EXPECT().ListCards(mock.Anything, "b1-arch", planka.CardQuery{}).Return(&planka.CardsResponse{}, nil).Once()
+	f.planka.EXPECT().ListCards(mock.Anything, "b1-arch", planka.CardQuery{}).Return(&planka.CardsResponse{}, nil).Once()
 	f.api.EXPECT().DeleteBoard(mock.Anything, "b1").Return(&planka.APIError{Status: http.StatusNotFound}).Once()
 
 	_, err := f.admin.Delete(t.Context(), "B1", false)
@@ -219,7 +219,7 @@ func TestAddMeWhenPlankaAllowsOnlyThat(t *testing.T) {
 	b := memberBoard()
 	b.Included.BoardMemberships = b.Included.BoardMemberships[:1] // only Alice
 	f.lockedBoard(b)
-	f.users.EXPECT().Me(mock.Anything).Return(&planka.User{ID: "u-me", Name: "Me Myself", Username: "me.myself"}, nil).Once()
+	f.planka.EXPECT().Me(mock.Anything).Return(&planka.User{ID: "u-me", Name: "Me Myself", Username: "me.myself"}, nil).Once()
 	f.api.EXPECT().CreateBoardMembership(mock.Anything, "b1", planka.BoardMembershipRequest{UserID: planka.Some("u-me"), Role: planka.Some("editor")}).
 		Return(nil, &planka.APIError{Status: http.StatusForbidden}).Once()
 

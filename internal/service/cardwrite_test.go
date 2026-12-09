@@ -37,8 +37,8 @@ var alphaRef = CardRef{Ref: "Alpha", Board: "B1"}
 // under the write lock, then the fresh board after the write.
 func (f *cardsFixture) serveWrite(before, after *planka.BoardResponse) {
 	f.projects.EXPECT().Projects(mock.Anything).Return(synthProjects(), nil)
-	f.boards.EXPECT().Board(mock.Anything, before.Item.ID).Return(before, nil).Times(2)
-	f.boards.EXPECT().Board(mock.Anything, after.Item.ID).Return(after, nil).Once()
+	f.planka.EXPECT().Board(mock.Anything, before.Item.ID).Return(before, nil).Times(2)
+	f.planka.EXPECT().Board(mock.Anything, after.Item.ID).Return(after, nil).Once()
 }
 
 // serveLocked answers the board reads of a write to a card found by title,
@@ -46,12 +46,12 @@ func (f *cardsFixture) serveWrite(before, after *planka.BoardResponse) {
 // write lock.
 func (f *cardsFixture) serveLocked(b *planka.BoardResponse) {
 	f.projects.EXPECT().Projects(mock.Anything).Return(synthProjects(), nil)
-	f.boards.EXPECT().Board(mock.Anything, b.Item.ID).Return(b, nil).Times(2)
+	f.planka.EXPECT().Board(mock.Anything, b.Item.ID).Return(b, nil).Times(2)
 }
 
 // updated expects one UpdateCard of c1 with exactly req.
 func (f *cardsFixture) updated(req planka.UpdateCardRequest) {
-	f.write.EXPECT().UpdateCard(mock.Anything, "c1", req).Return(&planka.Card{ID: "c1"}, nil).Once()
+	f.planka.EXPECT().UpdateCard(mock.Anything, "c1", req).Return(&planka.Card{ID: "c1"}, nil).Once()
 }
 
 func TestPositions(t *testing.T) {
@@ -110,9 +110,9 @@ func TestMoveToBoardResolvesListOnTargetAndSendsBoardID(t *testing.T) {
 		spec{id: "c1", title: "Alpha", list: "doing", pos: 65556},
 		spec{id: "d1", title: "Delta", list: "doing", pos: 10})
 	f.projects.EXPECT().Projects(mock.Anything).Return(synthProjects(), nil)
-	f.boards.EXPECT().Board(mock.Anything, "b1").Return(writeBoard(), nil).Once()
-	f.boards.EXPECT().Board(mock.Anything, "b2").Return(target, nil).Once()
-	f.boards.EXPECT().Board(mock.Anything, "b2").Return(after, nil).Once()
+	f.planka.EXPECT().Board(mock.Anything, "b1").Return(writeBoard(), nil).Once()
+	f.planka.EXPECT().Board(mock.Anything, "b2").Return(target, nil).Once()
+	f.planka.EXPECT().Board(mock.Anything, "b2").Return(after, nil).Once()
 	f.updated(planka.UpdateCardRequest{
 		BoardID:  planka.Some("b2"),
 		ListID:   planka.Some("b2-doing"),
@@ -149,7 +149,7 @@ func TestMoveToArchive(t *testing.T) {
 	after.Included.CardLabels = nil
 	f.serveWrite(writeBoard(), after)
 	f.updated(planka.UpdateCardRequest{ListID: planka.Some("b1-arch"), Position: planka.Some(65536.0)})
-	f.cards.EXPECT().Card(mock.Anything, "c1").Return(&planka.CardResponse{
+	f.planka.EXPECT().Card(mock.Anything, "c1").Return(&planka.CardResponse{
 		Item:     planka.Card{ID: "c1", BoardID: "b1", ListID: "b1-arch", Name: "Alpha"},
 		Included: planka.CardIncluded{CardLabels: []planka.CardLabel{{CardID: "c1", LabelID: "b1-bug"}}},
 	}, nil).Once()
@@ -187,7 +187,7 @@ func TestMoveToListCalledArchive(t *testing.T) {
 func TestMoveUnknownListListsValidNames(t *testing.T) {
 	f := newCardsFixture(t)
 	f.projects.EXPECT().Projects(mock.Anything).Return(synthProjects(), nil)
-	f.boards.EXPECT().Board(mock.Anything, "b1").Return(writeBoard(), nil).Times(2)
+	f.planka.EXPECT().Board(mock.Anything, "b1").Return(writeBoard(), nil).Times(2)
 
 	_, err := f.svc.Move(t.Context(), MoveCard{Card: alphaRef, List: "Nope"})
 
@@ -200,7 +200,7 @@ func TestMoveUnknownListListsValidNames(t *testing.T) {
 func TestMoveRejectsUnknownPositionWord(t *testing.T) {
 	f := newCardsFixture(t)
 	f.projects.EXPECT().Projects(mock.Anything).Return(synthProjects(), nil)
-	f.boards.EXPECT().Board(mock.Anything, "b1").Return(writeBoard(), nil).Times(2)
+	f.planka.EXPECT().Board(mock.Anything, "b1").Return(writeBoard(), nil).Times(2)
 
 	_, err := f.svc.Move(t.Context(), MoveCard{Card: alphaRef, List: "doing", Position: "sideways"})
 
@@ -214,9 +214,9 @@ func TestUpdateAddsMissingLabelInItsNameColor(t *testing.T) {
 		planka.Label{ID: "b1-research2", BoardID: "b1", Name: ptr("research2"), Position: 65538})
 	after.Included.CardLabels = append(after.Included.CardLabels, planka.CardLabel{CardID: "c1", LabelID: "b1-research2"})
 	f.serveWrite(writeBoard(), after)
-	f.labels.EXPECT().CreateLabel(mock.Anything, "b1", "research2", labelColorFor("research2"), 65538.0).
+	f.planka.EXPECT().CreateLabel(mock.Anything, "b1", "research2", labelColorFor("research2"), 65538.0).
 		Return(&planka.Label{ID: "b1-research2", Name: ptr("research2")}, nil).Once()
-	f.labels.EXPECT().AddCardLabel(mock.Anything, "c1", "b1-research2").Return(nil).Once()
+	f.planka.EXPECT().AddCardLabel(mock.Anything, "c1", "b1-research2").Return(nil).Once()
 
 	// "bug" is already on Alpha: no call for it.
 	got, err := f.svc.Update(t.Context(), UpdateCard{Card: alphaRef, AddLabels: []string{"bug", "research2"}, CreateLabels: true})
@@ -256,8 +256,8 @@ func TestUpdateAssigneeMe(t *testing.T) {
 	after := writeBoard()
 	after.Included.CardMemberships = append(after.Included.CardMemberships, planka.CardMembership{CardID: "c1", UserID: "u-me"})
 	f.serveWrite(writeBoard(), after)
-	f.users.EXPECT().Me(mock.Anything).Return(&planka.User{ID: "u-me"}, nil).Once()
-	f.members.EXPECT().AddCardMember(mock.Anything, "c1", "u-me").Return(nil).Once()
+	f.planka.EXPECT().Me(mock.Anything).Return(&planka.User{ID: "u-me"}, nil).Once()
+	f.planka.EXPECT().AddCardMember(mock.Anything, "c1", "u-me").Return(nil).Once()
 
 	got, err := f.svc.Update(t.Context(), UpdateCard{Card: alphaRef, AddAssignees: []string{"me"}})
 
@@ -268,8 +268,8 @@ func TestUpdateAssigneeMe(t *testing.T) {
 func TestUpdateAssigneeMeMustBeBoardMember(t *testing.T) {
 	f := newCardsFixture(t)
 	f.projects.EXPECT().Projects(mock.Anything).Return(synthProjects(), nil)
-	f.boards.EXPECT().Board(mock.Anything, "b1").Return(writeBoard(), nil).Times(2)
-	f.users.EXPECT().Me(mock.Anything).Return(&planka.User{ID: "u-stranger", Name: "Stranger"}, nil).Once()
+	f.planka.EXPECT().Board(mock.Anything, "b1").Return(writeBoard(), nil).Times(2)
+	f.planka.EXPECT().Me(mock.Anything).Return(&planka.User{ID: "u-stranger", Name: "Stranger"}, nil).Once()
 
 	_, err := f.svc.Update(t.Context(), UpdateCard{Card: alphaRef, AddAssignees: []string{"me"}})
 
@@ -279,7 +279,7 @@ func TestUpdateAssigneeMeMustBeBoardMember(t *testing.T) {
 func TestUpdateResolvesAllNamesBeforeFirstWrite(t *testing.T) {
 	f := newCardsFixture(t)
 	f.projects.EXPECT().Projects(mock.Anything).Return(synthProjects(), nil)
-	f.boards.EXPECT().Board(mock.Anything, "b1").Return(writeBoard(), nil).Times(2) // no write mock is set up
+	f.planka.EXPECT().Board(mock.Anything, "b1").Return(writeBoard(), nil).Times(2) // no write mock is set up
 
 	_, err := f.svc.Update(t.Context(), UpdateCard{
 		Card:         alphaRef,
@@ -299,20 +299,20 @@ func TestUpdateWriteOrder(t *testing.T) {
 	f.serveWrite(writeBoard(), writeBoard())
 	var order []string
 	note := func(s string) { order = append(order, s) }
-	f.write.EXPECT().UpdateCard(mock.Anything, "c1", mock.Anything).Return(&planka.Card{}, nil).
+	f.planka.EXPECT().UpdateCard(mock.Anything, "c1", mock.Anything).Return(&planka.Card{}, nil).
 		Run(func(context.Context, string, planka.UpdateCardRequest) { note("fields") }).Once()
-	f.labels.EXPECT().CreateLabel(mock.Anything, "b1", "fresh", labelColorFor("fresh"), mock.Anything).
+	f.planka.EXPECT().CreateLabel(mock.Anything, "b1", "fresh", labelColorFor("fresh"), mock.Anything).
 		Return(&planka.Label{ID: "l-fresh"}, nil).
 		Run(func(context.Context, string, string, string, float64) { note("create label") }).Once()
-	f.labels.EXPECT().AddCardLabel(mock.Anything, "c1", "b1-ui").Return(nil).
+	f.planka.EXPECT().AddCardLabel(mock.Anything, "c1", "b1-ui").Return(nil).
 		Run(func(context.Context, string, string) { note("add label") }).Once()
-	f.labels.EXPECT().AddCardLabel(mock.Anything, "c1", "l-fresh").Return(nil).
+	f.planka.EXPECT().AddCardLabel(mock.Anything, "c1", "l-fresh").Return(nil).
 		Run(func(context.Context, string, string) { note("add label") }).Once()
-	f.labels.EXPECT().RemoveCardLabel(mock.Anything, "c1", "b1-bug").Return(nil).
+	f.planka.EXPECT().RemoveCardLabel(mock.Anything, "c1", "b1-bug").Return(nil).
 		Run(func(context.Context, string, string) { note("remove label") }).Once()
-	f.members.EXPECT().AddCardMember(mock.Anything, "c1", "u-me").Return(nil).
+	f.planka.EXPECT().AddCardMember(mock.Anything, "c1", "u-me").Return(nil).
 		Run(func(context.Context, string, string) { note("add member") }).Once()
-	f.members.EXPECT().RemoveCardMember(mock.Anything, "c1", "u-alice").Return(nil).
+	f.planka.EXPECT().RemoveCardMember(mock.Anything, "c1", "u-alice").Return(nil).
 		Run(func(context.Context, string, string) { note("remove member") }).Once()
 
 	_, err := f.svc.Update(t.Context(), UpdateCard{
@@ -423,9 +423,9 @@ func TestCreateDefaultsToFirstActiveListAndTop(t *testing.T) {
 		spec{id: "c3", title: "Gamma", list: "doing", pos: 5})
 	after := synthBoard("b1", "pw", "B1", spec{id: "n1", title: "Fresh", list: "todo", pos: 32768})
 	f.projects.EXPECT().Projects(mock.Anything).Return(synthProjects(), nil)
-	f.boards.EXPECT().Board(mock.Anything, "b1").Return(before, nil).Once()
-	f.boards.EXPECT().Board(mock.Anything, "b1").Return(after, nil).Once()
-	f.write.EXPECT().CreateCard(mock.Anything, "b1-todo", planka.CreateCardRequest{
+	f.planka.EXPECT().Board(mock.Anything, "b1").Return(before, nil).Once()
+	f.planka.EXPECT().Board(mock.Anything, "b1").Return(after, nil).Once()
+	f.planka.EXPECT().CreateCard(mock.Anything, "b1-todo", planka.CreateCardRequest{
 		Type: "project", Position: 32768, Name: "Fresh",
 	}).Return(&planka.Card{ID: "n1"}, nil).Once()
 
@@ -443,9 +443,9 @@ func TestCreateUsesBoardDefaultCardType(t *testing.T) {
 	before.Item.DefaultCardType = "story"
 	after := synthBoard("b1", "pw", "B1", spec{id: "n1", title: "Fresh", list: "doing", pos: 1})
 	f.projects.EXPECT().Projects(mock.Anything).Return(synthProjects(), nil)
-	f.boards.EXPECT().Board(mock.Anything, "b1").Return(before, nil).Once()
-	f.boards.EXPECT().Board(mock.Anything, "b1").Return(after, nil).Once()
-	f.write.EXPECT().CreateCard(mock.Anything, "b1-doing", planka.CreateCardRequest{
+	f.planka.EXPECT().Board(mock.Anything, "b1").Return(before, nil).Once()
+	f.planka.EXPECT().Board(mock.Anything, "b1").Return(after, nil).Once()
+	f.planka.EXPECT().CreateCard(mock.Anything, "b1-doing", planka.CreateCardRequest{
 		Type: "story", Position: 50, Name: "Fresh",
 	}).Return(&planka.Card{ID: "n1"}, nil).Once()
 
@@ -458,17 +458,17 @@ func TestCreateAutoCreatesLabels(t *testing.T) {
 	f := newCardsFixture(t)
 	after := synthBoard("b1", "pw", "B1", spec{id: "n1", title: "Fresh", list: "doing", pos: 65536})
 	f.projects.EXPECT().Projects(mock.Anything).Return(synthProjects(), nil)
-	f.boards.EXPECT().Board(mock.Anything, "b1").Return(writeBoard(), nil).Once()
-	f.boards.EXPECT().Board(mock.Anything, "b1").Return(after, nil).Once()
+	f.planka.EXPECT().Board(mock.Anything, "b1").Return(writeBoard(), nil).Once()
+	f.planka.EXPECT().Board(mock.Anything, "b1").Return(after, nil).Once()
 	due := time.Date(2026, 10, 20, 14, 30, 0, 0, time.Local)
-	f.write.EXPECT().CreateCard(mock.Anything, "b1-doing", planka.CreateCardRequest{
+	f.planka.EXPECT().CreateCard(mock.Anything, "b1-doing", planka.CreateCardRequest{
 		Type: "project", Position: 65736, Name: "Fresh", Description: ptr("Details"), DueDate: &due,
 	}).Return(&planka.Card{ID: "n1"}, nil).Once()
-	f.labels.EXPECT().CreateLabel(mock.Anything, "b1", "research2", labelColorFor("research2"), 65538.0).
+	f.planka.EXPECT().CreateLabel(mock.Anything, "b1", "research2", labelColorFor("research2"), 65538.0).
 		Return(&planka.Label{ID: "l-new"}, nil).Once()
-	f.labels.EXPECT().AddCardLabel(mock.Anything, "n1", "b1-bug").Return(nil).Once()
-	f.labels.EXPECT().AddCardLabel(mock.Anything, "n1", "l-new").Return(nil).Once()
-	f.members.EXPECT().AddCardMember(mock.Anything, "n1", "u-alice").Return(nil).Once()
+	f.planka.EXPECT().AddCardLabel(mock.Anything, "n1", "b1-bug").Return(nil).Once()
+	f.planka.EXPECT().AddCardLabel(mock.Anything, "n1", "l-new").Return(nil).Once()
+	f.planka.EXPECT().AddCardMember(mock.Anything, "n1", "u-alice").Return(nil).Once()
 
 	got, err := f.svc.Create(t.Context(), CreateCard{
 		Board: "B1", Title: "Fresh", List: "doing", Description: "Details", Due: "2026-10-20 14:30",
@@ -482,7 +482,7 @@ func TestCreateAutoCreatesLabels(t *testing.T) {
 func TestCreateValidatesBeforeWriting(t *testing.T) {
 	f := newCardsFixture(t)
 	f.projects.EXPECT().Projects(mock.Anything).Return(synthProjects(), nil)
-	f.boards.EXPECT().Board(mock.Anything, "b1").Return(writeBoard(), nil).Once()
+	f.planka.EXPECT().Board(mock.Anything, "b1").Return(writeBoard(), nil).Once()
 
 	_, err := f.svc.Create(t.Context(), CreateCard{Board: "B1", Title: "Fresh", Assignees: []string{"nobody"}})
 
@@ -496,8 +496,8 @@ func TestCreateValidatesBeforeWriting(t *testing.T) {
 func TestDeleteReturnsSummaryOfDeletedCard(t *testing.T) {
 	f := newCardsFixture(t)
 	f.projects.EXPECT().Projects(mock.Anything).Return(synthProjects(), nil)
-	f.boards.EXPECT().Board(mock.Anything, "b1").Return(writeBoard(), nil).Once() // read once: no read after the delete
-	f.write.EXPECT().DeleteCard(mock.Anything, "c1").Return(nil).Once()
+	f.planka.EXPECT().Board(mock.Anything, "b1").Return(writeBoard(), nil).Once() // read once: no read after the delete
+	f.planka.EXPECT().DeleteCard(mock.Anything, "c1").Return(nil).Once()
 
 	got, err := f.svc.Delete(t.Context(), alphaRef)
 
@@ -515,7 +515,7 @@ func TestUpdateAssigneeMustBeBoardMemberNotJustListedUser(t *testing.T) {
 	// Carol is among the board's users (she created a card) but is no member.
 	before.Included.Users = append(before.Included.Users, planka.User{ID: "u-carol", Name: "Carol", Username: "carol"})
 	f.projects.EXPECT().Projects(mock.Anything).Return(synthProjects(), nil)
-	f.boards.EXPECT().Board(mock.Anything, "b1").Return(before, nil).Times(2) // no write mock is set up
+	f.planka.EXPECT().Board(mock.Anything, "b1").Return(before, nil).Times(2) // no write mock is set up
 
 	_, err := f.svc.Update(t.Context(), UpdateCard{Card: alphaRef, AddAssignees: []string{"carol"}})
 
@@ -528,7 +528,7 @@ func TestUpdateAssigneeMustBeBoardMemberNotJustListedUser(t *testing.T) {
 func TestUpdateUnknownLabelIsAnErrorWithoutCreateLabels(t *testing.T) {
 	f := newCardsFixture(t)
 	f.projects.EXPECT().Projects(mock.Anything).Return(synthProjects(), nil)
-	f.boards.EXPECT().Board(mock.Anything, "b1").Return(onlyBugfix(), nil).Times(2) // no write mock is set up
+	f.planka.EXPECT().Board(mock.Anything, "b1").Return(onlyBugfix(), nil).Times(2) // no write mock is set up
 
 	_, err := f.svc.Update(t.Context(), UpdateCard{Card: alphaRef, AddLabels: []string{"bugfx"}})
 
@@ -543,7 +543,7 @@ func TestUpdateUnknownLabelIsAnErrorWithoutCreateLabels(t *testing.T) {
 func TestCreateUnknownLabelIsAnErrorWithoutCreateLabels(t *testing.T) {
 	f := newCardsFixture(t)
 	f.projects.EXPECT().Projects(mock.Anything).Return(synthProjects(), nil)
-	f.boards.EXPECT().Board(mock.Anything, "b1").Return(onlyBugfix(), nil).Once() // no card is created
+	f.planka.EXPECT().Board(mock.Anything, "b1").Return(onlyBugfix(), nil).Once() // no card is created
 
 	_, err := f.svc.Create(t.Context(), CreateCard{Board: "B1", Title: "Fresh", Labels: []string{"bugfx"}})
 
@@ -563,9 +563,9 @@ func onlyBugfix() *planka.BoardResponse {
 func TestUpdateAddLabelDoesNotPrefixMatch(t *testing.T) {
 	f := newCardsFixture(t)
 	f.serveWrite(onlyBugfix(), onlyBugfix())
-	f.labels.EXPECT().CreateLabel(mock.Anything, "b1", "bug", labelColorFor("bug"), 65537.0).
+	f.planka.EXPECT().CreateLabel(mock.Anything, "b1", "bug", labelColorFor("bug"), 65537.0).
 		Return(&planka.Label{ID: "l-bug"}, nil).Once()
-	f.labels.EXPECT().AddCardLabel(mock.Anything, "c1", "l-bug").Return(nil).Once()
+	f.planka.EXPECT().AddCardLabel(mock.Anything, "c1", "l-bug").Return(nil).Once()
 
 	got, err := f.svc.Update(t.Context(), UpdateCard{Card: alphaRef, AddLabels: []string{"bug"}, CreateLabels: true})
 
@@ -577,12 +577,12 @@ func TestCreateLabelDoesNotPrefixMatch(t *testing.T) {
 	f := newCardsFixture(t)
 	f.projects.EXPECT().Projects(mock.Anything).Return(synthProjects(), nil)
 	after := synthBoard("b1", "pw", "B1", spec{id: "n1", title: "Fresh", list: "todo", pos: 1})
-	f.boards.EXPECT().Board(mock.Anything, "b1").Return(onlyBugfix(), nil).Once()
-	f.boards.EXPECT().Board(mock.Anything, "b1").Return(after, nil).Once()
-	f.write.EXPECT().CreateCard(mock.Anything, "b1-todo", mock.Anything).Return(&planka.Card{ID: "n1"}, nil).Once()
-	f.labels.EXPECT().CreateLabel(mock.Anything, "b1", "BUG", labelColorFor("BUG"), 65537.0).
+	f.planka.EXPECT().Board(mock.Anything, "b1").Return(onlyBugfix(), nil).Once()
+	f.planka.EXPECT().Board(mock.Anything, "b1").Return(after, nil).Once()
+	f.planka.EXPECT().CreateCard(mock.Anything, "b1-todo", mock.Anything).Return(&planka.Card{ID: "n1"}, nil).Once()
+	f.planka.EXPECT().CreateLabel(mock.Anything, "b1", "BUG", labelColorFor("BUG"), 65537.0).
 		Return(&planka.Label{ID: "l-bug"}, nil).Once()
-	f.labels.EXPECT().AddCardLabel(mock.Anything, "n1", "l-bug").Return(nil).Once()
+	f.planka.EXPECT().AddCardLabel(mock.Anything, "n1", "l-bug").Return(nil).Once()
 
 	got, err := f.svc.Create(t.Context(), CreateCard{Board: "B1", Title: "Fresh", Labels: []string{"BUG"}, CreateLabels: true})
 
@@ -593,7 +593,7 @@ func TestCreateLabelDoesNotPrefixMatch(t *testing.T) {
 func TestUpdateAddLabelExactMatchIgnoresCase(t *testing.T) {
 	f := newCardsFixture(t)
 	f.serveWrite(writeBoard(), writeBoard())
-	f.labels.EXPECT().AddCardLabel(mock.Anything, "c1", "b1-ui").Return(nil).Once()
+	f.planka.EXPECT().AddCardLabel(mock.Anything, "c1", "b1-ui").Return(nil).Once()
 
 	got, err := f.svc.Update(t.Context(), UpdateCard{Card: alphaRef, AddLabels: []string{" UI "}})
 
@@ -606,7 +606,7 @@ func TestUpdateAddLabelTwoExactMatchesAreAmbiguous(t *testing.T) {
 	before := writeBoard()
 	before.Included.Labels = append(before.Included.Labels, planka.Label{ID: "b1-ui2", BoardID: "b1", Name: ptr("UI"), Position: 3})
 	f.projects.EXPECT().Projects(mock.Anything).Return(synthProjects(), nil)
-	f.boards.EXPECT().Board(mock.Anything, "b1").Return(before, nil).Times(2)
+	f.planka.EXPECT().Board(mock.Anything, "b1").Return(before, nil).Times(2)
 
 	_, err := f.svc.Update(t.Context(), UpdateCard{Card: alphaRef, AddLabels: []string{"ui"}})
 
@@ -633,8 +633,8 @@ func withNumericIDs() *planka.BoardResponse {
 func TestUpdateLabelsAndAssigneesByID(t *testing.T) {
 	f := newCardsFixture(t)
 	f.serveWrite(withNumericIDs(), withNumericIDs())
-	f.labels.EXPECT().AddCardLabel(mock.Anything, "c1", "4242").Return(nil).Once()
-	f.members.EXPECT().AddCardMember(mock.Anything, "c1", "7002").Return(nil).Once()
+	f.planka.EXPECT().AddCardLabel(mock.Anything, "c1", "4242").Return(nil).Once()
+	f.planka.EXPECT().AddCardMember(mock.Anything, "c1", "7002").Return(nil).Once()
 
 	got, err := f.svc.Update(t.Context(), UpdateCard{Card: alphaRef, AddLabels: []string{" 4242 "}, AddAssignees: []string{"7002"}})
 
@@ -645,7 +645,7 @@ func TestUpdateLabelsAndAssigneesByID(t *testing.T) {
 func TestUpdateAmbiguousAssigneeListsIDs(t *testing.T) {
 	f := newCardsFixture(t)
 	f.projects.EXPECT().Projects(mock.Anything).Return(synthProjects(), nil)
-	f.boards.EXPECT().Board(mock.Anything, "b1").Return(withNumericIDs(), nil).Times(2)
+	f.planka.EXPECT().Board(mock.Anything, "b1").Return(withNumericIDs(), nil).Times(2)
 
 	_, err := f.svc.Update(t.Context(), UpdateCard{Card: alphaRef, AddAssignees: []string{"bob"}})
 
@@ -666,7 +666,7 @@ func twoDoings() *planka.BoardResponse {
 func TestMoveToDuplicateListNameNeedsID(t *testing.T) {
 	f := newCardsFixture(t)
 	f.projects.EXPECT().Projects(mock.Anything).Return(synthProjects(), nil)
-	f.boards.EXPECT().Board(mock.Anything, "b1").Return(twoDoings(), nil).Times(2)
+	f.planka.EXPECT().Board(mock.Anything, "b1").Return(twoDoings(), nil).Times(2)
 
 	_, err := f.svc.Move(t.Context(), MoveCard{Card: alphaRef, List: "doing"})
 
@@ -691,7 +691,7 @@ func TestUpdateRemoveLabelStillMatchesByPrefix(t *testing.T) {
 	before := onlyBugfix()
 	before.Included.CardLabels = []planka.CardLabel{{CardID: "c1", LabelID: "b1-bugfix"}}
 	f.serveWrite(before, before)
-	f.labels.EXPECT().RemoveCardLabel(mock.Anything, "c1", "b1-bugfix").Return(nil).Once()
+	f.planka.EXPECT().RemoveCardLabel(mock.Anything, "c1", "b1-bugfix").Return(nil).Once()
 
 	_, err := f.svc.Update(t.Context(), UpdateCard{Card: alphaRef, RemoveLabels: []string{"bug"}})
 
@@ -701,9 +701,9 @@ func TestUpdateRemoveLabelStillMatchesByPrefix(t *testing.T) {
 func TestCreateReadBackFailureSaysCardWasCreated(t *testing.T) {
 	f := newCardsFixture(t)
 	f.projects.EXPECT().Projects(mock.Anything).Return(synthProjects(), nil)
-	f.boards.EXPECT().Board(mock.Anything, "b1").Return(writeBoard(), nil).Once()
-	f.boards.EXPECT().Board(mock.Anything, "b1").Return(nil, errors.New("boom")).Once()
-	f.write.EXPECT().CreateCard(mock.Anything, "b1-todo", mock.Anything).Return(&planka.Card{ID: "n1"}, nil).Once()
+	f.planka.EXPECT().Board(mock.Anything, "b1").Return(writeBoard(), nil).Once()
+	f.planka.EXPECT().Board(mock.Anything, "b1").Return(nil, errors.New("boom")).Once()
+	f.planka.EXPECT().CreateCard(mock.Anything, "b1-todo", mock.Anything).Return(&planka.Card{ID: "n1"}, nil).Once()
 
 	_, err := f.svc.Create(t.Context(), CreateCard{Board: "B1", Title: "Fresh"})
 
@@ -714,8 +714,8 @@ func TestCreateReadBackFailureSaysCardWasCreated(t *testing.T) {
 func TestMoveAndUpdateReadBackFailureSaysWhatHappened(t *testing.T) {
 	f := newCardsFixture(t)
 	f.projects.EXPECT().Projects(mock.Anything).Return(synthProjects(), nil)
-	f.boards.EXPECT().Board(mock.Anything, "b1").Return(writeBoard(), nil).Times(2)
-	f.boards.EXPECT().Board(mock.Anything, "b1").Return(nil, errors.New("boom")).Once()
+	f.planka.EXPECT().Board(mock.Anything, "b1").Return(writeBoard(), nil).Times(2)
+	f.planka.EXPECT().Board(mock.Anything, "b1").Return(nil, errors.New("boom")).Once()
 	f.updated(planka.UpdateCardRequest{ListID: planka.Some("b1-doing"), Position: planka.Some(50.0)})
 
 	_, err := f.svc.Move(t.Context(), MoveCard{Card: alphaRef, List: "doing"})
@@ -723,8 +723,8 @@ func TestMoveAndUpdateReadBackFailureSaysWhatHappened(t *testing.T) {
 
 	f = newCardsFixture(t)
 	f.projects.EXPECT().Projects(mock.Anything).Return(synthProjects(), nil)
-	f.boards.EXPECT().Board(mock.Anything, "b1").Return(writeBoard(), nil).Times(2)
-	f.boards.EXPECT().Board(mock.Anything, "b1").Return(nil, errors.New("boom")).Once()
+	f.planka.EXPECT().Board(mock.Anything, "b1").Return(writeBoard(), nil).Times(2)
+	f.planka.EXPECT().Board(mock.Anything, "b1").Return(nil, errors.New("boom")).Once()
 	f.updated(planka.UpdateCardRequest{Name: planka.Some("Renamed")})
 
 	_, err = f.svc.Update(t.Context(), UpdateCard{Card: alphaRef, Title: ptr("Renamed")})
@@ -734,11 +734,11 @@ func TestMoveAndUpdateReadBackFailureSaysWhatHappened(t *testing.T) {
 func TestUpdateFailureAfterWritesSaysWhatWasApplied(t *testing.T) {
 	f := newCardsFixture(t)
 	f.projects.EXPECT().Projects(mock.Anything).Return(synthProjects(), nil)
-	f.boards.EXPECT().Board(mock.Anything, "b1").Return(writeBoard(), nil).Times(2)
+	f.planka.EXPECT().Board(mock.Anything, "b1").Return(writeBoard(), nil).Times(2)
 	f.updated(planka.UpdateCardRequest{Name: planka.Some("Renamed")})
-	f.labels.EXPECT().CreateLabel(mock.Anything, "b1", "fresh", labelColorFor("fresh"), mock.Anything).
+	f.planka.EXPECT().CreateLabel(mock.Anything, "b1", "fresh", labelColorFor("fresh"), mock.Anything).
 		Return(&planka.Label{ID: "l-fresh"}, nil).Once()
-	f.labels.EXPECT().AddCardLabel(mock.Anything, "c1", "l-fresh").Return(errors.New("boom")).Once()
+	f.planka.EXPECT().AddCardLabel(mock.Anything, "c1", "l-fresh").Return(errors.New("boom")).Once()
 
 	_, err := f.svc.Update(t.Context(), UpdateCard{Card: alphaRef, Title: ptr("Renamed"), AddLabels: []string{"fresh"}, CreateLabels: true})
 
@@ -751,7 +751,7 @@ func TestMovePositionExcludesTheMovedCard(t *testing.T) {
 	f.serveWrite(writeBoard(), writeBoard())
 	// Beta (100) goes to the top of Doing, where it already is: the others
 	// (Gamma, 200) give 100; counting Beta itself would give 50.
-	f.write.EXPECT().UpdateCard(mock.Anything, "c2",
+	f.planka.EXPECT().UpdateCard(mock.Anything, "c2",
 		planka.UpdateCardRequest{ListID: planka.Some("b1-doing"), Position: planka.Some(100.0)}).
 		Return(&planka.Card{ID: "c2"}, nil).Once()
 
@@ -849,9 +849,9 @@ func TestAddTasksLinkByDescriptionLooksOnEveryBoardThenRefuses(t *testing.T) {
 	f := newTasksFixture(t)
 	f.projects.EXPECT().Projects(mock.Anything).Return(synthProjects(), nil)
 	// The parent's search, its read under the lock, the link on B1, then the link on every board.
-	f.boards.EXPECT().Board(mock.Anything, "b1").Return(withDescribed(), nil).Times(4)
-	f.boards.EXPECT().Board(mock.Anything, "b2").Return(synthBoard("b2", "pw", "B2"), nil).Once()
-	f.boards.EXPECT().Board(mock.Anything, "b3").Return(synthBoard("b3", "ph", "B3"), nil).Once()
+	f.planka.EXPECT().Board(mock.Anything, "b1").Return(withDescribed(), nil).Times(4)
+	f.planka.EXPECT().Board(mock.Anything, "b2").Return(synthBoard("b2", "pw", "B2"), nil).Once()
+	f.planka.EXPECT().Board(mock.Anything, "b3").Return(synthBoard("b3", "ph", "B3"), nil).Once()
 
 	_, err := f.tasks.Add(t.Context(), alphaRef, "", []TaskInput{{Link: "configure"}})
 
@@ -866,7 +866,7 @@ func TestAddTasksLinkByDescriptionLooksOnEveryBoardThenRefuses(t *testing.T) {
 func TestUpdateSaysNothingWasWrittenWhenThePatchFails(t *testing.T) {
 	f := newCardsFixture(t)
 	f.serveLocked(writeBoard())
-	f.write.EXPECT().UpdateCard(mock.Anything, "c1", mock.Anything).Return(nil, &planka.APIError{Status: http.StatusRequestEntityTooLarge}).Once()
+	f.planka.EXPECT().UpdateCard(mock.Anything, "c1", mock.Anything).Return(nil, &planka.APIError{Status: http.StatusRequestEntityTooLarge}).Once()
 
 	_, err := f.svc.Update(t.Context(), UpdateCard{Card: alphaRef, Title: new("Renamed"), AddLabels: []string{"ui"}})
 

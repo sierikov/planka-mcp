@@ -45,7 +45,7 @@ func task(id, listID, name string, pos float64, done bool) planka.Task {
 
 // readCard expects one read of card c1 answering r. Reads answer in order.
 func (f *tasksFixture) readCard(r *planka.CardResponse) {
-	f.cards.EXPECT().Card(mock.Anything, "c1").Return(r, nil).Once()
+	f.planka.EXPECT().Card(mock.Anything, "c1").Return(r, nil).Once()
 }
 
 // created expects one CreateTask in list tl with exactly req.
@@ -174,7 +174,7 @@ func TestAddTasksLinkResolvesCardAndSendsLinkedCardID(t *testing.T) {
 	f := newTasksFixture(t)
 	f.projects.EXPECT().Projects(mock.Anything).Return(linkProjects(), nil)
 	// The parent search and the link search each read B1.
-	f.boards.EXPECT().Board(mock.Anything, linkB1).Return(linkBoard(), nil).Times(3)
+	f.planka.EXPECT().Board(mock.Anything, linkB1).Return(linkBoard(), nil).Times(3)
 	lists := []planka.TaskList{list("tl1", "Tasks", 65536)}
 	f.readCard(cardOf(lists))
 	f.created("tl1", planka.CreateTaskRequest{Position: 65536, LinkedCardID: ptr("c2")})
@@ -205,7 +205,7 @@ func TestAddTasksLinkTitleStaysOnParentBoardWhenBoardNamesRepeat(t *testing.T) {
 		spec{id: "c1", title: "Alpha", list: "todo", pos: 1},
 		spec{id: "c2", title: "Beta", list: "doing", pos: 1})
 	f.projects.EXPECT().Projects(mock.Anything).Return(projects, nil)
-	f.boards.EXPECT().Board(mock.Anything, "201").Return(board, nil).Times(3) // board 202 is never read
+	f.planka.EXPECT().Board(mock.Anything, "201").Return(board, nil).Times(3) // board 202 is never read
 	lists := []planka.TaskList{list("tl1", "Tasks", 65536)}
 	f.readCard(cardOf(lists))
 	f.created("tl1", planka.CreateTaskRequest{Position: 65536, LinkedCardID: ptr("c2")})
@@ -220,7 +220,7 @@ func TestAddTasksLinkTitleStaysOnParentBoardWhenBoardNamesRepeat(t *testing.T) {
 func TestAddTasksLinkByIDIsCheckedBeforeAnyWrite(t *testing.T) {
 	f := newTasksFixture(t)
 	f.serveLocked(writeBoard())
-	f.cards.EXPECT().Card(mock.Anything, "1887856287392203808").
+	f.planka.EXPECT().Card(mock.Anything, "1887856287392203808").
 		Return(nil, &planka.APIError{Status: 404}).Once()
 
 	_, err := f.tasks.Add(t.Context(), alphaRef, "", []TaskInput{{Name: "first"}, {Link: "1887856287392203808"}})
@@ -232,7 +232,7 @@ func TestAddTasksLinkByIDIsCheckedBeforeAnyWrite(t *testing.T) {
 func TestAddTasksLinkByURLIsCheckedBeforeAnyWrite(t *testing.T) {
 	f := newTasksFixture(t)
 	f.serveLocked(writeBoard())
-	f.cards.EXPECT().Card(mock.Anything, "1887856287392203808").
+	f.planka.EXPECT().Card(mock.Anything, "1887856287392203808").
 		Return(nil, &planka.APIError{Status: 404}).Once()
 
 	_, err := f.tasks.Add(t.Context(), alphaRef, "", []TaskInput{{Link: "http://planka.example/cards/1887856287392203808"}})
@@ -245,7 +245,7 @@ func TestAddTasksLinkByIDSendsItAndShowsNameWhenCardIsOffBoard(t *testing.T) {
 	f.serveLocked(writeBoard())
 	lists := []planka.TaskList{list("tl1", "Tasks", 65536)}
 	other := &planka.CardResponse{Item: planka.Card{ID: "1887856287392203808", BoardID: "elsewhere"}}
-	f.cards.EXPECT().Card(mock.Anything, "1887856287392203808").Return(other, nil).Once()
+	f.planka.EXPECT().Card(mock.Anything, "1887856287392203808").Return(other, nil).Once()
 	f.readCard(cardOf(lists))
 	f.created("tl1", planka.CreateTaskRequest{Position: 65536, LinkedCardID: ptr("1887856287392203808")})
 	// A card that is not on the parent's board shows by its task name.
@@ -261,7 +261,7 @@ func TestAddTasksLinkByIDSendsItAndShowsNameWhenCardIsOffBoard(t *testing.T) {
 func TestAddTasksLinkToTheParentCardIsError(t *testing.T) {
 	f := newTasksFixture(t)
 	f.projects.EXPECT().Projects(mock.Anything).Return(linkProjects(), nil)
-	f.boards.EXPECT().Board(mock.Anything, linkB1).Return(linkBoard(), nil).Times(3)
+	f.planka.EXPECT().Board(mock.Anything, linkB1).Return(linkBoard(), nil).Times(3)
 
 	_, err := f.tasks.Add(t.Context(), alphaRef, "", []TaskInput{{Name: "first"}, {Link: "Alpha"}})
 
@@ -273,10 +273,10 @@ func TestAddTasksLinkToTheParentCardByIDIsError(t *testing.T) {
 	f := newTasksFixture(t)
 	// The parent is given by ID, so it is read and its board is loaded. The
 	// link is then known to be the parent without another read.
-	f.cards.EXPECT().Card(mock.Anything, "1887856287392203808").Return(&planka.CardResponse{
+	f.planka.EXPECT().Card(mock.Anything, "1887856287392203808").Return(&planka.CardResponse{
 		Item: planka.Card{ID: "1887856287392203808", BoardID: "b1", Name: "Alpha"},
 	}, nil).Once()
-	f.boards.EXPECT().Board(mock.Anything, "b1").Return(writeBoard(), nil).Once()
+	f.planka.EXPECT().Board(mock.Anything, "b1").Return(writeBoard(), nil).Once()
 	parent := CardRef{Ref: "1887856287392203808"}
 
 	_, err := f.tasks.Add(t.Context(), parent, "", []TaskInput{{Link: "1887856287392203808"}})
@@ -289,9 +289,9 @@ func TestAddTasksLinkNotOnParentBoardFallsBackToAllBoards(t *testing.T) {
 	b2 := synthBoard(linkB2, "pw", "B2", spec{id: "d1", title: "Delta", list: "todo", pos: 1})
 	b3 := synthBoard(linkB3, "ph", "B3")
 	f.projects.EXPECT().Projects(mock.Anything).Return(linkProjects(), nil)
-	f.boards.EXPECT().Board(mock.Anything, linkB1).Return(linkBoard(), nil).Times(4) // parent, parent under the lock, link on B1, link on all
-	f.boards.EXPECT().Board(mock.Anything, linkB2).Return(b2, nil).Once()
-	f.boards.EXPECT().Board(mock.Anything, linkB3).Return(b3, nil).Once()
+	f.planka.EXPECT().Board(mock.Anything, linkB1).Return(linkBoard(), nil).Times(4) // parent, parent under the lock, link on B1, link on all
+	f.planka.EXPECT().Board(mock.Anything, linkB2).Return(b2, nil).Once()
+	f.planka.EXPECT().Board(mock.Anything, linkB3).Return(b3, nil).Once()
 	lists := []planka.TaskList{list("tl1", "Tasks", 65536)}
 	f.readCard(cardOf(lists))
 	f.created("tl1", planka.CreateTaskRequest{Position: 65536, LinkedCardID: ptr("d1")})
@@ -306,9 +306,9 @@ func TestAddTasksLinkNotOnParentBoardFallsBackToAllBoards(t *testing.T) {
 func TestAddTasksLinkMatchingNothingAnywhereFailsBeforeAnyWrite(t *testing.T) {
 	f := newTasksFixture(t)
 	f.projects.EXPECT().Projects(mock.Anything).Return(linkProjects(), nil)
-	f.boards.EXPECT().Board(mock.Anything, linkB1).Return(linkBoard(), nil).Times(4)
-	f.boards.EXPECT().Board(mock.Anything, linkB2).Return(synthBoard(linkB2, "pw", "B2"), nil).Once()
-	f.boards.EXPECT().Board(mock.Anything, linkB3).Return(synthBoard(linkB3, "ph", "B3"), nil).Once()
+	f.planka.EXPECT().Board(mock.Anything, linkB1).Return(linkBoard(), nil).Times(4)
+	f.planka.EXPECT().Board(mock.Anything, linkB2).Return(synthBoard(linkB2, "pw", "B2"), nil).Once()
+	f.planka.EXPECT().Board(mock.Anything, linkB3).Return(synthBoard(linkB3, "ph", "B3"), nil).Once()
 
 	_, err := f.tasks.Add(t.Context(), alphaRef, "", []TaskInput{{Link: "Nonexistent"}})
 
@@ -336,7 +336,7 @@ func TestAddTasksAmbiguousLinkFailsBeforeAnyWrite(t *testing.T) {
 		spec{id: "c2", title: "Beta one", list: "doing", pos: 1},
 		spec{id: "c3", title: "Beta two", list: "doing", pos: 2})
 	f.projects.EXPECT().Projects(mock.Anything).Return(linkProjects(), nil)
-	f.boards.EXPECT().Board(mock.Anything, linkB1).Return(b1, nil).Times(3)
+	f.planka.EXPECT().Board(mock.Anything, linkB1).Return(b1, nil).Times(3)
 
 	_, err := f.tasks.Add(t.Context(), alphaRef, "", []TaskInput{{Name: "first"}, {Link: "Beta"}})
 
@@ -390,7 +390,7 @@ func TestAddTasksReadBackFailureSaysItemsWereAdded(t *testing.T) {
 	lists := []planka.TaskList{list("tl1", "Tasks", 65536)}
 	f.readCard(cardOf(lists))
 	f.created("tl1", planka.CreateTaskRequest{Position: 65536, Name: ptr("a")})
-	f.cards.EXPECT().Card(mock.Anything, "c1").Return(nil, errors.New("boom")).Once()
+	f.planka.EXPECT().Card(mock.Anything, "c1").Return(nil, errors.New("boom")).Once()
 
 	_, err := f.tasks.Add(t.Context(), alphaRef, "", []TaskInput{{Name: "a"}})
 

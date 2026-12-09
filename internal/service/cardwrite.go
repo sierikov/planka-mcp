@@ -95,7 +95,7 @@ func (c *Cards) Create(ctx context.Context, in CreateCard) (*WriteResult, error)
 	if in.Description != "" {
 		req.Description = &in.Description
 	}
-	card, err := c.write.CreateCard(ctx, list.ID, req)
+	card, err := c.api.CreateCard(ctx, list.ID, req)
 	if err != nil {
 		return nil, err
 	}
@@ -142,7 +142,7 @@ func (c *Cards) Move(ctx context.Context, in MoveCard) (*WriteResult, error) {
 		pos = archivePosition
 	}
 	req.ListID, req.Position = planka.Some(list.ID), planka.Some(pos)
-	if _, err := c.write.UpdateCard(ctx, id, req); err != nil {
+	if _, err := c.api.UpdateCard(ctx, id, req); err != nil {
 		return nil, err
 	}
 	return c.written(ctx, dest, id, nil, "moved")
@@ -180,7 +180,7 @@ func (c *Cards) Update(ctx context.Context, in UpdateCard) (*WriteResult, error)
 
 	patched := patch != (planka.UpdateCardRequest{})
 	if patched {
-		if _, err := c.write.UpdateCard(ctx, id, patch); err != nil {
+		if _, err := c.api.UpdateCard(ctx, id, patch); err != nil {
 			return nil, fmt.Errorf("changing the fields of card %s failed, so nothing was written: %w", id, err)
 		}
 	}
@@ -205,7 +205,7 @@ func (c *Cards) Delete(ctx context.Context, ref CardRef) (*CardSummary, error) {
 		return nil, err
 	}
 	out := cardSummary(cur, id)
-	if err := c.write.DeleteCard(ctx, id); err != nil {
+	if err := c.api.DeleteCard(ctx, id); err != nil {
 		return nil, err
 	}
 	return &out, nil
@@ -224,7 +224,7 @@ func (c *Cards) written(ctx context.Context, snap *boardSnapshot, cardID string,
 
 // readBack reads the board again and returns it with the card on it.
 func (c *Cards) readBack(ctx context.Context, snap *boardSnapshot, cardID string) (*boardSnapshot, error) {
-	resp, err := c.boards.Board(ctx, snap.resp.Item.ID)
+	resp, err := c.api.Board(ctx, snap.resp.Item.ID)
 	if err != nil {
 		return nil, err
 	}
@@ -237,7 +237,7 @@ func (c *Cards) withCard(ctx context.Context, id string, snap *boardSnapshot) (*
 	if _, ok := snap.cards[id]; ok {
 		return snap, nil
 	}
-	cr, err := c.cards.Card(ctx, id)
+	cr, err := c.api.Card(ctx, id)
 	if err != nil {
 		return nil, notFound("card", id, err)
 	}

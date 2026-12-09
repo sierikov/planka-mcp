@@ -42,7 +42,7 @@ func (c *Cards) EditDescription(ctx context.Context, in EditDescription) (*Edite
 		return nil, err
 	}
 	defer unlock()
-	cr, err := c.cards.Card(ctx, id)
+	cr, err := c.api.Card(ctx, id)
 	if err != nil {
 		return nil, notFound("card", id, err)
 	}
@@ -59,7 +59,7 @@ func (c *Cards) EditDescription(ctx context.Context, in EditDescription) (*Edite
 	if updated == old {
 		return out, nil
 	}
-	if _, err := c.write.UpdateCard(ctx, id, planka.UpdateCardRequest{Description: planka.Some(updated)}); err != nil {
+	if _, err := c.api.UpdateCard(ctx, id, planka.UpdateCardRequest{Description: planka.Some(updated)}); err != nil {
 		return nil, fmt.Errorf("writing the description of card %s failed, so nothing was changed: %w", id, err)
 	}
 	out.Diff = lineDiff(old, updated)

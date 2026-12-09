@@ -85,10 +85,10 @@ func TestCreateConcurrentCallsCreateALabelOnce(t *testing.T) {
 	f := newCardsFixture(t)
 	board := &fakeBoard{resp: writeBoard(), gate: newGate()}
 	f.projects.EXPECT().Projects(mock.Anything).Return(synthProjects(), nil)
-	f.boards.EXPECT().Board(mock.Anything, "b1").RunAndReturn(board.read)
-	f.write.EXPECT().CreateCard(mock.Anything, "b1-todo", mock.Anything).RunAndReturn(board.createCard)
-	f.labels.EXPECT().CreateLabel(mock.Anything, "b1", "release", mock.Anything, mock.Anything).RunAndReturn(board.createLabel)
-	f.labels.EXPECT().AddCardLabel(mock.Anything, mock.Anything, mock.Anything).RunAndReturn(board.addCardLabel)
+	f.planka.EXPECT().Board(mock.Anything, "b1").RunAndReturn(board.read)
+	f.planka.EXPECT().CreateCard(mock.Anything, "b1-todo", mock.Anything).RunAndReturn(board.createCard)
+	f.planka.EXPECT().CreateLabel(mock.Anything, "b1", "release", mock.Anything, mock.Anything).RunAndReturn(board.createLabel)
+	f.planka.EXPECT().AddCardLabel(mock.Anything, mock.Anything, mock.Anything).RunAndReturn(board.addCardLabel)
 
 	var wg sync.WaitGroup
 	for _, title := range []string{"Tag 0.3", "Publish 0.3"} {
@@ -150,8 +150,8 @@ func TestAddTasksConcurrentCallsCreateOneChecklist(t *testing.T) {
 	f := newTasksFixture(t)
 	card := &fakeCard{gate: newGate()}
 	f.projects.EXPECT().Projects(mock.Anything).Return(synthProjects(), nil)
-	f.boards.EXPECT().Board(mock.Anything, "b1").Return(writeBoard(), nil)
-	f.cards.EXPECT().Card(mock.Anything, "c1").RunAndReturn(card.read)
+	f.planka.EXPECT().Board(mock.Anything, "b1").Return(writeBoard(), nil)
+	f.planka.EXPECT().Card(mock.Anything, "c1").RunAndReturn(card.read)
 	f.api.EXPECT().CreateTaskList(mock.Anything, "c1", mock.Anything).RunAndReturn(card.createTaskList)
 	f.api.EXPECT().CreateTask(mock.Anything, mock.Anything, mock.Anything).RunAndReturn(card.createTask)
 

@@ -198,7 +198,7 @@ func (s *Labels) labelCards(ctx context.Context, snap *boardSnapshot, labelID st
 	if arch := snap.archiveList(); arch != nil {
 		q := planka.CardQuery{LabelIDs: []string{labelID}}
 		for i := range maxArchivePages {
-			page, err := s.cards.cards.ListCards(ctx, arch.ID, q)
+			page, err := s.cards.api.ListCards(ctx, arch.ID, q)
 			if err != nil && i == 0 {
 				return nil, 0, false, err
 			}

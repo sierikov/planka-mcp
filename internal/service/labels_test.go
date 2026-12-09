@@ -30,14 +30,14 @@ func newLabelsFixture(t *testing.T) *labelsFixture {
 // labelBoard is writeBoard: Alpha (c1) has the label bug, Beta and Gamma have none.
 func (f *labelsFixture) serveBoard() {
 	f.projects.EXPECT().Projects(mock.Anything).Return(synthProjects(), nil)
-	f.boards.EXPECT().Board(mock.Anything, "b1").Return(writeBoard(), nil).Once()
+	f.planka.EXPECT().Board(mock.Anything, "b1").Return(writeBoard(), nil).Once()
 }
 
 // archived answers the archive's label filter with one page of the given
 // cards; a page shorter than Planka's is the last.
 func (f *labelsFixture) archived(labelID string, cards ...planka.Card) {
 	page := &planka.CardsResponse{Items: cards}
-	f.cards.EXPECT().ListCards(mock.Anything, "b1-arch", mock.MatchedBy(func(q planka.CardQuery) bool {
+	f.planka.EXPECT().ListCards(mock.Anything, "b1-arch", mock.MatchedBy(func(q planka.CardQuery) bool {
 		return len(q.LabelIDs) == 1 && q.LabelIDs[0] == labelID && q.Before == nil
 	})).Return(page, nil).Once()
 }
@@ -233,7 +233,7 @@ func TestDeleteLabelSurvivesAFailingSecondArchivePage(t *testing.T) {
 	f := newLabelsFixture(t)
 	f.serveBoard()
 	f.archived("b1-ui", fullPage()...)
-	f.cards.EXPECT().ListCards(mock.Anything, "b1-arch", mock.MatchedBy(func(q planka.CardQuery) bool { return q.Before != nil })).
+	f.planka.EXPECT().ListCards(mock.Anything, "b1-arch", mock.MatchedBy(func(q planka.CardQuery) bool { return q.Before != nil })).
 		Return(nil, &planka.APIError{Status: http.StatusInternalServerError}).Once()
 
 	_, err := f.labels.Delete(t.Context(), "B1", "ui", false)
@@ -245,7 +245,7 @@ func TestDeleteLabelReadsFurtherArchivePages(t *testing.T) {
 	f := newLabelsFixture(t)
 	f.serveBoard()
 	f.archived("b1-bug", fullPage()...)
-	f.cards.EXPECT().ListCards(mock.Anything, "b1-arch", mock.MatchedBy(func(q planka.CardQuery) bool { return q.Before != nil })).
+	f.planka.EXPECT().ListCards(mock.Anything, "b1-arch", mock.MatchedBy(func(q planka.CardQuery) bool { return q.Before != nil })).
 		Return(&planka.CardsResponse{Items: []planka.Card{{ID: "9999", BoardID: "b1", ListID: "b1-arch", Name: "Oldest"}}}, nil).Once()
 	f.api.EXPECT().DeleteLabel(mock.Anything, "b1-bug").Return(nil).Once()
 

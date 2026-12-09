@@ -57,7 +57,7 @@ func (s *FieldGroups) lockPlace(ctx context.Context, w GroupPlace) (*groupPlace,
 		if id, pl.snap, pl.unlock, err = s.cards.lockCard(ctx, CardRef{Ref: card, Board: board}); err != nil {
 			return nil, err
 		}
-		if pl.card, err = s.cards.cards.Card(ctx, id); err != nil {
+		if pl.card, err = s.cards.api.Card(ctx, id); err != nil {
 			pl.unlock()
 			return nil, notFound("card", id, err)
 		}
@@ -306,7 +306,7 @@ func (s *FieldGroups) madeFrom(ctx context.Context, pl *groupPlace, baseID strin
 		return cmp.Or(cmp.Compare(a.Position, b.Position), cmp.Compare(a.ID, b.ID))
 	})
 	for _, b := range boards {
-		resp, err := s.cards.boards.Board(ctx, b.ID)
+		resp, err := s.cards.api.Board(ctx, b.ID)
 		if err != nil {
 			return nil, 0, fmt.Errorf("reading board %q, to find the groups made from the project group: %w", b.Name, err)
 		}

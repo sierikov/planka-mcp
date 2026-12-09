@@ -92,7 +92,7 @@ func (c *Cards) search(ctx context.Context, q SearchQuery) ([]hit, int, error) {
 		now:   c.now(),
 	}
 	if normalize(q.Assignee) == "me" {
-		me, err := c.users.Me(ctx)
+		me, err := c.api.Me(ctx)
 		if err != nil {
 			return nil, 0, err
 		}
@@ -170,7 +170,7 @@ func (c *Cards) candidateBoards(ctx context.Context, q SearchQuery) ([]BoardRef,
 // searchBoard fetches a board and finds the matching cards on it, archived
 // ones too when asked. idx is the board's place in the search order.
 func (c *Cards) searchBoard(ctx context.Context, br BoardRef, idx int, f searchFilter) (boardResult, error) {
-	resp, err := c.boards.Board(ctx, br.ID)
+	resp, err := c.api.Board(ctx, br.ID)
 	if err != nil {
 		return boardResult{}, err
 	}
@@ -204,7 +204,7 @@ func (c *Cards) archiveView(ctx context.Context, snap *boardSnapshot, text strin
 	if arch == nil {
 		return nil, nil
 	}
-	resp, err := c.cards.ListCards(ctx, arch.ID, planka.CardQuery{Search: archiveText(text)})
+	resp, err := c.api.ListCards(ctx, arch.ID, planka.CardQuery{Search: archiveText(text)})
 	if err != nil {
 		return nil, err
 	}

@@ -24,33 +24,20 @@ type UsersAPI interface {
 	Me(ctx context.Context) (*planka.User, error)
 }
 
-// CardsReadAPI reads cards.
-type CardsReadAPI interface {
+// CardsAPI is what Cards reads and writes through: boards, cards and their
+// comments, the labels and members on cards, and the user the key belongs to.
+type CardsAPI interface {
+	BoardsAPI
+	UsersAPI
 	Card(ctx context.Context, id string) (*planka.CardResponse, error)
 	ListCards(ctx context.Context, listID string, q planka.CardQuery) (*planka.CardsResponse, error)
-}
-
-// CommentsReadAPI reads a card's comments.
-type CommentsReadAPI interface {
 	Comments(ctx context.Context, cardID, beforeID string) (*planka.CommentsResponse, error)
-}
-
-// CardsWriteAPI creates, changes and deletes cards.
-type CardsWriteAPI interface {
 	CreateCard(ctx context.Context, listID string, r planka.CreateCardRequest) (*planka.Card, error)
 	UpdateCard(ctx context.Context, id string, r planka.UpdateCardRequest) (*planka.Card, error)
 	DeleteCard(ctx context.Context, id string) error
-}
-
-// LabelsAPI attaches labels to cards and creates board labels.
-type LabelsAPI interface {
 	AddCardLabel(ctx context.Context, cardID, labelID string) error
 	RemoveCardLabel(ctx context.Context, cardID, labelID string) error
 	CreateLabel(ctx context.Context, boardID, name, color string, position float64) (*planka.Label, error)
-}
-
-// MembersAPI assigns users to cards.
-type MembersAPI interface {
 	AddCardMember(ctx context.Context, cardID, userID string) error
 	RemoveCardMember(ctx context.Context, cardID, userID string) error
 }

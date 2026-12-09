@@ -119,7 +119,7 @@ func command(args []string, stdout io.Writer) (code int, ok bool) {
 // photos fetches project backgrounds from Unsplash.
 func newDeps(c *planka.Client, publicURL string, uploads bool, photos *unsplash.Client) tools.Deps {
 	catalog := service.NewCatalog(c, c)
-	cards := service.NewCards(catalog, c, c, c, c, c, c, c)
+	cards := service.NewCards(catalog, c)
 	return tools.Deps{
 		Catalog:      catalog,
 		Cards:        cards,

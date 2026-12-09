@@ -80,7 +80,7 @@ func TestAddImageReportsWhetherItBecameTheCover(t *testing.T) {
 			f.serve(writeBoard())
 			f.api.EXPECT().CreateFileAttachment(mock.Anything, "c1", mock.Anything).
 				Return(new(fileAttachment("a1", "Photo", true)), nil).Once()
-			f.cards.EXPECT().Card(mock.Anything, "c1").Return(withAttachments(cover), nil).Once()
+			f.planka.EXPECT().Card(mock.Anything, "c1").Return(withAttachments(cover), nil).Once()
 
 			got, err := f.attachments.Add(t.Context(), AddAttachment{Card: alphaRef, Path: path, Name: "Photo"})
 
@@ -95,7 +95,7 @@ func TestAddImageSucceedsWhenTheCoverCannotBeRead(t *testing.T) {
 	path := writeFile(t, "photo.png", "PNG")
 	f.serve(writeBoard())
 	f.api.EXPECT().CreateFileAttachment(mock.Anything, "c1", mock.Anything).Return(new(fileAttachment("a1", "photo.png", true)), nil).Once()
-	f.cards.EXPECT().Card(mock.Anything, "c1").Return(nil, &planka.APIError{Status: http.StatusBadGateway}).Once()
+	f.planka.EXPECT().Card(mock.Anything, "c1").Return(nil, &planka.APIError{Status: http.StatusBadGateway}).Once()
 
 	got, err := f.attachments.Add(t.Context(), AddAttachment{Card: alphaRef, Path: path})
 
@@ -204,7 +204,7 @@ func TestAbsPathExpandsHome(t *testing.T) {
 // found by title, the board again under the lock, then the card.
 func (f *attachmentsFixture) lockedAttachments(card *planka.CardResponse) {
 	f.serveLocked(writeBoard())
-	f.cards.EXPECT().Card(mock.Anything, "c1").Return(card, nil).Once()
+	f.planka.EXPECT().Card(mock.Anything, "c1").Return(card, nil).Once()
 }
 
 func TestUpdateAttachmentRenames(t *testing.T) {
@@ -253,7 +253,7 @@ func TestUpdateAttachmentSaysARenameHappenedWhenTheCoverFails(t *testing.T) {
 	f.lockedAttachments(withAttachments("", fileAttachment("5001", "photo.png", true)))
 	renamed := fileAttachment("5001", "Front", true)
 	f.api.EXPECT().UpdateAttachment(mock.Anything, "5001", "Front").Return(&renamed, nil).Once()
-	f.write.EXPECT().UpdateCard(mock.Anything, "c1", mock.Anything).Return(nil, &planka.APIError{Status: http.StatusBadGateway}).Once()
+	f.planka.EXPECT().UpdateCard(mock.Anything, "c1", mock.Anything).Return(nil, &planka.APIError{Status: http.StatusBadGateway}).Once()
 
 	_, err := f.attachments.Update(t.Context(), UpdateAttachment{Card: alphaRef, Attachment: "photo.png", Name: new("Front"), Cover: new(true)})
 

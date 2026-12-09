@@ -55,7 +55,7 @@ func (s *CustomFields) Set(ctx context.Context, ref CardRef, values map[string]s
 		return nil, err
 	}
 	defer unlock()
-	cr, err := s.cards.cards.Card(ctx, id)
+	cr, err := s.cards.api.Card(ctx, id)
 	if err != nil {
 		return nil, notFound("card", id, err)
 	}
@@ -75,7 +75,7 @@ func (s *CustomFields) Set(ctx context.Context, ref CardRef, values map[string]s
 	if err != nil {
 		return nil, err
 	}
-	fresh, err := s.cards.cards.Card(ctx, id)
+	fresh, err := s.cards.api.Card(ctx, id)
 	if err != nil {
 		return nil, fmt.Errorf("custom fields %s were written, but reading the card back failed: %w", strings.Join(done, ", "), err)
 	}

@@ -41,7 +41,7 @@ func withList(l planka.List) *planka.BoardResponse {
 func (f *listsFixture) serveBoards(boards ...*planka.BoardResponse) {
 	f.projects.EXPECT().Projects(mock.Anything).Return(synthProjects(), nil)
 	for _, b := range boards {
-		f.boards.EXPECT().Board(mock.Anything, "b1").Return(b, nil).Once()
+		f.planka.EXPECT().Board(mock.Anything, "b1").Return(b, nil).Once()
 	}
 }
 
@@ -130,7 +130,7 @@ func TestCreateListRefusesBeforeWriting(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			f := newListsFixture(t)
 			f.projects.EXPECT().Projects(mock.Anything).Return(synthProjects(), nil).Maybe()
-			f.boards.EXPECT().Board(mock.Anything, "b1").Return(writeBoard(), nil).Maybe()
+			f.planka.EXPECT().Board(mock.Anything, "b1").Return(writeBoard(), nil).Maybe()
 
 			_, err := f.lists.Create(t.Context(), tc.in)
 
@@ -208,7 +208,7 @@ func TestUpdateListRefusesBeforeWriting(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			f := newListsFixture(t)
 			f.projects.EXPECT().Projects(mock.Anything).Return(synthProjects(), nil).Maybe()
-			f.boards.EXPECT().Board(mock.Anything, "b1").Return(writeBoard(), nil).Maybe()
+			f.planka.EXPECT().Board(mock.Anything, "b1").Return(writeBoard(), nil).Maybe()
 
 			_, err := f.lists.Update(t.Context(), tc.in)
 
@@ -339,7 +339,7 @@ func TestListPositionSkipsListsWithoutOne(t *testing.T) {
 func TestDeleteListNeedsTheExactNameOrID(t *testing.T) {
 	f := newListsFixture(t)
 	f.projects.EXPECT().Projects(mock.Anything).Return(synthProjects(), nil)
-	f.boards.EXPECT().Board(mock.Anything, "b1").Return(writeBoard(), nil)
+	f.planka.EXPECT().Board(mock.Anything, "b1").Return(writeBoard(), nil)
 
 	_, err := f.lists.Delete(t.Context(), "B1", "Do")
 

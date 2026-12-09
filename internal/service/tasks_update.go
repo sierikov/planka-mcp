@@ -49,7 +49,7 @@ func (t *Tasks) Update(ctx context.Context, card CardRef, items []TaskUpdate) ([
 		return nil, err
 	}
 	defer unlock()
-	plan := newTaskPlan(cr, snap, t.cards.users)
+	plan := newTaskPlan(cr, snap, t.cards.api)
 	for i, it := range items {
 		if reqs[i], err = plan.request(ctx, i, ids[i], it); err != nil {
 			return nil, err

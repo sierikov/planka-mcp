@@ -58,7 +58,7 @@ func (t *Tasks) Add(ctx context.Context, ref CardRef, taskList string, items []T
 	if err != nil {
 		return nil, err
 	}
-	cur, err := t.cards.cards.Card(ctx, id)
+	cur, err := t.cards.api.Card(ctx, id)
 	if err != nil {
 		return nil, notFound("card", id, err)
 	}
@@ -81,7 +81,7 @@ func (t *Tasks) Add(ctx context.Context, ref CardRef, taskList string, items []T
 		return nil, err
 	}
 
-	fresh, err := t.cards.cards.Card(ctx, id)
+	fresh, err := t.cards.api.Card(ctx, id)
 	if err != nil {
 		return nil, fmt.Errorf("%d of %d items were added to card %s, but reading the card back failed: %w",
 			len(items), len(items), id, err)
@@ -229,7 +229,7 @@ func (t *Tasks) linkID(ctx context.Context, link, parentID, boardID string) (str
 		return "", errors.New("a task cannot link to its own card")
 	}
 	if match == nil { // an ID or URL: nothing has checked it yet
-		if _, err := t.cards.cards.Card(ctx, id); err != nil {
+		if _, err := t.cards.api.Card(ctx, id); err != nil {
 			return "", notFound("card", id, err)
 		}
 	}

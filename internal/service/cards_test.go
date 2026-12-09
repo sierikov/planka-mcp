@@ -28,29 +28,14 @@ const (
 // test did not expect.
 type cardsFixture struct {
 	projects *MockProjectsAPI
-	boards   *MockBoardsAPI
-	cards    *MockCardsReadAPI
-	comments *MockCommentsReadAPI
-	users    *MockUsersAPI
-	write    *MockCardsWriteAPI
-	labels   *MockLabelsAPI
-	members  *MockMembersAPI
+	planka   *MockCardsAPI
 	svc      *Cards
 }
 
 func newCardsFixture(t *testing.T) *cardsFixture {
 	t.Helper()
-	f := &cardsFixture{
-		projects: NewMockProjectsAPI(t),
-		boards:   NewMockBoardsAPI(t),
-		cards:    NewMockCardsReadAPI(t),
-		comments: NewMockCommentsReadAPI(t),
-		users:    NewMockUsersAPI(t),
-		write:    NewMockCardsWriteAPI(t),
-		labels:   NewMockLabelsAPI(t),
-		members:  NewMockMembersAPI(t),
-	}
-	f.svc = NewCards(NewCatalog(f.projects, f.boards), f.boards, f.cards, f.comments, f.users, f.write, f.labels, f.members)
+	f := &cardsFixture{projects: NewMockProjectsAPI(t), planka: NewMockCardsAPI(t)}
+	f.svc = NewCards(NewCatalog(f.projects, f.planka), f.planka)
 	return f
 }
 
@@ -140,14 +125,14 @@ func titles(sums []CardSummary) []string {
 func (f *cardsFixture) serve(boards ...*planka.BoardResponse) {
 	f.projects.EXPECT().Projects(mock.Anything).Return(synthProjects(), nil)
 	for _, b := range boards {
-		f.boards.EXPECT().Board(mock.Anything, b.Item.ID).Return(b, nil).Once()
+		f.planka.EXPECT().Board(mock.Anything, b.Item.ID).Return(b, nil).Once()
 	}
 }
 
 func (f *cardsFixture) serveFixtureBoard(t *testing.T) {
 	t.Helper()
 	f.projects.EXPECT().Projects(mock.Anything).Return(fixtureProjects(t), nil)
-	f.boards.EXPECT().Board(mock.Anything, fixtureBoardID).Return(fixtureBoard(t), nil)
+	f.planka.EXPECT().Board(mock.Anything, fixtureBoardID).Return(fixtureBoard(t), nil)
 }
 
 func TestSearchCarriesCommentCount(t *testing.T) {
@@ -294,7 +279,7 @@ func TestSearchFilters(t *testing.T) {
 			}
 			f.serve(boards...)
 			if tc.me {
-				f.users.EXPECT().Me(mock.Anything).Return(&planka.User{ID: "u-me"}, nil).Once()
+				f.planka.EXPECT().Me(mock.Anything).Return(&planka.User{ID: "u-me"}, nil).Once()
 			}
 			tc.q.Text = "login"
 
@@ -343,7 +328,7 @@ func TestSearchFilterErrors(t *testing.T) {
 		f := newCardsFixture(t)
 		boom := errors.New("boom")
 		f.projects.EXPECT().Projects(mock.Anything).Return(synthProjects(), nil)
-		f.boards.EXPECT().Board(mock.Anything, mock.Anything).Return(nil, boom).Maybe()
+		f.planka.EXPECT().Board(mock.Anything, mock.Anything).Return(nil, boom).Maybe()
 
 		_, _, err := f.svc.Search(t.Context(), SearchQuery{Text: "login"})
 
@@ -362,7 +347,7 @@ func TestSearchFetchesBoardsConcurrentlyOncePerBoard(t *testing.T) {
 	}
 	f.projects.EXPECT().Projects(mock.Anything).Return(projects, nil)
 	for _, b := range boards {
-		f.boards.EXPECT().Board(mock.Anything, b.Item.ID).Return(b, nil).Once()
+		f.planka.EXPECT().Board(mock.Anything, b.Item.ID).Return(b, nil).Once()
 	}
 
 	got, _, err := f.svc.Search(t.Context(), SearchQuery{Text: "card", Limit: 50})
@@ -376,7 +361,7 @@ func TestSearchFetchesBoardsConcurrentlyOncePerBoard(t *testing.T) {
 func TestSearchIncludeArchivedUsesListCards(t *testing.T) {
 	f := newCardsFixture(t)
 	f.serveFixtureBoard(t)
-	f.cards.EXPECT().ListCards(mock.Anything, fixtureArchiveListID, planka.CardQuery{Search: "old"}).
+	f.planka.EXPECT().ListCards(mock.Anything, fixtureArchiveListID, planka.CardQuery{Search: "old"}).
 		Return(fixtureArchiveCards(t), nil).Once()
 
 	got, _, err := f.svc.Search(t.Context(), SearchQuery{Text: "old", IncludeArchived: true})
@@ -402,8 +387,8 @@ func TestSearchWithoutIncludeArchivedNeverReadsArchive(t *testing.T) {
 func TestResolveCardByIDAndURL(t *testing.T) {
 	for _, ref := range []string{fixtureReadmeID, "https://plan.example/cards/" + fixtureReadmeID} {
 		f := newCardsFixture(t) // no Projects or ListCards expectation: no search
-		f.cards.EXPECT().Card(mock.Anything, fixtureReadmeID).Return(fixtureCard(t), nil).Once()
-		f.boards.EXPECT().Board(mock.Anything, fixtureBoardID).Return(fixtureBoard(t), nil).Once()
+		f.planka.EXPECT().Card(mock.Anything, fixtureReadmeID).Return(fixtureCard(t), nil).Once()
+		f.planka.EXPECT().Board(mock.Anything, fixtureBoardID).Return(fixtureBoard(t), nil).Once()
 
 		id, snap, err := f.svc.resolve(t.Context(), CardRef{Ref: ref})
 
@@ -416,7 +401,7 @@ func TestResolveCardByIDAndURL(t *testing.T) {
 
 func TestResolveCardUnknownID(t *testing.T) {
 	f := newCardsFixture(t)
-	f.cards.EXPECT().Card(mock.Anything, "99").Return(nil, &planka.APIError{Status: 404, Body: "nope"}).Once()
+	f.planka.EXPECT().Card(mock.Anything, "99").Return(nil, &planka.APIError{Status: 404, Body: "nope"}).Once()
 
 	_, _, err := f.svc.resolve(t.Context(), CardRef{Ref: "99"})
 
@@ -479,7 +464,7 @@ func TestResolveCardIgnoresArchiveByDefault(t *testing.T) {
 func TestResolveCardFindsArchivedWhenAsked(t *testing.T) {
 	f := newCardsFixture(t)
 	f.serveFixtureBoard(t)
-	f.cards.EXPECT().ListCards(mock.Anything, fixtureArchiveListID, planka.CardQuery{Search: "old archived"}).
+	f.planka.EXPECT().ListCards(mock.Anything, fixtureArchiveListID, planka.CardQuery{Search: "old archived"}).
 		Return(fixtureArchiveCards(t), nil).Once()
 
 	id, snap, err := f.svc.resolve(t.Context(), CardRef{Ref: "old archived", IncludeArchived: true})
@@ -492,7 +477,7 @@ func TestResolveCardFindsArchivedWhenAsked(t *testing.T) {
 func TestResolveCardNoMatchWithArchiveSearchedHasNoHint(t *testing.T) {
 	f := newCardsFixture(t)
 	f.serveFixtureBoard(t)
-	f.cards.EXPECT().ListCards(mock.Anything, fixtureArchiveListID, planka.CardQuery{Search: "zzz"}).
+	f.planka.EXPECT().ListCards(mock.Anything, fixtureArchiveListID, planka.CardQuery{Search: "zzz"}).
 		Return(&planka.CardsResponse{}, nil).Once()
 
 	_, _, err := f.svc.resolve(t.Context(), CardRef{Ref: "zzz", IncludeArchived: true})
@@ -505,9 +490,9 @@ func TestResolveCardNoMatchWithArchiveSearchedHasNoHint(t *testing.T) {
 // serveCard serves the card and board given and the comments fixture.
 func (f *cardsFixture) serveCard(t *testing.T, card *planka.CardResponse, board *planka.BoardResponse) {
 	t.Helper()
-	f.cards.EXPECT().Card(mock.Anything, fixtureReadmeID).Return(card, nil).Once()
-	f.boards.EXPECT().Board(mock.Anything, fixtureBoardID).Return(board, nil).Once()
-	f.comments.EXPECT().Comments(mock.Anything, fixtureReadmeID, "").Return(fixtureComments(t), nil).Once()
+	f.planka.EXPECT().Card(mock.Anything, fixtureReadmeID).Return(card, nil).Once()
+	f.planka.EXPECT().Board(mock.Anything, fixtureBoardID).Return(board, nil).Once()
+	f.planka.EXPECT().Comments(mock.Anything, fixtureReadmeID, "").Return(fixtureComments(t), nil).Once()
 }
 
 func TestGetCardAssemblesEverything(t *testing.T) {
@@ -576,9 +561,9 @@ func TestGetCardTruncatesComments(t *testing.T) {
 func TestGetCardByText(t *testing.T) {
 	f := newCardsFixture(t)
 	f.projects.EXPECT().Projects(mock.Anything).Return(fixtureProjects(t), nil)
-	f.cards.EXPECT().Card(mock.Anything, fixtureReadmeID).Return(fixtureCard(t), nil).Once()
-	f.boards.EXPECT().Board(mock.Anything, fixtureBoardID).Return(fixtureBoard(t), nil).Once() // the search's fetch is reused
-	f.comments.EXPECT().Comments(mock.Anything, fixtureReadmeID, "").Return(&planka.CommentsResponse{}, nil).Once()
+	f.planka.EXPECT().Card(mock.Anything, fixtureReadmeID).Return(fixtureCard(t), nil).Once()
+	f.planka.EXPECT().Board(mock.Anything, fixtureBoardID).Return(fixtureBoard(t), nil).Once() // the search's fetch is reused
+	f.planka.EXPECT().Comments(mock.Anything, fixtureReadmeID, "").Return(&planka.CommentsResponse{}, nil).Once()
 
 	got, err := f.svc.Get(t.Context(), CardRef{Ref: "write readme"}, 20)
 
@@ -598,10 +583,10 @@ func boardWithoutResearch(t *testing.T) *planka.BoardResponse {
 func TestGetCardFetchesLinkedCardFromForeignBoard(t *testing.T) {
 	f := newCardsFixture(t)
 	f.serveCard(t, fixtureCard(t), boardWithoutResearch(t))
-	f.cards.EXPECT().Card(mock.Anything, fixtureResearchID).Return(&planka.CardResponse{Item: planka.Card{
+	f.planka.EXPECT().Card(mock.Anything, fixtureResearchID).Return(&planka.CardResponse{Item: planka.Card{
 		ID: fixtureResearchID, BoardID: "other", ListID: "other-doing", Name: "Research search API",
 	}}, nil).Once()
-	f.boards.EXPECT().Board(mock.Anything, "other").Return(synthBoard("other", "pw", "Other"), nil).Once()
+	f.planka.EXPECT().Board(mock.Anything, "other").Return(synthBoard("other", "pw", "Other"), nil).Once()
 
 	got, err := f.svc.Get(t.Context(), CardRef{Ref: fixtureReadmeID}, 20)
 
@@ -632,7 +617,7 @@ func TestGetCardLinkTaskShowsTheLinkedCardsCurrentTitle(t *testing.T) {
 func TestGetCardLinkedFetchFailureKeepsTaskName(t *testing.T) {
 	f := newCardsFixture(t)
 	f.serveCard(t, fixtureCard(t), boardWithoutResearch(t))
-	f.cards.EXPECT().Card(mock.Anything, fixtureResearchID).Return(nil, errors.New("boom")).Once()
+	f.planka.EXPECT().Card(mock.Anything, fixtureResearchID).Return(nil, errors.New("boom")).Once()
 
 	got, err := f.svc.Get(t.Context(), CardRef{Ref: fixtureReadmeID}, 20)
 
@@ -777,7 +762,7 @@ func TestGetCardGroupsCustomFieldsInPlankaOrder(t *testing.T) {
 
 func TestCommentsByIDWithPaging(t *testing.T) {
 	f := newCardsFixture(t) // no Card or Board expectation: an ID needs neither
-	f.comments.EXPECT().Comments(mock.Anything, fixtureResearchID, "c-before").Return(fixtureComments(t), nil).Once()
+	f.planka.EXPECT().Comments(mock.Anything, fixtureResearchID, "c-before").Return(fixtureComments(t), nil).Once()
 
 	got, older, err := f.svc.Comments(t.Context(), CardRef{Ref: fixtureResearchID}, "c-before", 1)
 
@@ -791,7 +776,7 @@ func TestCommentsByIDWithPaging(t *testing.T) {
 func TestCommentsByText(t *testing.T) {
 	f := newCardsFixture(t)
 	f.serveFixtureBoard(t)
-	f.comments.EXPECT().Comments(mock.Anything, fixtureResearchID, "").Return(fixtureComments(t), nil).Once()
+	f.planka.EXPECT().Comments(mock.Anything, fixtureResearchID, "").Return(fixtureComments(t), nil).Once()
 
 	got, older, err := f.svc.Comments(t.Context(), CardRef{Ref: "research search"}, "", 20)
 
@@ -806,7 +791,7 @@ func TestCommentsFullPlankaPageMayHaveOlder(t *testing.T) {
 	for i := range plankaCommentsPage {
 		page.Items = append(page.Items, planka.Comment{ID: fmt.Sprint("c", i), Text: "x"})
 	}
-	f.comments.EXPECT().Comments(mock.Anything, fixtureResearchID, "").Return(page, nil).Once()
+	f.planka.EXPECT().Comments(mock.Anything, fixtureResearchID, "").Return(page, nil).Once()
 
 	got, older, err := f.svc.Comments(t.Context(), CardRef{Ref: fixtureResearchID}, "", plankaCommentsPage)
 
@@ -839,7 +824,7 @@ func TestSearchSplitsWordsOnCommasAndSemicolons(t *testing.T) {
 func TestSearchArchiveNeutralisesLeadingSlash(t *testing.T) {
 	f := newCardsFixture(t)
 	f.serveFixtureBoard(t)
-	f.cards.EXPECT().ListCards(mock.Anything, fixtureArchiveListID, planka.CardQuery{Search: " /old"}).
+	f.planka.EXPECT().ListCards(mock.Anything, fixtureArchiveListID, planka.CardQuery{Search: " /old"}).
 		Return(&planka.CardsResponse{}, nil).Once()
 
 	_, _, err := f.svc.Search(t.Context(), SearchQuery{Text: "/old", IncludeArchived: true})
@@ -872,7 +857,7 @@ func TestSearchOrdersArchivedHitsByListChangedAt(t *testing.T) {
 		{ID: "a2b", BoardID: fixtureBoardID, ListID: fixtureArchiveListID, Name: "Old two b", ListChangedAt: day(2)},
 		{ID: "a2a", BoardID: fixtureBoardID, ListID: fixtureArchiveListID, Name: "Old two a", ListChangedAt: day(2)},
 	}}
-	f.cards.EXPECT().ListCards(mock.Anything, fixtureArchiveListID, planka.CardQuery{Search: "old"}).Return(archived, nil).Once()
+	f.planka.EXPECT().ListCards(mock.Anything, fixtureArchiveListID, planka.CardQuery{Search: "old"}).Return(archived, nil).Once()
 
 	got, _, err := f.svc.Search(t.Context(), SearchQuery{Text: "old", IncludeArchived: true})
 
@@ -909,7 +894,7 @@ func TestResolveCardAmbiguousAcrossKanbanAndArchive(t *testing.T) {
 	archived := &planka.CardsResponse{Items: []planka.Card{
 		{ID: "a1", BoardID: fixtureBoardID, ListID: fixtureArchiveListID, Name: "Research archive notes"},
 	}}
-	f.cards.EXPECT().ListCards(mock.Anything, fixtureArchiveListID, planka.CardQuery{Search: "research"}).Return(archived, nil).Once()
+	f.planka.EXPECT().ListCards(mock.Anything, fixtureArchiveListID, planka.CardQuery{Search: "research"}).Return(archived, nil).Once()
 
 	_, _, err := f.svc.resolve(t.Context(), CardRef{Ref: "research", IncludeArchived: true})
 
@@ -956,8 +941,8 @@ func TestAmbiguousCardSaysHowManyWereLeftOut(t *testing.T) {
 func TestGetCardWithoutComments(t *testing.T) {
 	f := newCardsFixture(t)
 	f.projects.EXPECT().Projects(mock.Anything).Return(fixtureProjects(t), nil).Maybe()
-	f.cards.EXPECT().Card(mock.Anything, fixtureReadmeID).Return(fixtureCard(t), nil).Once()
-	f.boards.EXPECT().Board(mock.Anything, fixtureBoardID).Return(fixtureBoard(t), nil).Once()
+	f.planka.EXPECT().Card(mock.Anything, fixtureReadmeID).Return(fixtureCard(t), nil).Once()
+	f.planka.EXPECT().Board(mock.Anything, fixtureBoardID).Return(fixtureBoard(t), nil).Once()
 
 	got, err := f.svc.Get(t.Context(), CardRef{Ref: fixtureReadmeID}, 0)
 

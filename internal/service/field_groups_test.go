@@ -34,15 +34,15 @@ func groupProjects() *planka.ProjectsResponse {
 // boardRead expects b to be read once, under its lock, after Projects.
 func (f *groupsFixture) boardRead(projects *planka.ProjectsResponse, b *planka.BoardResponse) {
 	f.projects.EXPECT().Projects(mock.Anything).Return(projects, nil)
-	f.boards.EXPECT().Board(mock.Anything, b.Item.ID).Return(b, nil).Once()
+	f.planka.EXPECT().Board(mock.Anything, b.Item.ID).Return(b, nil).Once()
 }
 
 // cardRead expects the reads of a write to card Alpha on B1: B1 to find it,
 // B1 again under the lock, then the card.
 func (f *groupsFixture) cardRead(projects *planka.ProjectsResponse, b *planka.BoardResponse, card *planka.CardResponse) {
 	f.projects.EXPECT().Projects(mock.Anything).Return(projects, nil)
-	f.boards.EXPECT().Board(mock.Anything, "b1").Return(b, nil).Times(2)
-	f.cards.EXPECT().Card(mock.Anything, "c1").Return(card, nil).Once()
+	f.planka.EXPECT().Board(mock.Anything, "b1").Return(b, nil).Times(2)
+	f.planka.EXPECT().Card(mock.Anything, "c1").Return(card, nil).Once()
 }
 
 var onB1 = GroupPlace{Board: "B1"}
@@ -284,8 +284,8 @@ func TestDeleteProjectGroupCountsTheGroupsMadeFromIt(t *testing.T) {
 	b1.Included.CustomFieldValues = []planka.CustomFieldValue{value("gx-c1", "bf-servers", "nas")}
 	serve := func(f *groupsFixture) {
 		f.projects.EXPECT().Projects(mock.Anything).Return(groupProjects(), nil)
-		f.boards.EXPECT().Board(mock.Anything, "b1").Return(b1, nil).Once()
-		f.boards.EXPECT().Board(mock.Anything, "b2").Return(synthBoard("b2", "pw", "B2"), nil).Once()
+		f.planka.EXPECT().Board(mock.Anything, "b1").Return(b1, nil).Once()
+		f.planka.EXPECT().Board(mock.Anything, "b2").Return(synthBoard("b2", "pw", "B2"), nil).Once()
 	}
 	t.Run("refused without with_values", func(t *testing.T) {
 		f := newGroupsFixture(t)
@@ -340,7 +340,7 @@ func TestGetBoardListsTheBoardsAndTheProjectsGroups(t *testing.T) {
 		planka.CustomFieldGroup{ID: "gb", BoardID: new("b1"), BaseCustomFieldGroupID: new("base-ctx"), Position: 3},
 		planka.CustomFieldGroup{ID: "gx-c1", CardID: new("c1"), BaseCustomFieldGroupID: new("base-ctx"), Position: 1})
 	f.projects.EXPECT().Projects(mock.Anything).Return(groupProjects(), nil).Once()
-	f.boards.EXPECT().Board(mock.Anything, "b1").Return(b, nil).Once()
+	f.planka.EXPECT().Board(mock.Anything, "b1").Return(b, nil).Once()
 
 	got, err := f.svc.catalog.GetBoard(t.Context(), "B1", "")
 

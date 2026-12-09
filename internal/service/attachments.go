@@ -95,7 +95,7 @@ func (a *Attachments) addFile(ctx context.Context, ref CardRef, path, name strin
 	out := toAttachment(*created, "")
 	if created.Data.Image != nil {
 		// The file is attached, so a failed read only leaves Cover unset.
-		if cr, err := a.cards.cards.Card(ctx, id); err == nil {
+		if cr, err := a.cards.api.Card(ctx, id); err == nil {
 			out.Cover = deref(cr.Item.CoverAttachmentID) == created.ID
 		}
 	}
@@ -169,7 +169,7 @@ func (a *Attachments) applyUpdate(ctx context.Context, cardID string, target pla
 	if patch == (planka.UpdateCardRequest{}) {
 		return &out, nil
 	}
-	if _, err := a.cards.write.UpdateCard(ctx, cardID, patch); err != nil {
+	if _, err := a.cards.api.UpdateCard(ctx, cardID, patch); err != nil {
 		if out.Name != target.Name {
 			return nil, fmt.Errorf("attachment renamed to %q, but changing the cover failed: %w", out.Name, err)
 		}
@@ -206,7 +206,7 @@ func (a *Attachments) lockAttachments(ctx context.Context, ref CardRef) (id stri
 	if err != nil {
 		return "", nil, nil, err
 	}
-	if cr, err = a.cards.cards.Card(ctx, id); err != nil {
+	if cr, err = a.cards.api.Card(ctx, id); err != nil {
 		unlock()
 		return "", nil, nil, notFound("card", id, err)
 	}

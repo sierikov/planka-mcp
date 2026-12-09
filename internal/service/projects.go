@@ -272,7 +272,7 @@ func (s *Projects) findPerson(ctx context.Context, resp *planka.ProjectsResponse
 		return planka.User{}, errors.New("person is empty: give a username, full name, email or \"me\"")
 	}
 	if normalize(person) == "me" {
-		me, err := s.cards.users.Me(ctx)
+		me, err := s.cards.api.Me(ctx)
 		if err != nil {
 			return planka.User{}, err
 		}
@@ -309,7 +309,7 @@ func (s *Projects) findManager(ctx context.Context, resp *planka.ProjectsRespons
 	}
 	var user planka.User
 	if normalize(person) == "me" {
-		me, err := s.cards.users.Me(ctx)
+		me, err := s.cards.api.Me(ctx)
 		if err != nil {
 			return planka.ProjectManager{}, planka.User{}, err
 		}

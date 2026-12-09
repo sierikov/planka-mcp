@@ -67,7 +67,7 @@ func (a *Attachments) Read(ctx context.Context, ref CardRef, attachment string, 
 	if err != nil {
 		return nil, err
 	}
-	cr, err := a.cards.cards.Card(ctx, id)
+	cr, err := a.cards.api.Card(ctx, id)
 	if err != nil {
 		return nil, notFound("card", id, err)
 	}

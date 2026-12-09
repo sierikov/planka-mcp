@@ -26,7 +26,7 @@ func (c *Cards) Get(ctx context.Context, ref CardRef, commentsLimit int) (*Card,
 	if err != nil {
 		return nil, err
 	}
-	cr, err := c.cards.Card(ctx, id)
+	cr, err := c.api.Card(ctx, id)
 	if err != nil {
 		return nil, notFound("card", id, err)
 	}
@@ -37,7 +37,7 @@ func (c *Cards) Get(ctx context.Context, ref CardRef, commentsLimit int) (*Card,
 	}
 	var comments []Comment
 	if commentsLimit > 0 {
-		page, err := c.comments.Comments(ctx, id, "")
+		page, err := c.api.Comments(ctx, id, "")
 		if err != nil {
 			return nil, err
 		}
@@ -70,7 +70,7 @@ func (c *Cards) Comments(ctx context.Context, ref CardRef, before string, limit 
 	if err != nil {
 		return nil, false, err
 	}
-	resp, err := c.comments.Comments(ctx, id, before)
+	resp, err := c.api.Comments(ctx, id, before)
 	if err != nil {
 		return nil, false, notFound("card", id, err)
 	}
@@ -369,7 +369,7 @@ func (l *linker) summary(ctx context.Context, id, taskName string) *CardSummary 
 			return &s
 		}
 	}
-	cr, err := l.cards.cards.Card(ctx, id)
+	cr, err := l.cards.api.Card(ctx, id)
 	if err != nil {
 		return fallback
 	}

@@ -175,7 +175,7 @@ func (f *cardsFixture) editCard(description string) {
 	f.serveLocked(writeBoard())
 	card := cardOf(nil)
 	card.Item.Description = &description
-	f.cards.EXPECT().Card(mock.Anything, "c1").Return(card, nil).Once()
+	f.planka.EXPECT().Card(mock.Anything, "c1").Return(card, nil).Once()
 }
 
 func TestEditDescriptionWritesTheEditsAndReturnsADiff(t *testing.T) {

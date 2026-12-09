@@ -20,8 +20,8 @@ var onePixelPNG, _ = base64.StdEncoding.DecodeString("iVBORw0KGgoAAAANSUhEUgAAAA
 // attachment at, as often as they come.
 func (f *attachmentsFixture) serveAlpha(at planka.Attachment) {
 	f.projects.EXPECT().Projects(mock.Anything).Return(synthProjects(), nil)
-	f.boards.EXPECT().Board(mock.Anything, "b1").Return(writeBoard(), nil)
-	f.cards.EXPECT().Card(mock.Anything, "c1").Return(withAttachments("", at), nil)
+	f.planka.EXPECT().Board(mock.Anything, "b1").Return(writeBoard(), nil)
+	f.planka.EXPECT().Card(mock.Anything, "c1").Return(withAttachments("", at), nil)
 }
 
 // readFixture serves card c1 with the attachment at and, unless file is nil,

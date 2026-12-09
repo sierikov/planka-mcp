@@ -49,27 +49,16 @@ type CardRef struct {
 // Cards reads and writes cards: search, one card in full, its comments,
 // create, move, update and delete.
 type Cards struct {
-	catalog  *Catalog
-	boards   BoardsAPI
-	cards    CardsReadAPI
-	comments CommentsReadAPI
-	users    UsersAPI
-	write    CardsWriteAPI
-	labels   LabelsAPI
-	members  MembersAPI
-	now      func() time.Time
-	locks    boardLocks
+	catalog *Catalog
+	api     CardsAPI
+	now     func() time.Time
+	locks   boardLocks
 }
 
-// NewCards returns a Cards service that reads and writes through the given APIs.
-func NewCards(
-	catalog *Catalog, boards BoardsAPI, cards CardsReadAPI, comments CommentsReadAPI, users UsersAPI,
-	write CardsWriteAPI, labels LabelsAPI, members MembersAPI,
-) *Cards {
-	return &Cards{
-		catalog: catalog, boards: boards, cards: cards, comments: comments, users: users,
-		write: write, labels: labels, members: members, now: time.Now,
-	}
+// NewCards returns a Cards service that finds boards through catalog and reads
+// and writes through api.
+func NewCards(catalog *Catalog, api CardsAPI) *Cards {
+	return &Cards{catalog: catalog, api: api, now: time.Now}
 }
 
 func deref(s *string) string {
@@ -196,7 +185,7 @@ func (c *Cards) lockBoardRef(ctx context.Context, board string) (*boardSnapshot,
 
 // cardBoardID reads a card to learn its board's ID.
 func (c *Cards) cardBoardID(ctx context.Context, id string) (string, error) {
-	cr, err := c.cards.Card(ctx, id)
+	cr, err := c.api.Card(ctx, id)
 	if err != nil {
 		return "", notFound("card", id, err)
 	}
@@ -268,7 +257,7 @@ func candidate(h hit) Candidate {
 
 // loadSnapshot reads a board and indexes it. The project name comes with it.
 func (c *Cards) loadSnapshot(ctx context.Context, boardID string) (*boardSnapshot, error) {
-	resp, err := c.boards.Board(ctx, boardID)
+	resp, err := c.api.Board(ctx, boardID)
 	if err != nil {
 		return nil, err
 	}

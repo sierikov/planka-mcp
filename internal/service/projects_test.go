@@ -233,7 +233,7 @@ func TestAddProjectManagerRefuses(t *testing.T) {
 		"private": {"Home", "alice", nil, `project "Home" is private: it has one manager, and Planka does not let you add managers to it`},
 		"already": {"Work", "alice", nil, `Alice already manages project "Work"`},
 		"me already": {"Empty", "me", func(f *projectsFixture) {
-			f.users.EXPECT().Me(mock.Anything).Return(&planka.User{ID: "u-me", Name: "Me Myself"}, nil).Once()
+			f.planka.EXPECT().Me(mock.Anything).Return(&planka.User{ID: "u-me", Name: "Me Myself"}, nil).Once()
 		}, `Me Myself already manages project "Empty"`},
 		"cannot list users": {"Work", "bob", func(f *projectsFixture) {
 			f.api.EXPECT().Users(mock.Anything).Return(nil, apiError(http.StatusForbidden)).Once()
@@ -278,10 +278,10 @@ func TestRemoveProjectManagerRefuses(t *testing.T) {
 		"private":     {"Home", "me", nil, `project "Home" is private`},
 		"not manager": {"Work", "bob", nil, `no manager "bob" on project "Work"; managers: Alice, Me Myself`},
 		"last": {"Empty", "me", func(f *projectsFixture) {
-			f.users.EXPECT().Me(mock.Anything).Return(&planka.User{ID: "u-me", Name: "Me Myself"}, nil).Once()
+			f.planka.EXPECT().Me(mock.Anything).Return(&planka.User{ID: "u-me", Name: "Me Myself"}, nil).Once()
 		}, `Me Myself is the last manager of project "Empty": add another manager first`},
 		"me not manager": {"Work", "me", func(f *projectsFixture) {
-			f.users.EXPECT().Me(mock.Anything).Return(&planka.User{ID: "u-carol", Name: "Carol"}, nil).Once()
+			f.planka.EXPECT().Me(mock.Anything).Return(&planka.User{ID: "u-carol", Name: "Carol"}, nil).Once()
 		}, `Carol is not a manager of project "Work"`},
 	} {
 		t.Run(name, func(t *testing.T) {

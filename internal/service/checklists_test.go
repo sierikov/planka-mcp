@@ -114,8 +114,8 @@ func TestChecklistWritesRefuseBeforeWriting(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			f := newTasksFixture(t)
 			f.projects.EXPECT().Projects(mock.Anything).Return(synthProjects(), nil).Maybe()
-			f.boards.EXPECT().Board(mock.Anything, "b1").Return(writeBoard(), nil).Maybe()
-			f.cards.EXPECT().Card(mock.Anything, "c1").Return(twoLists(), nil).Maybe()
+			f.planka.EXPECT().Board(mock.Anything, "b1").Return(writeBoard(), nil).Maybe()
+			f.planka.EXPECT().Card(mock.Anything, "c1").Return(twoLists(), nil).Maybe()
 
 			require.ErrorContains(t, tc.run(f.tasks), tc.want)
 		})
@@ -218,7 +218,7 @@ func TestUpdateTasksPlacesInTheChecklist(t *testing.T) {
 func TestUpdateTasksAssigns(t *testing.T) {
 	f := newTasksFixture(t)
 	f.lockedCard(twoLists(), nil)
-	f.users.EXPECT().Me(mock.Anything).Return(&planka.User{ID: "u-me"}, nil).Once()
+	f.planka.EXPECT().Me(mock.Anything).Return(&planka.User{ID: "u-me"}, nil).Once()
 	f.updated("t1", "tl1", planka.UpdateTaskRequest{AssigneeUserID: planka.Some("u-alice")})
 	f.updated("t2", "tl1", planka.UpdateTaskRequest{AssigneeUserID: planka.Some("u-me")})
 	f.updated("t3", "tl2", planka.UpdateTaskRequest{AssigneeUserID: planka.Null[string]()})

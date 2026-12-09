@@ -112,7 +112,7 @@ func (s *Boards) Create(ctx context.Context, in CreateBoard) (*Board, error) {
 			return nil, fmt.Errorf("board %q (id %s) was created, but creating its list %q failed: %w", name, created.ID, l.name, err)
 		}
 	}
-	board, err := s.cards.boards.Board(ctx, created.ID)
+	board, err := s.cards.api.Board(ctx, created.ID)
 	if err != nil {
 		return nil, fmt.Errorf("board %q (id %s) was created, but reading it back failed: %w", name, created.ID, err)
 	}
@@ -164,7 +164,7 @@ func (s *Boards) Delete(ctx context.Context, board string, withCards bool) (*Del
 	out := &DeletedBoard{ID: snap.resp.Item.ID, Name: snap.resp.Item.Name, Project: snap.project, Cards: len(snap.resp.Included.Cards)}
 	if arch := snap.archiveList(); arch != nil {
 		// One page: Planka 2.1.1 fails the next ones (see labelCards).
-		page, err := s.cards.cards.ListCards(ctx, arch.ID, planka.CardQuery{})
+		page, err := s.cards.api.ListCards(ctx, arch.ID, planka.CardQuery{})
 		if err != nil {
 			return nil, err
 		}
@@ -282,7 +282,7 @@ func (s *Boards) findPerson(ctx context.Context, snap *boardSnapshot, person str
 		return planka.User{}, errors.New("person is empty: give a username, full name, email or \"me\"")
 	}
 	if normalize(person) == "me" {
-		me, err := s.cards.users.Me(ctx)
+		me, err := s.cards.api.Me(ctx)
 		if err != nil {
 			return planka.User{}, err
 		}
@@ -324,7 +324,7 @@ func exactUser(users []planka.User, person string) (planka.User, bool) {
 func (s *Boards) findMember(ctx context.Context, snap *boardSnapshot, person string) (planka.BoardMembership, planka.User, error) {
 	meID := ""
 	if normalize(person) == "me" {
-		me, err := s.cards.users.Me(ctx)
+		me, err := s.cards.api.Me(ctx)
 		if err != nil {
 			return planka.BoardMembership{}, planka.User{}, err
 		}

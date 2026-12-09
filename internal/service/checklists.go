@@ -141,7 +141,7 @@ func (t *Tasks) lockChecklists(ctx context.Context, ref CardRef) (id string, sna
 	if err != nil {
 		return "", nil, nil, nil, err
 	}
-	if cr, err = t.cards.cards.Card(ctx, id); err != nil {
+	if cr, err = t.cards.api.Card(ctx, id); err != nil {
 		unlock()
 		return "", nil, nil, nil, notFound("card", id, err)
 	}
@@ -152,7 +152,7 @@ func (t *Tasks) lockChecklists(ctx context.Context, ref CardRef) (id string, sna
 // is now. The write already happened (verb says which), so a failed read says
 // so; otherwise a retry would repeat the write.
 func (t *Tasks) checklistWritten(ctx context.Context, cardID string, snap *boardSnapshot, listID, name, verb string) (*ChecklistResult, error) {
-	fresh, err := t.cards.cards.Card(ctx, cardID)
+	fresh, err := t.cards.api.Card(ctx, cardID)
 	if err != nil {
 		return nil, fmt.Errorf("checklist %q (id %s) was %s, but reading the card back failed: %w", name, listID, verb, err)
 	}

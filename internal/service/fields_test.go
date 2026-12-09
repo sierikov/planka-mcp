@@ -57,7 +57,7 @@ func value(group, field, content string) planka.CustomFieldValue {
 // locked expects the reads of a field write on c1 up to its first write.
 func (f *fieldsFixture) locked(b *planka.BoardResponse, card *planka.CardResponse) {
 	f.serveLocked(b)
-	f.cards.EXPECT().Card(mock.Anything, "c1").Return(card, nil).Once()
+	f.planka.EXPECT().Card(mock.Anything, "c1").Return(card, nil).Once()
 }
 
 func TestSetCustomFieldsSetsClearsAndSkipsUnchanged(t *testing.T) {
@@ -67,7 +67,7 @@ func TestSetCustomFieldsSetsClearsAndSkipsUnchanged(t *testing.T) {
 		Return(&planka.CustomFieldValue{}, nil).Once()
 	f.api.EXPECT().ClearCustomFieldValue(mock.Anything, "c1", "gn", "fn-contact").Return(nil).Once()
 	after := fieldCard(value("gi", "fi-date", "2026-11-06"), value("gi", "fi-stage", "2"))
-	f.cards.EXPECT().Card(mock.Anything, "c1").Return(after, nil).Once()
+	f.planka.EXPECT().Card(mock.Anything, "c1").Return(after, nil).Once()
 
 	got, err := f.fields.Set(t.Context(), alphaRef, map[string]string{
 		"interview / date": " 2026-11-06 ", "Stage": "2", "contact": "", "Offer / Date": "",
@@ -99,12 +99,12 @@ func TestSetCustomFieldsOfABaseGroup(t *testing.T) {
 	projects.Included.BaseCustomFieldGroups = []planka.BaseCustomFieldGroup{{ID: "base1", Name: "Backup"}}
 	projects.Included.CustomFields = []planka.CustomField{{ID: "bf-tool", BaseCustomFieldGroupID: new("base1"), Name: "Tool"}}
 	f.projects.EXPECT().Projects(mock.Anything).Return(projects, nil)
-	f.boards.EXPECT().Board(mock.Anything, "b1").Return(b, nil).Times(2)
-	f.cards.EXPECT().Card(mock.Anything, "c1").Return(cardOf(nil), nil).Once()
+	f.planka.EXPECT().Board(mock.Anything, "b1").Return(b, nil).Times(2)
+	f.planka.EXPECT().Card(mock.Anything, "c1").Return(cardOf(nil), nil).Once()
 	f.api.EXPECT().SetCustomFieldValue(mock.Anything, "c1", "gb", "bf-tool", "Zerobyte").Return(&planka.CustomFieldValue{}, nil).Once()
 	after := cardOf(nil)
 	after.Included.CustomFieldValues = []planka.CustomFieldValue{value("gb", "bf-tool", "Zerobyte")}
-	f.cards.EXPECT().Card(mock.Anything, "c1").Return(after, nil).Once()
+	f.planka.EXPECT().Card(mock.Anything, "c1").Return(after, nil).Once()
 
 	got, err := f.fields.Set(t.Context(), alphaRef, map[string]string{"Backup / Tool": "Zerobyte"})
 
@@ -147,10 +147,10 @@ func contextCard(values ...planka.CustomFieldValue) *planka.CardResponse {
 func TestSetCustomFieldsIgnoresOtherCardsGroups(t *testing.T) {
 	f := newFieldsFixture(t)
 	f.projects.EXPECT().Projects(mock.Anything).Return(contextProjects(), nil)
-	f.boards.EXPECT().Board(mock.Anything, "b1").Return(contextBoard(), nil).Times(2)
-	f.cards.EXPECT().Card(mock.Anything, "c1").Return(contextCard(), nil).Once()
+	f.planka.EXPECT().Board(mock.Anything, "b1").Return(contextBoard(), nil).Times(2)
+	f.planka.EXPECT().Card(mock.Anything, "c1").Return(contextCard(), nil).Once()
 	f.api.EXPECT().SetCustomFieldValue(mock.Anything, "c1", "gx-c1", "bf-servers", "Дима").Return(&planka.CustomFieldValue{}, nil).Once()
-	f.cards.EXPECT().Card(mock.Anything, "c1").Return(contextCard(value("gx-c1", "bf-servers", "Дима")), nil).Once()
+	f.planka.EXPECT().Card(mock.Anything, "c1").Return(contextCard(value("gx-c1", "bf-servers", "Дима")), nil).Once()
 
 	got, err := f.fields.Set(t.Context(), alphaRef, map[string]string{"Servers affected": "Дима"})
 
@@ -164,7 +164,7 @@ func TestSetCustomFieldsByTheIDAnAmbiguityErrorGives(t *testing.T) {
 	f := newFieldsFixture(t)
 	f.locked(fieldBoard(), fieldCard())
 	f.api.EXPECT().SetCustomFieldValue(mock.Anything, "c1", "go", "fo-date", "2026-12-01").Return(&planka.CustomFieldValue{}, nil).Once()
-	f.cards.EXPECT().Card(mock.Anything, "c1").Return(fieldCard(value("go", "fo-date", "2026-12-01")), nil).Once()
+	f.planka.EXPECT().Card(mock.Anything, "c1").Return(fieldCard(value("go", "fo-date", "2026-12-01")), nil).Once()
 
 	got, err := f.fields.Set(t.Context(), alphaRef, map[string]string{" go:fo-date ": "2026-12-01"})
 
@@ -245,9 +245,9 @@ func TestGetCardListsUnsetFields(t *testing.T) {
 func TestGetCardShowsOnlyItsOwnGroups(t *testing.T) {
 	f := newCardsFixture(t)
 	f.projects.EXPECT().Projects(mock.Anything).Return(contextProjects(), nil)
-	f.boards.EXPECT().Board(mock.Anything, "b1").Return(contextBoard(), nil)
-	f.cards.EXPECT().Card(mock.Anything, "c1").Return(contextCard(), nil)
-	f.comments.EXPECT().Comments(mock.Anything, "c1", "").Return(&planka.CommentsResponse{}, nil)
+	f.planka.EXPECT().Board(mock.Anything, "b1").Return(contextBoard(), nil)
+	f.planka.EXPECT().Card(mock.Anything, "c1").Return(contextCard(), nil)
+	f.planka.EXPECT().Comments(mock.Anything, "c1", "").Return(&planka.CommentsResponse{}, nil)
 
 	got, err := f.svc.Get(t.Context(), alphaRef, 20)
 
